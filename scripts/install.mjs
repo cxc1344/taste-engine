@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Taste Engine v4.8 — Unified Universal 14-Agent Installer (`scripts/install.mjs`)
+ * Taste Engine v4.9 — Unified Universal 14-Agent Installer (`scripts/install.mjs`)
  * Installs the single unified `taste-engine` skill (with built-in Power Mode & Style Previewer)
  * into Claude Code, ChatGPT/Codex, Dots, DSH, OpenCode, WorkBuddy, CodeBuddy, Cursor,
  * Antigravity, Gemini CLI, Trae, Trae CN, and GitHub Copilot.
@@ -55,7 +55,7 @@ const selected = isGpt
   : (isAll ? AGENTS : AGENTS.filter((a) => args.includes(`--${a.id}`)));
 
 const finalAgents = selected.length ? selected : AGENTS;
-console.log(`\nInstalling Taste Engine v4.8 (Unified Edition) into ${baseDir} (${isGlobal ? 'global' : 'project'} mode)...\n`);
+console.log(`\nInstalling Taste Engine v4.9 (Unified Edition) into ${baseDir} (${isGlobal ? 'global' : 'project'} mode)...\n`);
 
 for (const a of finalAgents) {
   copyDir(skillSrc, path.join(baseDir, a.dir, 'taste-engine'));
@@ -65,7 +65,7 @@ for (const a of finalAgents) {
 console.log(`\nDone! Installed for ${finalAgents.length} agent target(s).`);
 console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 console.log('💡 强力模式提示 (Power Mode):');
-console.log('   • 本技能已内置统一强力模式与 24 套架构级风格预览器！每次开工前 AI 会主动询问你：');
+console.log('   • 本技能已内置统一强力模式与 25 套架构级风格预览器！每次开工前 AI 会主动询问你：');
 console.log('     1) 偏爱哪种风格（并现场生成预览图给你选）  2) 是否开启「强力模式」');
 console.log('   • 特别提示：如果你当前使用的是 GPT / Codex 模型，强烈建议在提问时选择「开启强力模式」，');
 console.log('     因为 GPT 模型代码稳健但默认审美偏保守，开启后将强制打破模板味、拉满构图与动效！');

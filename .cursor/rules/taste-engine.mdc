@@ -1,5 +1,5 @@
 ---
-description: Taste Engine v4.8.0 — Autonomous anti-slop design & motion taste OS for UI files
+description: Taste Engine v4.9.0 — Autonomous anti-slop design & motion taste OS for UI files
 globs: "**/*.{html,css,scss,jsx,tsx,vue,svelte}"
 alwaysApply: false
 ---

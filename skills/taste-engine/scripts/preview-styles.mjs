@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Taste Engine v4.8 — 24-Style × 16-Architecture Live Preview Board (`preview-styles.mjs`)
+ * Taste Engine v4.8 — 25-Style × 19-Architecture Live Preview Board (`preview-styles.mjs`)
  * Usage:
  *   node scripts/preview-styles.mjs --title "My App" [--all | --styles id1,id2,id3,id4] [--out style-preview.html]
  *   node scripts/preview-styles.mjs --list
@@ -86,6 +86,8 @@ function renderArchitectureStage(s, idx) {
       return `<div class="arch-aero"><div class="ae-bubble"></div><div class="ae-bar"><span>${title}</span><span class="ae-pill">Aero</span></div><div class="ae-card"><strong>${s.name}</strong><span>Glossy Sky Bubble UI</span></div></div>`;
     case 'scrollytelling':
       return `<div class="arch-scroll"><div class="sc-left"><strong>${title}</strong><span>Chapter 01 / 04</span></div><div class="sc-right"><div class="sc-card sc-act">Sticky Stage</div><div class="sc-card">Next Beat</div></div><div class="sc-dots"><i class="on"></i><i></i><i></i></div></div>`;
+    case 'ice-cube-pool':
+      return `<div class="arch-ice"><div class="ic-caustic"></div><div class="ic-bar"><span>${title}</span><span class="ic-tag">14-4812</span></div><div class="ic-row"><div class="ic-cube ic-lg"><div class="ic-top">Aqua Splash</div><div class="ic-spec"><strong>${s.name}</strong><span>Crystal Ice Card</span></div></div><div class="ic-cube ic-sm"><b>2027</b><span>ICE</span></div></div></div>`;
     default:
       return `<div class="arch-split"><div class="sp-left"><span>${s.category}</span><strong>${title}</strong><span class="sp-btn">立即体验</span></div><div class="sp-right"><div class="sp-card">${s.name}</div></div></div>`;
   }
@@ -275,6 +277,20 @@ const html = `<!DOCTYPE html>
   .sp-btn { width: fit-content; background: var(--c-ink); color: var(--c-bg); padding: 5px 12px; border-radius: 999px; font-size: 11px; }
   .sp-card { height: 144px; border-radius: 16px; background: var(--c-sf); border: 1px solid var(--c-bd); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
 
+
+  .arch-ice { height: 100%; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; position: relative; background: linear-gradient(150deg, #E5F8F8 0%, #8FD2D4 55%, #5BB2B7 100%); }
+  .ic-caustic { position: absolute; inset: 0; background: radial-gradient(circle at 22% 18%, rgba(255,255,255,0.65), transparent 46%), radial-gradient(circle at 80% 75%, rgba(255,255,255,0.35), transparent 45%); pointer-events: none; }
+  .ic-bar { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; border-radius: 14px; background: rgba(255,255,255,0.52); backdrop-filter: blur(12px); border: 1.5px solid rgba(255,255,255,0.82); box-shadow: inset 1px 2px 4px rgba(255,255,255,0.9), inset -2px -2px 6px rgba(45,138,146,0.22); font-size: 11px; font-weight: 700; color: #0B393E; }
+  .ic-tag { font-family: monospace; font-size: 10px; opacity: 0.8; }
+  .ic-row { position: relative; z-index: 2; display: grid; grid-template-columns: 1.5fr 0.8fr; gap: 10px; align-items: stretch; }
+  .ic-cube { border-radius: 18px; background: linear-gradient(145deg, rgba(255,255,255,0.72), rgba(210,245,246,0.36)); backdrop-filter: blur(12px) saturate(160%); border: 1.5px solid rgba(255,255,255,0.86); box-shadow: inset 2px 3px 6px rgba(255,255,255,0.95), inset -3px -4px 9px rgba(38,130,138,0.28), 0 12px 24px -6px rgba(11,76,84,0.24); overflow: hidden; }
+  .ic-lg { display: flex; flex-direction: column; }
+  .ic-top { padding: 12px; background: rgba(133,199,201,0.45); font-size: 11px; font-weight: 700; color: #0B393E; }
+  .ic-spec { padding: 10px 12px; background: rgba(255,255,255,0.84); flex: 1; }
+  .ic-spec strong { display: block; font-size: 14px; color: #0B393E; } .ic-spec span { font-size: 10px; color: #2F6B72; }
+  .ic-sm { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; color: #0B393E; }
+  .ic-sm b { font-size: 18px; } .ic-sm span { font-size: 9.5px; letter-spacing: 0.12em; opacity: 0.72; }
+
   .meta-bar { padding: 14px 18px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex: 1; }
   .meta-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .meta-head strong { font-size: 14px; }
@@ -283,7 +299,7 @@ const html = `<!DOCTYPE html>
   .swatches { display: flex; gap: 5px; flex-shrink: 0; padding-top: 2px; }
   .swatches i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); display: inline-block; }
   @media (prefers-reduced-motion: reduce) { .preview-card { transition: none; } }
-  @media (prefers-reduced-transparency: reduce) { .gl-dock, .gl-card { backdrop-filter: none; background: #fff; } }
+  @media (prefers-reduced-transparency: reduce) { .gl-dock, .gl-card, .ic-bar, .ic-cube { backdrop-filter: none; background: #F0FAFA; } }
 </style>
 </head>
 <body>

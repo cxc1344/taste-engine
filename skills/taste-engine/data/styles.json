@@ -1,6 +1,6 @@
 {
-  "version": "4.8.0",
-  "count": 24,
+  "version": "4.9.0",
+  "count": 25,
   "styles": [
     {
       "id": "swiss-international-grid",
@@ -549,6 +549,29 @@
       "motion": "滚动进度驱动纯函数形变 + 章节焦点切换",
       "artType": "章节号衬线 + 遮罩升起",
       "vibe": "苹果官网产品故事页级叙事体验，边滑边演完整个产品故事"
+    },
+    {
+      "id": "aqua-ice-cube",
+      "archetype": "ice-cube-pool",
+      "name": "水漾冰块 · 2027",
+      "en": "Aqua Splash Crystal Ice",
+      "category": "清爽流体",
+      "polarity": "light",
+      "bg": "#D9F2F2",
+      "surface": "rgba(255,255,255,0.52)",
+      "ink": "#0B393E",
+      "muted": "#2F6B72",
+      "accent": "#49A8AE",
+      "border": "rgba(255,255,255,0.82)",
+      "radius": "22px",
+      "displayFont": "'SF Pro Display', 'PingFang SC', sans-serif",
+      "bodyFont": "'SF Pro Text', 'PingFang SC', sans-serif",
+      "navTopology": "晶莹切面冰块悬浮顶条 + 底部柔和波光过渡",
+      "heroAnatomy": "日光水波焦散底 + 厚切面冰块悬浮卡片（白光厚倒角内高光 + 底部青蓝折射边 + Pantone 2027 色卡铭牌）",
+      "gridGrammar": "高透气水上漂浮错落网格，严禁脏黑阴影（一律用青蓝透水影）",
+      "motion": "冰块按压入水下沉 + 浮力弹性回浮（cubic-bezier(0.34,1.56,0.64,1)）+ 1px 水波涟漪扩散",
+      "artType": "冰霜通透大字 + Pantone 色卡标牌",
+      "vibe": "灵感源自 Pantone 2027 年度色 14-4812 Aqua Splash（水漾蓝），极致清爽通透，卡片如真冰块般有厚切面与浮力手感"
     }
   ]
 }

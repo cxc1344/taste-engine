@@ -7,7 +7,7 @@
 An autonomous design & motion taste skill for **12 mainstream AI coding agents** — turning plain-talk requests into restrained editorial interfaces, big-tech layouts, elastic interruptible transitions, and authentic **Apple iOS 27 Liquid Glass**.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-181816.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-4.8.0-C96442.svg)](#)
+[![Version](https://img.shields.io/badge/Version-4.9.0-C96442.svg)](#)
 [![Agents](https://img.shields.io/badge/Agents-12%20Supported-181816.svg)](#multi-agent-compatibility)
 [![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-181816.svg)](#quick-start)
 

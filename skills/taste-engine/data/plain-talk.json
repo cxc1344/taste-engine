@@ -1,5 +1,5 @@
 {
-  "version": "4.5.0",
+  "version": "4.9.0",
   "note": "36 条中英大白话 → 高级审美 / 大厂排版 / 丝滑动效 / iOS 27 液态玻璃 / 3D与图表精准需求映射库",
   "entries": [
     {
@@ -1426,6 +1426,29 @@
         "live-style-preview-picker"
       ],
       "load_ref": "references/11-gpt-bold-and-anti-convergence.md"
+    },
+    {
+      "id": "aqua-ice-cube-style",
+      "term": "水漾蓝冰块卡片风格 (Aqua Splash 2027 Crystal Ice UI)",
+      "en": "Pantone 2027 Aqua Splash Ice-Cube Style",
+      "triggers": [
+        "冰块卡片",
+        "冰块质感",
+        "水漾蓝",
+        "清爽感",
+        "清爽风格",
+        "Pantone 2027",
+        "Aqua Splash",
+        "ice cube",
+        "夏日清爽"
+      ],
+      "say": "采用 aqua-ice-cube（ice-cube-pool 骨架）：日光水波焦散底 + 晶莹厚切面冰块卡片（顶左 2–3px 纯白厚倒角内高光 + 底右青蓝折射内影 + 青蓝透水外影，严禁脏黑阴影），配合按压入水下沉与浮力回弹（cubic-bezier(0.34,1.56,0.64,1)）及点击 1px 水波涟漪扩散，深海青文字 #0B393E 保障高对比度。",
+      "trap": "用纯白透明方块加脏灰阴影假装冰块，或者文字用浅青色导致在亮水面上根本看不清。",
+      "pairs": [
+        "ios27-liquid-glass",
+        "cursor-pressure-tilt"
+      ],
+      "load_ref": "references/12-styles-arttype-and-motion-lab.md"
     }
   ]
 }

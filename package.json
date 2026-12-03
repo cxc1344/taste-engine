@@ -1,6 +1,6 @@
 {
   "name": "taste-engine",
-  "version": "4.8.0",
+  "version": "4.9.0",
   "description": "Autonomous anti-slop design & motion taste skill for coding agents: plain-talk intent decoding, Claude editorial craft, big-tech layouts, fluid view transitions, and iOS 27 Liquid Glass.",
   "type": "module",
   "license": "MIT",

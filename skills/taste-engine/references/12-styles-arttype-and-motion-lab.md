@@ -46,3 +46,10 @@ When the user does NOT explicitly name a visual style:
 10. **3D Physical Flip Card**: `transform-style: preserve-3d` + `backface-visibility: hidden` with 45ms specular highlight shift across the flip apex.
 11. **SVG Path Draw-In (`stroke-dashoffset`)**: Crisp hairline diagrams & signature marks drawing themselves smoothly in `650ms` ease-out.
 12. **Focal Stage Recede (`kitDim`)**: Background stage scales to `0.965` and softly dims whenever a hero detail panel unfolds.
+
+---
+
+## 5. Crystal Ice-Cube Optical Formula (`aqua-ice-cube` · Pantone 2027 Aqua Splash)
+Inspired by **Pantone 14-4812 Aqua Splash** (`#85C7C9` / `#D9F2F2` sunlit pool caustics + `#0B393E` high-contrast sea-glass ink):
+- **Thick Faceted Ice Bevel**: Combine a crisp white top-left inner bevel (`inset 2px 3px 7px rgba(255,255,255,0.95)`) with a cool aqua bottom-right refractive edge (`inset -3px -4px 10px rgba(38,130,138,0.28)`), `backdrop-filter: blur(14px) saturate(165%) brightness(1.05)`, and a translucent **aqua-tinted water shadow** (`0 16px 34px -8px rgba(11,76,84,0.22)` — never muddy black!).
+- **Buoyant Water-Dip Physics**: On hover/press, dip the cube into the water (`translateY(3px)` + localized 3D cursor pressure), fire a thin `1px` concentric water-ripple ring from the tap point, and bob back with buoyant overshoot (`cubic-bezier(0.34, 1.56, 0.64, 1)`).
