@@ -7,7 +7,7 @@
 An autonomous design & motion taste skill for **12 mainstream AI coding agents** — turning plain-talk requests into restrained editorial interfaces, big-tech layouts, elastic interruptible transitions, and authentic **Apple iOS 27 Liquid Glass**.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-181816.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-2.8.0-C96442.svg)](#)
+[![Version](https://img.shields.io/badge/Version-3.5.0-C96442.svg)](#)
 [![Agents](https://img.shields.io/badge/Agents-12%20Supported-181816.svg)](#multi-agent-compatibility)
 [![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-181816.svg)](#quick-start)
 
@@ -32,12 +32,12 @@ Even with capable models, coding agents fail UI work in the same predictable way
 ## Quick Start
 
 ### Option 1: Universal `npx skills` CLI
-```bash
+``bash
 npx skills add https://github.com/cxc1344/taste-engine --skill "taste-engine"
-```
+``
 
 ### Option 2: Multi-Agent Universal Installer (12 AI Tools)
-```bash
+``bash
 git clone https://github.com/cxc1344/taste-engine.git
 cd taste-engine
 
@@ -46,13 +46,13 @@ node scripts/install.mjs --all
 
 # Or pick specific agents
 node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor,antigravity
-```
+``
 
 ### Option 3: Claude Code Plugin Marketplace
-```text
+``text
 /plugin marketplace add cxc1344/taste-engine
 /plugin install taste-engine@taste-engine
-```
+``
 
 ---
 
@@ -61,7 +61,7 @@ node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor
 | Pillar | What It Enforces |
 | :--- | :--- |
 | **Gate 0 · Mandatory Pre-Design Protocol** | Forces the agent to **decode plain talk → search live web references → load matched playbooks → write an explicit `Goal` + numbered `TodoList`** before writing a single line of UI code. |
-| **38 Plain-Talk Intent Rules** | Local zero-dep CLI (`scripts/intent.mjs`) translates everyday symptoms into exact engineering specs + paired traps (`Safe Area`, `Scroll Lock`, `Contrast`, `Zero CLS`). |
+| **44 Plain-Talk Intent Rules** | Local zero-dep CLI (`scripts/intent.mjs`) translates everyday symptoms into exact engineering specs + paired traps (`Safe Area`, `Scroll Lock`, `Contrast`, `Zero CLS`). |
 | **Claude-Grade Editorial Taste** | *Quiet Chrome, Rich Content* — warm stone/ink neutrals, optical typography, single punctuation accent (`<8%`), strict single-language purity, and a 15-rule AI-slop ban list. |
 | **6 Big-Tech Layout Blueprints** | Structured layout grammars for **Anthropic Editorial**, **Apple Product Stage**, **Linear Precision Dark**, **Vercel Swiss Grid**, **Stripe Modular Flow**, and **Raycast Dense Utility** — plus strict multi-product IA separation and mobile CSS Grid `min-width: 0` anti-clipping. |
 | **Elastic 120fps Motion & Skeleton Reveal** | Native `document.startViewTransition()`, elastic spring overshoot & recoil (`cubic-bezier(0.34, 1.38, 0.64, 1)`), 1:1 quiet skeleton → blur-up crossfade reveal, and compositor-only (`transform`/`opacity`/`clip-path`) redlines. |
@@ -90,7 +90,7 @@ node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor
 
 ## Local CLI Verification
 
-```bash
+``bash
 # Decode plain talk into exact design-engineering rules & traps
 node skills/taste-engine/scripts/intent.mjs find --q "looks generic, hard cut transitions, iOS 27 liquid glass stack"
 
@@ -99,24 +99,28 @@ node skills/taste-engine/scripts/slop-check.mjs ./src
 
 # Run built-in verification suite
 npm test
-```
+``
 
 ---
 
 ## Repository Structure
 
-```text
+``text
 taste-engine/
 ├── skills/taste-engine/
 │   ├── SKILL.md                          # Core router + Gate 0 & multi-agent Stop Hook
-│   ├── data/plain-talk.json              # 38 bilingual plain-talk -> engineering rules
+│   ├── data/plain-talk.json              # 44 bilingual plain-talk -> engineering rules
 │   ├── references/
 │   │   ├── 01-claude-aesthetic.md        # Warm editorial craft, single-language purity & 15 bans
 │   │   ├── 02-bigtech-layouts.md         # 6 big-tech grids, IA separation & mobile min-width:0
 │   │   ├── 03-fluid-transitions.md       # View Transitions, elastic recoil & blur-up skeleton
 │   │   ├── 04-ios27-liquid-glass.md      # iOS 27 Liquid Glass static + dual-axis stacked decks
 │   │   ├── 05-workflow-gate.md           # Mandatory live research + Goal + TodoList protocol
-│   │   └── 06-3d-and-data-craft.md       # Anti-slop 3D/WebGL & editorial data visualization
+│   │   ├── 06-3d-and-data-craft.md
+│   │   ├── 07-cinematic-motion-and-materials.md  # Pure-function inertia, cursor pressure, touch-pulse glow & PBR
+│   │   ├── 08-cross-platform-motion.md           # Cast retrofit mode, 4-variant switcher, Compose & SwiftUI
+│   │   ├── 09-honest-dashboards-and-svg.md       # Honest analytics, 1x crisp SVG icons & progressive blur
+│   │   └── 10-awwwards-micro-and-components.md   # Magnetic CTA, Gooey islands, brand menu & 60+ components
 │   └── scripts/
 │       ├── intent.mjs                    # Zero-dependency plain-talk lookup CLI
 │       └── slop-check.mjs                # Deterministic anti-AI-slop linter (--hook supported)
@@ -129,7 +133,7 @@ taste-engine/
 ├── demo/index.html                       # Live interactive Before/After + iOS 27 Glass Lab
 ├── AGENTS.md / CODEBUDDY.md              # Universal agent instruction entrypoints
 └── README.zh-CN.md                       # Chinese documentation
-```
+``
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "name": "taste-engine",
-  "description": "Taste Engine v2.8: Autonomous anti-slop design & motion taste OS \u2014 plain-talk intent decoding, Claude editorial craft, 6 big-tech layouts, elastic transitions, and Apple iOS 27 Liquid Glass.",
+  "description": "Taste Engine v3.5: Autonomous anti-slop design & motion taste OS \u2014 plain-talk intent decoding, Claude editorial craft, 6 big-tech layouts, elastic transitions, and Apple iOS 27 Liquid Glass.",
   "owner": {
     "name": "cxc1344",
     "url": "https://github.com/cxc1344"
@@ -8,8 +8,8 @@
   "plugins": [
     {
       "name": "taste-engine",
-      "description": "Autonomous design & motion taste skill with mandatory pre-design web research, Goal/TodoList gate, 38 plain-talk rules, iOS 27 Liquid Glass, and automatic Stop-hook anti-slop linter.",
-      "version": "2.8.0",
+      "description": "Autonomous design & motion taste skill with mandatory pre-design web research, Goal/TodoList gate, 58 plain-talk rules, iOS 27 Liquid Glass, and automatic Stop-hook anti-slop linter.",
+      "version": "3.5.0",
       "source": "./",
       "skills": [
         "./skills/taste-engine"

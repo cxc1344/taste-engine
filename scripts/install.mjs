@@ -45,7 +45,7 @@ if (isAll) {
 }
 
 if (args.includes('--help') || args.includes('-h')) {
-  console.log(`Taste Engine v2.8 Universal Installer\n\nUsage:\n  node scripts/install.mjs --all [--global] [--target <dir>]\n  node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor,codex,antigravity,gemini,trae,trae-cn,copilot\n`);
+  console.log(`Taste Engine v3.5.0 Universal Installer\n\nUsage:\n  node scripts/install.mjs --all [--global] [--target <dir>]\n  node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor,codex,antigravity,gemini,trae,trae-cn,copilot\n`);
   process.exit(0);
 }
 
@@ -59,7 +59,7 @@ function copyDir(src, dst) {
   }
 }
 
-console.log(`\nInstalling Taste Engine v2.8 into ${baseDir} (${isGlobal ? 'global' : 'project'} mode)...\n`);
+console.log(`\nInstalling Taste Engine v3.5.0 into ${baseDir} (${isGlobal ? 'global' : 'project'} mode)...\n`);
 for (const key of selected) {
   const cfg = AGENTS[key];
   const dest = path.join(baseDir, isGlobal ? cfg.global : cfg.project);

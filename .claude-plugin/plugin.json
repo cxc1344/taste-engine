@@ -1,6 +1,6 @@
 {
   "name": "taste-engine",
-  "version": "2.8.0",
+  "version": "3.5.0",
   "description": "Autonomous anti-slop design & motion taste OS for Claude Code, DSH, OpenCode, WorkBuddy, CodeBuddy, Cursor, Codex, and Antigravity.",
   "author": {
     "name": "cxc1344"
