@@ -1,0 +1,21 @@
+{
+  "name": "taste-engine",
+  "interface": {
+    "displayName": "Taste Engine"
+  },
+  "plugins": [
+    {
+      "name": "taste-engine",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/cxc1344/taste-engine.git",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Design"
+    }
+  ]
+}
