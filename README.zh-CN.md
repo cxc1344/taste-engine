@@ -7,7 +7,7 @@
 面向 **12 款主流 AI 编程工具** 的开源自主审美与动效引擎——把大白话精准翻译成编辑级高级排版、一线大厂网格纪律、弹性可中断转场与苹果 **iOS 27 液态玻璃** 静动态规范。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-181816.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-3.5.0-C96442.svg)](#)
+[![Version](https://img.shields.io/badge/Version-4.8.0-C96442.svg)](#)
 [![Agents](https://img.shields.io/badge/支持工具-12%20款主流%20Agent-181816.svg)](#多工具原生兼容矩阵)
 [![Zero Deps](https://img.shields.io/badge/外部依赖-零依赖-181816.svg)](#快速开始)
 
@@ -61,9 +61,9 @@ node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor
 | 模块 | 解决什么问题 |
 | :--- | :--- |
 | **Gate 0 · 强制前置调研门禁** | 写第一行 UI 代码前强制执行：**大白话解码 → 实时联网检索案例与规范 → 加载对应参考库 → 输出明确 `Goal` 与分步 `TodoList`**，拒绝一把梭偷懒。 |
-| **58 条大白话意图词典** | 本地零依赖脚本（`scripts/intent.mjs`）把口语秒转精准前端与动效参数，并自动成对提醒隐藏坑点（安全区、滚动锁、零跳动、对比度）。 |
+| **68 条大白话意图词典** | 本地零依赖脚本（`scripts/intent.mjs`）把口语秒转精准前端与动效参数，并自动成对提醒隐藏坑点（安全区、滚动锁、零跳动、对比度）。 |
 | **Claude 级编辑审美与反 AI 味** | 坚持*克制壳层，聚焦内容*——温润纸白/深炭墨中性色阶、单一强调色（占比 `<8%`）、严格单语纯净（杜绝中英混杂）与 15 条 AI 味死刑清单。 |
-| **10 套大厂排版与分类隔离铁律** | 内置 Anthropic、Apple、Linear、Vercel、Stripe、Raycast 排版蓝图；强制多产品独立视图分类隔离与移动端 CSS Grid `min-width: 0` 防截断。 |
+| **12 套大厂排版与分类隔离铁律** | 内置 Anthropic、Apple、Linear、Vercel、Stripe、Raycast 排版蓝图；强制多产品独立视图分类隔离与移动端 CSS Grid `min-width: 0` 防截断。 |
 | **弹性 120 帧动效与鱼骨图出图** | 原生 `document.startViewTransition()`、展开缩回弹性伸缩回弹、1:1 鱼骨图（骨架屏）模糊淡入出图、合成层只动 `transform`/`opacity`/`clip-path`。 |
 | **苹果 iOS 27 液态玻璃深解析** | 完整覆盖 Clear ↔ Default ↔ Tinted 连续透明度滑块、边缘暗化扩散、滚动边缘压暗、上下/侧面双轴液态玻璃卡片堆叠（点后卡前卡飞走、新卡渐隐浮出）及无障碍独立覆写。 |
 

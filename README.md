@@ -7,7 +7,7 @@
 An autonomous design & motion taste skill for **12 mainstream AI coding agents** — turning plain-talk requests into restrained editorial interfaces, big-tech layouts, elastic interruptible transitions, and authentic **Apple iOS 27 Liquid Glass**.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-181816.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-3.5.0-C96442.svg)](#)
+[![Version](https://img.shields.io/badge/Version-4.8.0-C96442.svg)](#)
 [![Agents](https://img.shields.io/badge/Agents-12%20Supported-181816.svg)](#multi-agent-compatibility)
 [![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-181816.svg)](#quick-start)
 
@@ -120,7 +120,9 @@ taste-engine/
 │   │   ├── 07-cinematic-motion-and-materials.md  # Pure-function inertia, cursor pressure, touch-pulse glow & PBR
 │   │   ├── 08-cross-platform-motion.md           # Cast retrofit mode, 4-variant switcher, Compose & SwiftUI
 │   │   ├── 09-honest-dashboards-and-svg.md       # Honest analytics, 1x crisp SVG icons & progressive blur
-│   │   └── 10-awwwards-micro-and-components.md   # Magnetic CTA, Gooey islands, brand menu & 60+ components
+│   │   ├── 10-awwwards-micro-and-components.md   # Magnetic CTA, Gooey islands, brand menu & 60+ components
+│   │   ├── 11-gpt-bold-and-anti-convergence.md   # Universal Power/Bold Mode, Look Ledger & Nothing minimalism
+│   │   └── 12-styles-arttype-and-motion-lab.md   # 24 Styles / 16 Architectures, Live Style Previewer, 10 Art-Type & 12 Motion Lab
 │   └── scripts/
 │       ├── intent.mjs                    # Zero-dependency plain-talk lookup CLI
 │       └── slop-check.mjs                # Deterministic anti-AI-slop linter (--hook supported)

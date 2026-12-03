@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+/**
+ * Taste Engine v4.8 — Unified Universal 14-Agent Installer (`scripts/install.mjs`)
+ * Installs the single unified `taste-engine` skill (with built-in Power Mode & Style Previewer)
+ * into Claude Code, ChatGPT/Codex, Dots, DSH, OpenCode, WorkBuddy, CodeBuddy, Cursor,
+ * Antigravity, Gemini CLI, Trae, Trae CN, and GitHub Copilot.
+ */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -6,48 +12,33 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
-const srcSkill = path.join(repoRoot, 'skills', 'taste-engine');
-
-const AGENTS = {
-  claude:      { label: 'Claude Code',        project: '.claude/skills/taste-engine',    global: '.claude/skills/taste-engine' },
-  dsh:         { label: 'DSH (DeepSeek)',      project: '.dsh/skills/taste-engine',       global: '.dsh/skills/taste-engine' },
-  opencode:    { label: 'OpenCode',            project: '.opencode/skills/taste-engine',  global: '.config/opencode/skills/taste-engine', plugin: true },
-  workbuddy:   { label: 'WorkBuddy IDE',       project: '.workbuddy/skills/taste-engine', global: '.workbuddy/skills/taste-engine', rule: '.workbuddy/rules/taste-engine.md' },
-  codebuddy:   { label: 'CodeBuddy',           project: '.codebuddy/skills/taste-engine', global: '.codebuddy/skills/taste-engine', rule: '.codebuddy/rules/taste-engine.md' },
-  cursor:      { label: 'Cursor',              project: '.cursor/skills/taste-engine',    global: '.cursor/skills/taste-engine', cursorRule: true },
-  codex:       { label: 'Codex / Universal',   project: '.agents/skills/taste-engine',    global: '.agents/skills/taste-engine' },
-  antigravity: { label: 'Google Antigravity',  project: '.agent/skills/taste-engine',     global: '.agent/skills/taste-engine' },
-  gemini:      { label: 'Gemini CLI',          project: '.gemini/skills/taste-engine',    global: '.gemini/skills/taste-engine' },
-  trae:        { label: 'Trae',                project: '.trae/skills/taste-engine',      global: '.trae/skills/taste-engine' },
-  'trae-cn':   { label: 'Trae CN',             project: '.trae-cn/skills/taste-engine',   global: '.trae-cn/skills/taste-engine' },
-  copilot:     { label: 'GitHub Copilot',      project: '.github/skills/taste-engine',    global: '.copilot/skills/taste-engine' },
-};
+const skillSrc = path.join(repoRoot, 'skills/taste-engine');
 
 const args = process.argv.slice(2);
-const isGlobal = args.includes('--global') || args.includes('-g');
-const isAll = args.includes('--all') || args.includes('-a');
+const isGlobal = args.includes('--global');
+const isAll = args.includes('--all');
+const isGpt = args.includes('--gpt') || args.includes('--codex') || args.includes('--dots');
 const targetIdx = args.indexOf('--target');
-const baseDir = isGlobal ? os.homedir() : (targetIdx !== -1 && args[targetIdx + 1] ? path.resolve(args[targetIdx + 1]) : process.cwd());
-const agentsIdx = args.indexOf('--agents');
+const baseDir = targetIdx !== -1 && args[targetIdx + 1]
+  ? path.resolve(args[targetIdx + 1])
+  : (isGlobal ? os.homedir() : process.cwd());
 
-let selected = [];
-if (isAll) {
-  selected = Object.keys(AGENTS);
-} else if (agentsIdx !== -1 && args[agentsIdx + 1]) {
-  selected = args[agentsIdx + 1].split(',').map((s) => s.trim().toLowerCase()).filter((k) => AGENTS[k]);
-} else {
-  // Auto-detect existing agent folders in target; fallback to top 6 mainstream agents
-  for (const [key, cfg] of Object.entries(AGENTS)) {
-    const topFolder = cfg[isGlobal ? 'global' : 'project'].split('/')[0];
-    if (fs.existsSync(path.join(baseDir, topFolder))) selected.push(key);
-  }
-  if (selected.length === 0) selected = ['claude', 'cursor', 'dsh', 'opencode', 'workbuddy', 'codebuddy', 'codex', 'antigravity'];
-}
-
-if (args.includes('--help') || args.includes('-h')) {
-  console.log(`Taste Engine v3.5.0 Universal Installer\n\nUsage:\n  node scripts/install.mjs --all [--global] [--target <dir>]\n  node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor,codex,antigravity,gemini,trae,trae-cn,copilot\n`);
-  process.exit(0);
-}
+const AGENTS = [
+  { id: 'claude',      label: 'Claude Code',          dir: '.claude/skills',      gpt: false },
+  { id: 'codex',       label: 'ChatGPT / Codex',      dir: '.agents/skills',      gpt: true },
+  { id: 'codex-home',  label: 'Codex CLI (~/.codex)', dir: '.codex/skills',       gpt: true },
+  { id: 'dots',        label: 'Dots (~/.dots)',       dir: '.dots/agents/skills', gpt: true },
+  { id: 'dsh',         label: 'DSH (DeepSeek)',       dir: '.dsh/skills',         gpt: false },
+  { id: 'opencode',    label: 'OpenCode',             dir: '.opencode/skills',    gpt: false },
+  { id: 'workbuddy',   label: 'WorkBuddy IDE',        dir: '.workbuddy/skills',   gpt: false },
+  { id: 'codebuddy',   label: 'CodeBuddy',            dir: '.codebuddy/skills',   gpt: false },
+  { id: 'cursor',      label: 'Cursor',               dir: '.cursor/skills',      gpt: false },
+  { id: 'antigravity', label: 'Google Antigravity',   dir: '.agent/skills',       gpt: false },
+  { id: 'gemini',      label: 'Gemini CLI',           dir: '.gemini/skills',      gpt: false },
+  { id: 'trae',        label: 'Trae',                 dir: '.trae/skills',        gpt: false },
+  { id: 'trae-cn',     label: 'Trae CN',              dir: '.trae-cn/skills',     gpt: false },
+  { id: 'copilot',     label: 'GitHub Copilot',       dir: '.github/skills',      gpt: false },
+];
 
 function copyDir(src, dst) {
   fs.mkdirSync(dst, { recursive: true });
@@ -59,30 +50,23 @@ function copyDir(src, dst) {
   }
 }
 
-console.log(`\nInstalling Taste Engine v3.5.0 into ${baseDir} (${isGlobal ? 'global' : 'project'} mode)...\n`);
-for (const key of selected) {
-  const cfg = AGENTS[key];
-  const dest = path.join(baseDir, isGlobal ? cfg.global : cfg.project);
-  copyDir(srcSkill, dest);
+const selected = isGpt
+  ? AGENTS.filter((a) => a.gpt)
+  : (isAll ? AGENTS : AGENTS.filter((a) => args.includes(`--${a.id}`)));
 
-  // Install native OpenCode JS plugin
-  if (cfg.plugin) {
-    const pluginDir = path.join(baseDir, isGlobal ? '.config/opencode/plugins' : '.opencode/plugins');
-    fs.mkdirSync(pluginDir, { recursive: true });
-    fs.copyFileSync(path.join(repoRoot, '.opencode/plugins/taste-engine.js'), path.join(pluginDir, 'taste-engine.js'));
-  }
-  // Install Cursor .mdc rule
-  if (cfg.cursorRule && !isGlobal) {
-    const ruleDir = path.join(baseDir, '.cursor/rules');
-    fs.mkdirSync(ruleDir, { recursive: true });
-    fs.copyFileSync(path.join(repoRoot, '.cursor/rules/taste-engine.mdc'), path.join(ruleDir, 'taste-engine.mdc'));
-  }
-  // Install WorkBuddy / CodeBuddy rule
-  if (cfg.rule) {
-    const ruleDst = path.join(baseDir, cfg.rule);
-    fs.mkdirSync(path.dirname(ruleDst), { recursive: true });
-    fs.copyFileSync(path.join(repoRoot, '.codebuddy/rules/taste-engine.md'), ruleDst);
-  }
-  console.log(`  ✓ ${cfg.label.padEnd(20)} -> ${path.relative(baseDir, dest) || dest}`);
+const finalAgents = selected.length ? selected : AGENTS;
+console.log(`\nInstalling Taste Engine v4.8 (Unified Edition) into ${baseDir} (${isGlobal ? 'global' : 'project'} mode)...\n`);
+
+for (const a of finalAgents) {
+  copyDir(skillSrc, path.join(baseDir, a.dir, 'taste-engine'));
+  console.log(`  ✓ ${a.label.padEnd(22)} -> ${a.dir}/taste-engine`);
 }
-console.log(`\nDone! Installed for ${selected.length} agent(s). Run \`node <skill-dir>/scripts/intent.mjs list\` to verify.\n`);
+
+console.log(`\nDone! Installed for ${finalAgents.length} agent target(s).`);
+console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+console.log('💡 强力模式提示 (Power Mode):');
+console.log('   • 本技能已内置统一强力模式与 24 套架构级风格预览器！每次开工前 AI 会主动询问你：');
+console.log('     1) 偏爱哪种风格（并现场生成预览图给你选）  2) 是否开启「强力模式」');
+console.log('   • 特别提示：如果你当前使用的是 GPT / Codex 模型，强烈建议在提问时选择「开启强力模式」，');
+console.log('     因为 GPT 模型代码稳健但默认审美偏保守，开启后将强制打破模板味、拉满构图与动效！');
+console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
