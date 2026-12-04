@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Weather — 液态玻璃样板</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* STYLE: liquid-glass — content lives on a vivid, drifting colour field; every control is a refractive glass slab (blur+saturate, specular rim, inner glow, thin light edge). Glass never touches glass: it floats over colour. Motion is spring-damped, with a light that follows the pointer. */
+:root{--ink:#fff;--soft:rgb(255 255 255 / .72);--glass:rgb(255 255 255 / .14);--edge:rgb(255 255 255 / .38);--f:"Inter","SF Pro Display","Noto Sans SC",-apple-system,system-ui,sans-serif;--sp:cubic-bezier(.2,1.3,.4,1);--mx:50%;--my:30%}
+*{box-sizing:border-box;margin:0}
+html{background:#1b1147;color:var(--ink)}
+body{font:400 16px/1.5 var(--f);min-height:100svh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:20px}
+a{color:inherit;text-decoration:none}
+.field{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(160deg,#2a1b72,#0f3a7a 55%,#0a5a6c)}
+.field i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.9;animation:drift 22s ease-in-out infinite alternate;will-change:translate}
+.field i:nth-child(1){width:62vmax;height:62vmax;background:#ff5ea8;left:-18vmax;top:-20vmax}
+.field i:nth-child(2){width:55vmax;height:55vmax;background:#ffb347;right:-22vmax;top:8vmax;animation-delay:-7s;opacity:.75}
+.field i:nth-child(3){width:58vmax;height:58vmax;background:#3de3d0;left:10vmax;bottom:-30vmax;animation-delay:-13s;opacity:.7}
+.field i:nth-child(4){width:40vmax;height:40vmax;background:#6a5cff;right:6vmax;bottom:-12vmax;animation-delay:-3s}
+@keyframes drift{to{translate:10vmax -6vmax;scale:1.15}}
+.glass{position:relative;background:linear-gradient(140deg,rgb(255 255 255 / .22),rgb(255 255 255 / .06));backdrop-filter:blur(26px) saturate(180%) brightness(1.06);-webkit-backdrop-filter:blur(26px) saturate(180%) brightness(1.06);border-radius:34px;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .6),inset 0 -1px 0 rgb(255 255 255 / .12),inset 0 0 0 1px var(--edge),0 24px 50px -18px rgb(10 8 40 / .55);isolation:isolate;overflow:hidden}
+.glass::before{content:"";position:absolute;inset:0;background:radial-gradient(220px circle at var(--lx,50%) var(--ly,0%),rgb(255 255 255 / .38),transparent 60%);opacity:var(--lo,0);transition:opacity 400ms;z-index:-1;pointer-events:none}
+.glass:hover{--lo:1}
+.dock{position:fixed;left:50%;translate:-50% 0;top:16px;z-index:10;display:flex;gap:4px;padding:6px;border-radius:999px}
+.dock a{padding:10px 22px;border-radius:999px;font-weight:500;font-size:15px;color:var(--soft);transition:background-color 300ms,color 300ms,scale 420ms var(--sp)}
+.dock a:hover,.dock a[aria-current]{background:rgb(255 255 255 / .22);color:#fff}.dock a:active{scale:.94}
+main{max-width:1160px;margin:0 auto;padding:110px 20px 60px;display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.now{grid-column:1/8;padding:clamp(28px,4vw,52px);display:flex;flex-direction:column;gap:6px;min-height:430px;justify-content:space-between}
+.now small{font-size:15px;color:var(--soft);letter-spacing:.02em}
+.now h1{font:300 clamp(120px,17vw,230px)/.9 var(--f);letter-spacing:-.06em;margin-left:-.04em}
+.now h1 sup{font-size:.32em;vertical-align:top;font-weight:300;letter-spacing:0}
+.now p{font-size:clamp(18px,1.8vw,24px);font-weight:500}
+.now em{font-style:normal;color:var(--soft)}
+.sun{position:absolute;right:-60px;top:-60px;width:260px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7c2,#ffc34d 45%,#ff7a45);box-shadow:0 0 90px 30px rgb(255 190 80 / .5);animation:bob 7s ease-in-out infinite}
+@keyframes bob{50%{translate:-10px 14px}}
+.hrs{grid-column:8/13;padding:26px 24px;display:flex;flex-direction:column;gap:14px}
+.hrs h2,.week h2,.aq h2{font:500 13px var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.hr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding:11px 0;border-top:1px solid rgb(255 255 255 / .18);font-size:17px}
+.hr b{font-weight:500}.hr span{color:var(--soft)}
+.week{grid-column:1/8;padding:24px 26px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.day{border-radius:24px;padding:16px 8px;text-align:center;background:rgb(255 255 255 / .1);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .2);transition:translate 420ms var(--sp),background-color 300ms;display:grid;gap:6px;cursor:default}
+.day:hover{translate:0 -8px;background:rgb(255 255 255 / .2)}
+.day b{font-size:14px;font-weight:500;color:var(--soft)}.day i{font-style:normal;font-size:28px}.day span{font-size:20px;font-weight:600}.day small{color:var(--soft)}
+.aq{grid-column:8/13;padding:24px 26px;display:flex;flex-direction:column;gap:14px;justify-content:space-between}
+.aq b{font:600 54px/1 var(--f);letter-spacing:-.03em}.aq b small{font-size:16px;font-weight:400;color:var(--soft);letter-spacing:0}
+.scale{height:14px;border-radius:999px;background:linear-gradient(90deg,#4be38a,#ffe14d 45%,#ff8a3d 70%,#ff4d6d);position:relative;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .4)}
+.scale::after{content:"";position:absolute;left:var(--p,22%);top:50%;translate:-50% -50%;width:24px;height:24px;border-radius:50%;background:rgb(255 255 255 / .85);backdrop-filter:blur(6px);box-shadow:0 4px 12px rgb(0 0 0 / .3),inset 0 0 0 1px #fff}
+.cta{display:inline-flex;align-self:flex-start;padding:14px 28px;border-radius:999px;font-weight:600;transition:scale 420ms var(--sp);border:0;color:#fff;font-family:var(--f);font-size:16px;cursor:pointer}
+.cta:hover{scale:1.05}.cta:active{scale:.95}
+footer{text-align:center;padding:10px 20px 60px;color:var(--soft);font-size:13px}
+@media (max-width:860px){
+  .dock{top:10px;width:calc(100% - 24px)}.dock a{flex:1;text-align:center;padding:10px 6px;font-size:14px}.dock a:nth-child(n+4){display:none}
+  main{grid-template-columns:1fr;padding:84px 14px 40px;gap:14px}.now,.hrs,.week,.aq{grid-column:auto}.now{min-height:360px}.sun{width:170px;right:-40px;top:-40px}
+  .days{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.day{padding:12px 2px}.day i{font-size:22px}.day span{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.field i,.sun{animation:none}*{transition:none!important}}
+@supports not (backdrop-filter:blur(1px)){.glass{background:rgb(40 30 100 / .7)}}
+</style>
+</head>
+<body>
+<div class="field" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<nav class="dock glass" aria-label="主导航"><a href="#now" aria-current="page">今天</a><a href="#wk">本周</a><a href="#aq">空气</a><a href="#now">地图</a></nav>
+<main>
+  <section class="now glass" id="now"><div class="sun" aria-hidden="true"></div><small>杭州 · 西湖区 · 现在</small><h1>24<sup>°</sup></h1><div><p>晴转多云，黄昏有一阵很温柔的风。</p><em>体感 22° · 最高 27° · 最低 17°</em></div></section>
+  <section class="hrs glass"><h2>接下来 24 小时</h2>
+    <div class="hr"><b>现在</b><span>☀ 24°</span></div><div class="hr"><b>15 时</b><span>🌤 26°</span></div><div class="hr"><b>18 时</b><span>⛅ 23°</span></div><div class="hr"><b>21 时</b><span>☁ 20°</span></div><div class="hr"><b>日出 06:12</b><span>🌅 17°</span></div></section>
+  <section class="week glass" id="wk"><h2>未来五天</h2><div class="days"><div class="day"><b>周六</b><i>☀</i><span>27°</span><small>17°</small></div><div class="day"><b>周日</b><i>⛅</i><span>25°</span><small>16°</small></div><div class="day"><b>周一</b><i>🌧</i><span>21°</span><small>15°</small></div><div class="day"><b>周二</b><i>☁</i><span>22°</span><small>14°</small></div><div class="day"><b>周三</b><i>☀</i><span>26°</span><small>15°</small></div></div></section>
+  <section class="aq glass" id="aq"><h2>空气质量</h2><b>38 <small>优</small></b><div class="scale" style="--p:22%"></div><p style="color:var(--soft)">适合开窗通风，傍晚去湖边跑一圈。</p><button class="cta glass" type="button">订阅每日提醒</button></section>
+</main>
+<footer>Lumen Weather · 玻璃只在颜色之上，从不叠在玻璃上</footer>
+<script>
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||!matchMedia('(hover:hover)').matches)return;
+ document.querySelectorAll('.glass').forEach(g=>g.addEventListener('pointermove',e=>{const r=g.getBoundingClientRect();g.style.setProperty('--lx',(e.clientX-r.left)+'px');g.style.setProperty('--ly',(e.clientY-r.top)+'px');}));})();
+</script>
+</body>
+</html>

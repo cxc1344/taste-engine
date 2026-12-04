@@ -10,7 +10,8 @@
  *
  * Usage:
  *   node qa.mjs <file.html | http(s)://url> [--out ./taste-qa] [--viewports 390x844,1440x900]
- *                [--wait 1600] [--steps 14] [--press ArrowRight] [--json] [--no-shots]
+ *                [--wait 1600] [--steps 14] [--press ArrowRight] [--json] [--no-shots] [--online]
+ *   Local files are rendered OFFLINE by default (all http(s) requests aborted) — the page must look right on blocked/slow networks.
  *   node qa.mjs --check          # verifies Playwright + Chromium are available
  *
  * Opt a deliberate overlap out with `data-qa-ignore` on the element (or any ancestor).
@@ -31,15 +32,8 @@ for (let i = 0; i < argv.length; i++) {
   else if (!target) target = a;
 }
 
-function loadPlaywright() {
-  const req = createRequire(import.meta.url);
-  for (const m of ['playwright', 'playwright-core']) { try { return req(m); } catch {} }
-  try {
-    const g = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    for (const m of ['playwright', 'playwright-core']) { try { return req(path.join(g, m)); } catch {} }
-  } catch {}
-  return null;
-}
+import { resolvePlaywright, ensure } from './ensure-browser.mjs';
+const loadPlaywright = resolvePlaywright;
 
 async function launch(pw) {
   try { return await pw.chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }); }
@@ -47,8 +41,7 @@ async function launch(pw) {
 }
 
 if (opts['--check']) {
-  const pw = loadPlaywright();
-  if (!pw) { console.error('qa.mjs: Playwright not found. Install with `npm i -D playwright && npx playwright install chromium`.'); process.exit(1); }
+  let pw; try { pw = await ensure(); } catch (e) { console.error('qa.mjs: ' + e.message); process.exit(1); }
   try { const b = await launch(pw); const v = b.version(); await b.close(); console.log(`Taste QA: OK (Chromium ${v}).`); process.exit(0); }
   catch (e) { console.error('qa.mjs: Playwright found but Chromium failed to launch: ' + e.message.split('\n')[0] + '\n  Run `npx playwright install chromium`.'); process.exit(1); }
 }
@@ -65,8 +58,7 @@ const pressKey = opts['--press'] || 'ArrowRight';
 const shots = !opts['--no-shots'];
 if (shots) fs.mkdirSync(outDir, { recursive: true });
 
-const pw = loadPlaywright();
-if (!pw) { console.error('qa.mjs: Playwright not found. Install with `npm i -D playwright && npx playwright install chromium`.'); process.exit(2); }
+let pw; try { pw = await ensure(); } catch (e) { console.error('qa.mjs: ' + e.message); process.exit(2); }
 
 /* ───────────── in-page analysis (self-contained: serialised into the page) ───────────── */
 function analyzeInPage({ mobile }) {
@@ -182,12 +174,15 @@ for (const vp of viewports) {
   const mobile = vp.w <= 480;
   const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
   const page = await ctx.newPage(); const tag = `${vp.w}×${vp.h}`;
+  if (!opts['--online'] && url.startsWith('file:')) await page.route(/^(?!file:|data:|blob:|about:)/, (r) => r.abort());
   page.on('pageerror', (e) => add({ severity: 'ERROR', id: 'js-exception', vp: tag, detail: e.message.split('\n')[0] }));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) add({ severity: 'WARN', id: 'console-error', vp: tag, detail: m.text().slice(0, 140) }); });
-  page.on('requestfailed', (r) => add(FONT_HOST.test(r.url()) ? { severity: 'INFO', id: 'font-cdn-blocked', vp: tag, detail: new URL(r.url()).host } : { severity: 'WARN', id: 'request-failed', vp: tag, detail: r.url().slice(0, 100) }));
+  page.on('requestfailed', (r) => { const u = r.url(); if (/^(data|blob|file):/.test(u)) return; if (FONT_HOST.test(u)) add({ severity: 'ERROR', id: 'remote-font-dependency', vp: tag, detail: 'page loads fonts from ' + new URL(u).host + ' — a blocked/slow network leaves the page blank. Use bundled fonts: node scripts/fonts.mjs --install <dir>' }); else if (opts['--online']) add({ severity: 'WARN', id: 'request-failed', vp: tag, detail: u.slice(0, 120) }); else add({ severity: 'WARN', id: 'remote-dependency', vp: tag, detail: new URL(u).host + ' (blocked in offline QA — page must not need it to look right)' }); });
   try { await page.goto(url, { waitUntil: 'load', timeout: 30000 }); } catch (e) { add({ severity: 'ERROR', id: 'load-failed', vp: tag, detail: e.message.split('\n')[0] }); await ctx.close(); continue; }
   await page.evaluate(() => Promise.race([document.fonts && document.fonts.ready, new Promise((r) => setTimeout(r, 3000))])).catch(() => {});
   await page.waitForTimeout(settle);
+  { const probe = await page.screenshot({ type: 'png' }); const txt = await page.evaluate(() => { let n = 0; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let node; const r = document.createRange();
+      while ((node = w.nextNode())) { const s = node.textContent.trim(); if (!s) continue; const el = node.parentElement; const cs = el && getComputedStyle(el); if (!cs || cs.visibility === 'hidden' || +cs.opacity < .05 || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(el.tagName)) continue; r.selectNodeContents(node); const b = r.getBoundingClientRect(); if (b.width < 2 || b.height < 2 || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) continue; const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, b.left + b.width / 2)), Math.min(innerHeight - 1, Math.max(0, b.top + b.height / 2))); if (hit && (el.contains(hit) || hit.contains(el))) n += s.length; } return n; }); if (probe.length < 7000 || txt < 30) add({ severity: 'ERROR', id: 'blank-page', vp: tag, detail: `first viewport looks empty (png ${probe.length}B, ${txt} visible chars) — content hidden by animation/JS/fonts?` }); }
 
   const metrics = await page.evaluate(() => ({ sh: document.documentElement.scrollHeight, vh: innerHeight, ov: getComputedStyle(document.documentElement).overflow + ' ' + getComputedStyle(document.body).overflow }));
   const vertical = metrics.sh > metrics.vh * 1.2;
@@ -248,4 +243,23 @@ if (opts['--json']) {
   if (!findings.length) console.log('  Clean pass: no overflow, no overlap, no console errors.');
   if (files.length) console.log('\n  LOOK at the screenshots before reporting done — this gate finds geometry bugs, not ugliness.');
 }
+/* proof-of-preview stamp (the Stop hook requires it for every page) + side-by-side board */
+try {
+  if (url.startsWith('file://')) {
+    const fp = new URL(url).pathname.replace(/^\/([A-Za-z]:)/, '$1'); const crypto = await import('node:crypto');
+    const sha = crypto.createHash('sha256').update(fs.readFileSync(fp)).digest('hex');
+    const stamp = { file: path.resolve(fp), sha, viewports: viewports.map((v) => v.w), shots: files.length > 0, errors, warnings: warns, at: new Date().toISOString() };
+    for (const dir of new Set([outDir, path.resolve('./taste-qa')])) {
+      fs.mkdirSync(dir, { recursive: true }); const sf = path.join(dir, 'qa-stamp.json'); let all = {};
+      try { all = JSON.parse(fs.readFileSync(sf, 'utf-8')); } catch {}
+      all[stamp.file] = stamp; fs.writeFileSync(sf, JSON.stringify(all, null, 1));
+    }
+  }
+  if (files.length) {
+    const rel = (f) => path.relative(outDir, f);
+    const phone = files.filter((f) => /\/(\d+)x/.test(f) && Number(path.basename(f).split('x')[0]) <= 480), desk = files.filter((f) => !phone.includes(f));
+    const col = (t, fs_) => `<section><h2>${t}</h2><div>${fs_.map((f) => `<img loading="lazy" src="${rel(f)}" alt="${path.basename(f)}">`).join('')}</div></section>`;
+    fs.writeFileSync(path.join(outDir, 'board.html'), `<!doctype html><meta charset="utf-8"><title>QA board</title><style>body{margin:0;padding:20px;background:#111;color:#eee;font:14px system-ui}h2{font-weight:500}section>div{display:flex;gap:12px;overflow:auto;align-items:flex-start}img{height:70vh;border-radius:8px;box-shadow:0 0 0 1px #444}</style>${col('Mobile', phone)}${col('Desktop', desk)}`);
+  }
+} catch {}
 process.exit(errors > 0 ? 1 : 0);

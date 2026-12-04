@@ -3,7 +3,7 @@
  *  node preview-styles.mjs [--styles id1,id2] [--title T] [--out style-preview.html] */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STYLES = JSON.parse(fs.readFileSync(path.join(root, 'data/styles.json'), 'utf-8')).styles;
 const a = process.argv.slice(2); const g = (f, d) => { const i = a.indexOf(f); return i > -1 && a[i + 1] ? a[i + 1] : d; };
@@ -12,7 +12,7 @@ if (a.includes('--check')) { const miss = STYLES.filter((s) => !fs.existsSync(pa
 const pick = ids.length ? ids.map((i) => STYLES.find((s) => s.id === i)).filter(Boolean) : STYLES;
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const e = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-const cards = pick.map((s) => `<figure><div class="v"><iframe loading="lazy" sandbox="allow-scripts" tabindex="-1" title="${e(s.name)}" srcdoc="${esc(fs.readFileSync(path.join(root, s.specimen), 'utf-8'))}"></iframe></div><figcaption><b>${e(s.name)}</b> <i>${e(s.en)}</i><span>${e(s.world)}</span><small>${e(s.set_piece)}</small></figcaption></figure>`).join('');
+const cards = pick.map((s) => `<figure><div class="v"><iframe loading="lazy" tabindex="-1" title="${e(s.name)}" src="${pathToFileURL(path.join(root, s.specimen)).href}"></iframe></div><figcaption><b>${e(s.name)}</b> <i>${e(s.en)}</i><span>${e(s.world)}</span><small>${e(s.set_piece)}</small></figcaption></figure>`).join('');
 fs.writeFileSync(out, `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(title)} — 风格样板</title><style>
 :root{--bg:#f3f1ec;--ink:#17171a;--mut:#6b6a66}@media(prefers-color-scheme:dark){:root{--bg:#121214;--ink:#eceae4;--mut:#9a978f}}
 *{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"PingFang SC",sans-serif;padding:24px clamp(16px,4vw,48px) 64px}

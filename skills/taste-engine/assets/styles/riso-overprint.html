@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>潮汐音乐节 TIDE FEST — 孔版印刷样板</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,800&family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@500;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <style>
 /* STYLE: riso-overprint — 3 fluorescent inks on paper. Colour is made by MULTIPLY overlap, edges are rough, motion is 8fps stop-motion. */
 :root{--paper:#f4efe4;--pink:#ff48b0;--blue:#0078bf;--yellow:#ffe800;--ink:#1b2a55;
@@ -58,8 +57,8 @@ nav b{font:800 20px var(--f-d);letter-spacing:-.02em}
 .facts div:nth-child(2) b{color:var(--blue)}
 .facts p{font:500 13px/1.5 var(--f-m);margin-top:6px;max-width:30ch}
 footer{padding:18px clamp(16px,4vw,48px);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:500 12px var(--f-m);letter-spacing:.08em;background:var(--ink);color:var(--paper)}
-.in{opacity:0;animation:pop .6s steps(6) forwards}.in:nth-child(2){animation-delay:.12s}.in:nth-child(3){animation-delay:.24s}
-@keyframes pop{to{opacity:1}}
+.in{animation:pop .6s steps(6) backwards}.in:nth-child(2){animation-delay:.12s}.in:nth-child(3){animation-delay:.24s}
+@keyframes pop{from{opacity:0}}
 @media (max-width:860px){nav a:not(:last-child){display:none}.d1{right:-30%;top:-8%}.d2{right:-10%;top:42%}.title h1{font-size:clamp(110px,40vw,240px)}.info{position:relative;transform:none;margin:24px 0 36px;right:auto;bottom:auto;width:100%}.poster{padding-bottom:1px}.facts{grid-template-columns:1fr}.facts div{border-right:0;border-bottom:2px solid var(--ink)}.act{flex-direction:column;gap:0}.act span{text-align:left}}
 @media (prefers-reduced-motion:reduce){.dot,.in{animation:none;opacity:1}.act::before,nav a::after{transition:none}}
 </style>

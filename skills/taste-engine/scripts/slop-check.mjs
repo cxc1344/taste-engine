@@ -50,6 +50,10 @@ export const RULES = [
     checkFile: (txt, ctx) => ctx.isHtmlDoc && !/<meta[^>]+name=["']viewport["']/i.test(txt),
     message: 'Missing `<meta name="viewport" content="width=device-width, initial-scale=1">` — phones render a zoomed-out desktop page.' },
 
+  { id: 'remote-font-blocks-render', tier: 'FLOOR', severity: 'ERROR',
+    checkFile: (txt, ctx) => ctx.isHtmlDoc && /<link[^>]+href=["']https?:\/\/(fonts\.googleapis|fonts\.bunny|use\.typekit|fonts\.gstatic)[^"']*["'][^>]*>/i.test(txt) || /@import\s+url\(["']?https?:\/\/fonts\./i.test(txt),
+    message: 'Remote font stylesheet is render-blocking: on a slow, blocked or offline network the page stays BLANK (seen as a pure-black page). Bundle fonts locally: `node scripts/fonts.mjs --install <dir>` then `<link rel="stylesheet" href="fonts/fonts.css">`, or use a system stack. Always add `font-display:swap`.' },
+
   // ───────────── REFLEX ─────────────
   { id: 'no-gradient-text-slop', tier: 'REFLEX', severity: 'WARN', scope: 'css',
     regex: /background-clip\s*:\s*text|bg-clip-text/gi,
@@ -218,7 +222,7 @@ function score(findings) {
 
 /* ───────────── self test ───────────── */
 if (flag('--self-test')) {
-  const bad = `<!doctype html><html><head><style>
+  const bad = `<!doctype html><html><head><link href="https://fonts.googleapis.com/css2?family=Inter" rel="stylesheet"><style>
   .a{transition:all .3s linear}.b{transition:width .3s,border-top-color .2s}.c{height:100vh;outline:none}
   .fb{flex:1 1 0;min-height:0}.h{background:linear-gradient(#8b5cf6,#06b6d4);-webkit-background-clip:text}
   .g{backdrop-filter:blur(8px);animation:x 1s infinite}.t{font-size:9px}
@@ -227,7 +231,7 @@ if (flag('--self-test')) {
   .b{transition:transform .3s,border-top-color .2s}.c{min-height:100svh}:focus-visible{outline:2px solid}
   .fb{flex:1 1 0;min-height:0}@media (max-width:860px){.fb{flex:none;min-height:auto}}
   h1{text-wrap:balance}@media (prefers-reduced-motion:reduce){*{animation:none}}</style></head><body><h1>x</h1><img src="a.png" alt=""></body></html>`;
-  const must = ['no-transition-all', 'no-layout-property-animation', 'no-linear-ui-easing', 'viewport-meta-missing', 'viewport-height-no-dynamic-unit', 'focus-outline-removed', 'flex-zero-basis-collapse-trap', 'no-gradient-text-slop', 'glass-requires-reduced-transparency', 'motion-requires-reduced-motion', 'tiny-text', 'img-alt-missing', 'html-lang-missing', 'no-responsive-breakpoint'];
+  const must = ['no-transition-all', 'no-layout-property-animation', 'no-linear-ui-easing', 'viewport-meta-missing', 'viewport-height-no-dynamic-unit', 'focus-outline-removed', 'flex-zero-basis-collapse-trap', 'no-gradient-text-slop', 'glass-requires-reduced-transparency', 'motion-requires-reduced-motion', 'tiny-text', 'img-alt-missing', 'html-lang-missing', 'no-responsive-breakpoint', 'remote-font-blocks-render'];
   const got = new Set(analyze('bad.html', bad).findings.map((f) => f.id));
   const missing = must.filter((id) => !got.has(id));
   const goodF = analyze('good.html', good).findings.filter((f) => f.severity !== 'INFO');
@@ -256,6 +260,23 @@ if (isHook) {
   if (errors > 0) {
     process.stderr.write(`[taste-engine] Finish Gate: ${errors} FLOOR error(s) must be fixed before you stop:\n` + all.filter((f) => f.severity === 'ERROR').map((f) => `  - ${f.file}:${f.line} (${f.id}) ${f.message}`).join('\n') + '\nThen run: node <skill-root>/scripts/qa.mjs <page> and LOOK at the screenshots.\n');
     process.exit(2);
+  }
+  // Preview Gate: every finished full-page HTML must have a passing real-browser QA stamp for BOTH phone and desktop widths.
+  const pages = files.filter((f) => /\.html?$/i.test(f) && !/(^|[\\/])(assets|demo|taste-qa|node_modules|references)[\\/]/.test(f) && /<html[\s>]/i.test(fs.readFileSync(f, 'utf-8')));
+  if (pages.length && !process.env.TASTE_SKIP_PREVIEW_GATE) {
+    let stamps = {}; try { stamps = JSON.parse(fs.readFileSync(path.resolve('taste-qa/qa-stamp.json'), 'utf-8')); } catch {}
+    const crypto = await import('node:crypto'); const bad = [];
+    for (const f of pages) {
+      const st = stamps[path.resolve(f)]; const sha = crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+      if (!st) bad.push(`${f}: never previewed in a browser`);
+      else if (st.sha !== sha) bad.push(`${f}: edited after the last preview`);
+      else if (!st.viewports.some((w) => w <= 480) || !st.viewports.some((w) => w >= 1024)) bad.push(`${f}: preview must cover a phone (≤480) AND a desktop (≥1024) width`);
+      else if (st.errors > 0) bad.push(`${f}: last preview still had ${st.errors} error(s)`);
+      else if (!st.shots) bad.push(`${f}: preview ran without screenshots — you must LOOK at them`);
+    }
+    try { const { execFileSync } = await import('node:child_process'); const dv = path.join(path.dirname(new URL(import.meta.url).pathname), 'diverge.mjs');
+      for (const f of pages) { try { execFileSync(process.execPath, [dv, f, '--quiet'], { stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { if (e.status === 3) bad.push(`${f}: DERIVATIVE of a specimen (re-skin). ${String(e.stdout || '').trim().split('\n')[0]} — start over from a one-line concept; see references/15-originality.md`); } } } catch {}
+    if (bad.length) { process.stderr.write('[taste-engine] Preview Gate — finish by previewing in a real browser on phone + desktop:\n  node <skill-root>/scripts/qa.mjs <page.html> --viewports 390x844,1440x900\n  then open taste-qa/*.png, fix anything ugly or overlapping, re-run until 0 errors.\n' + bad.map((b) => '  - ' + b).join('\n') + '\n'); process.exit(2); }
   }
   process.exit(0);
 }

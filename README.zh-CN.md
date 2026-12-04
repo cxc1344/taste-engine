@@ -29,37 +29,6 @@
 
 ---
 
-## 风格世界——风格是一个世界，不是一套换皮
-
-v5.0 砍掉了可换皮的「风格」，换成 **7 个真正不同的设计世界**。每个世界自带一张可直接运行的样板页（工艺标尺）、结构签名与 never 清单。发牌器专挑相距最远的世界；你要在那个世界里新建一页——永远不是给模板换个颜色。
-
-| | |
-| :--- | :--- |
-| ![报纸头版](./docs/styles/broadsheet-gazette.png) | ![新粗野波普](./docs/styles/neo-brutal-pop.png) |
-| **报纸头版**——是一张报纸，不是一个「新闻主题」 | **新粗野波普**——街区派对海报，硬阴影，零圆角 |
-| ![和纸水墨](./docs/styles/washi-sumi.png) | ![主机终端](./docs/styles/mainframe-terminal.png) |
-| **和纸水墨**——和纸上的茶寮、圆相、竖排 | **主机终端**——整个产品活在一台 CRT 终端里 |
-
-库里还有：**孔版叠印**、**暗房胶片**、**暖调编辑**。样板页在 [`skills/taste-engine/assets/styles/`](./skills/taste-engine/assets/styles/)，用浏览器打开就是真页面，不是色板。
-
----
-
-## 实测——同一个 Skill，五个模型（2026 年 12 月，基于 v4.9）
-
-同一份需求、同一套 skill，交给五个不同模型各做一页，全部过内置 `slop-check` 审计 + 真浏览器双端渲染验收：
-
-| 模型 | 测试成品 | 审计 | 实测手记 |
-| :--- | :--- | :---: | :--- |
-| **Claude**（Sonnet 5.5） | Motion-Lab | 90/100 | 唯一自创版式骨架的成品；移动端自发改为竖向逐帧滚动 |
-| **GPT** | 手机 Agent 交互展台 | 100/100 | 执行无可挑剔，构图是最稳妥的标准 Hero |
-| **Step 5**（经 Trae） | 「光室」玻璃环页 | 100/100 | 流程纪律最强（自列计划、真浏览器自验），材质工艺最弱 |
-| **MiniMax M4** | 报纸「号外」页 | 100/100 | 干净克制的报纸版式 |
-| **DeepSeek V4.1 Flash** | 风格标本页 | 100/100 | 最低成本档，全部闸门通过 |
-
-**门禁保的是下限，上限仍由模型决定。** v5.0 的样板库与真浏览器 QA，正是从这轮实测里长出来的。
-
----
-
 ## 快速开始
 
 ### 方式一：通用 `npx skills` 一行安装
@@ -84,6 +53,43 @@ node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor
 /plugin marketplace add cxc1344/taste-engine
 /plugin install taste-engine@taste-engine
 ``
+
+---
+
+## 风格世界 — 15 张可运行样板
+
+v5 砍掉旧的 25 个换皮风格，换成**设计世界**：每个世界带一整张可运行的样板页、结构签名和 never 清单。发牌器选世界，Agent 读样板，然后**另起一页**——`diverge.mjs` 会拦下只换字的照抄页。
+
+|  |  |
+| :--- | :--- |
+| ![报纸头版](docs/styles/broadsheet.png) | ![新粗野波普](docs/styles/neo-brutal.png) |
+| **报纸头版** — 1920s 日报头版，密度就是奢侈 | **新粗野波普** — 贴纸字块、硬偏移阴影、分步动效 |
+| ![和纸水墨](docs/styles/washi.png) | ![高定黑金](docs/styles/maison-noir.png) |
+| **和纸水墨** — 80% 留白，一枚朱红印 | **高定黑金** — 巴黎高定：黑、象牙、一道香槟金细线 |
+| ![主机终端](docs/styles/terminal.png) | ![液态玻璃](docs/styles/liquid-glass.png) |
+| **主机终端** — 一切都是字符 | **液态玻璃 iOS 27** — 在真实内容上折射 |
+
+全部 15 个：[报纸头版](skills/taste-engine/assets/styles/broadsheet-gazette.html) · [新粗野波普](skills/taste-engine/assets/styles/neo-brutal-pop.html) · [主机终端](skills/taste-engine/assets/styles/mainframe-terminal.html) · [孔版叠印](skills/taste-engine/assets/styles/riso-overprint.html) · [和纸水墨](skills/taste-engine/assets/styles/washi-sumi.html) · [高定黑金](skills/taste-engine/assets/styles/maison-noir.html) · [暗房胶片](skills/taste-engine/assets/styles/darkroom-filmstrip.html) · [暖调编辑](skills/taste-engine/assets/styles/warm-editorial-calm.html) · [包豪斯构成](skills/taste-engine/assets/styles/bauhaus-construct.html) · [蓝图制图](skills/taste-engine/assets/styles/blueprint-draft.html) · [黏土玩具](skills/taste-engine/assets/styles/clay-toybox.html) · [液态玻璃](skills/taste-engine/assets/styles/liquid-glass-ios27.html) · [驾驶舱高密度](skills/taste-engine/assets/styles/cockpit-dense.html) · [植物手账](skills/taste-engine/assets/styles/field-notes-botanical.html) · [克莱因单色](skills/taste-engine/assets/styles/klein-monolith.html)
+
+字体**打包在技能内**（55 个子集化 WOFF2，OFL 协议）——样板离线渲染一致，不依赖 CDN。
+
+---
+
+## 五模型实测（2026 年 12 月）
+
+同一份 skill、同一类需求、五个模型，用 skill 自带门禁加独立真浏览器渲染验收：
+
+| 模型 | 结果 |
+| :--- | :--- |
+| **Claude**（Motion-Lab 炫技页，v4.9） | **90/100** — 唯一自创骨架的；手机端重构成竖向逐帧滚动 |
+| **GPT**（手机 Agent 展示页，v4.9） | 审计 100/100、零报错 — 真交互控制台，但骨架是标准 SaaS Hero |
+| **Step 5**（玻璃环页，v4.9） | 审计 100/100、零报错 — 流程模范，但「玻璃」主角是点阵粒子环 |
+| **MiniMax M4**（报纸号外，v4.9） | 审计 100/100、零报错 — 干净、克制、保守 |
+| **DeepSeek V4.1 Flash**（终端页，v4.9） | 审计 100/100 — 门禁满分 |
+| **GPT**（主机终端观测站，v5.0） | 100/100、风格 conformant、浏览器 0 报错 — 执行无瑕，无惊喜 |
+| **MiniMax M4**（暗房胶片观测日志，v5.0） | 100/100 且 **FINISH 0** — 真折射玻璃镜头 Hero；作者评：「像是给 Claude 蒸馏了」 |
+
+**结论：**门禁保下限——谁都能过线；天花板仍由模型决定。
 
 ---
 

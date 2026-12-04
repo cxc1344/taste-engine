@@ -62,6 +62,27 @@ for (const { c } of far) {
 for (const { c } of far) if (candidates.length < 4 && !candidates.includes(c)) candidates.push(c);
 const layout = { id: primary.fingerprint?.composition || 'custom', desc: primary.heroAnatomy };
 
+// Originality: seeded mutations so two agents given the same style still build different pages
+const MUT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'mutations.json'), 'utf-8'));
+const pickN = (arr, n, salt) => arr.map((x, i) => ({ x, r: hashStr(String(x) + seed + salt + i) })).sort((p, q) => p.r - q.r).slice(0, n).map((o) => o.x);
+const originality = {
+  law: 'The specimen shows the QUALITY BAR and the style\'s rules — it is not a template. A page that keeps its skeleton, selectors or copy fails `diverge.mjs` and is rejected.',
+  concept_prompt: 'Before any code, write ONE sentence: "This page is ___ for ___, and its signature moment is ___." It must not describe any specimen.',
+  suggested_domain: pickN(MUT.domains, 1, 'd')[0],
+  mutations: { composition: pickN(MUT.composition_twists, 1, 'c')[0], set_piece: pickN(MUT.set_piece_swaps, 1, 's')[0], constraint: pickN(MUT.constraints, 1, 'k')[0] },
+  forbidden: MUT.forbidden_moves,
+  gate: 'node ' + JSON.stringify(path.join(__dirname, 'diverge.mjs')) + ' <page.html>'
+};
+
+if (args.includes('--invent')) {
+  const ING = { materials: ['cut paper', 'wet ink', 'brushed steel', 'frosted acrylic', 'woven textile', 'neon tube', 'chalk on slate', 'film emulsion', 'terrazzo', 'thermal paper', 'stained glass', 'sand'],
+    motion: ['stop-motion 8fps', 'viscous ease (slow in, slow out)', 'mechanical ratchet (stepped)', 'elastic overshoot', 'pendulum swing', 'ink-bleed reveal', 'scroll-scrubbed morph', 'magnetic cursor pull'],
+    composition: ['single long scroll-strip', 'radial / orbital', 'diagonal 20° axis', 'stacked drawers', 'ledger columns', 'collage with overlaps', 'tower (vertical monolith)', 'map with legend'] };
+  const take = (a, n, salt) => pickN(a, n, salt);
+  const used = STYLES.map((x) => `${x.id}: ${AXES.map((k) => (x.fingerprint || {})[k]).join(' / ')}`);
+  console.log(JSON.stringify({ worksheet: 'Invent a NEW style world. Fill every field, then build the specimen page first.', ingredients: { material: take(ING.materials, 2, 'm'), domain: take(MUT.domains, 2, 'd'), motion: take(ING.motion, 2, 'o'), composition: take(ING.composition, 2, 'c') }, fields: ['world (1 sentence)', 'material', 'palette logic (1 ink + 1 paper + 1 accent?)', 'composition', 'type system', 'motion personality', 'set piece', '4 signatures (regex-testable in CSS/DOM)', 'never-list', 'mobile re-architecture'], axes: AXES, must_differ: 'from every existing style on >=3 axes', existing_fingerprints: used }, null, 1));
+  process.exit(0);
+}
 const contract = {
   mode: isPower ? `POWER MODE${powerInferred ? ' (inferred from the brief — no need to ask the user)' : ''}` : 'STANDARD MODE',
   brief,
@@ -71,10 +92,11 @@ const contract = {
   hero_layout: layout,
   recommended_style: primary,
   preview_candidates: candidates.map((c) => ({ id: c.id, name: c.name, en: c.en, polarity: c.polarity, world: c.world, set_piece: c.set_piece, specimen: path.join(__dirname, '..', c.specimen) })),
+  originality,
   style_spec: { world: primary.world, material: primary.material, set_piece: primary.set_piece, voice: primary.voice, never: primary.never, mobile: primary.mobile, signatures: (primary.signatures || []).map((x) => x.label), specimen: path.join(__dirname, '..', primary.specimen) },
   preview_command: ['node', JSON.stringify(path.join(__dirname, 'preview-styles.mjs')), '--title', JSON.stringify(brief.replace(/["`$\\\n\r]/g, ' ').trim().slice(0, 28) || 'preview'), '--styles', candidates.map((c) => c.id).join(','), '--out', 'style-preview.html'].join(' '),
-  verify_commands: [`node ${JSON.stringify(path.join(__dirname, 'style-check.mjs'))} <page.html> --style ${primary.id}`, `node ${JSON.stringify(path.join(__dirname, 'slop-check.mjs'))} <target>`, `node ${JSON.stringify(path.join(__dirname, 'qa.mjs'))} <page.html> --viewports 390x844,1440x900`],
-  next: 'READ style_spec.specimen first and build a NEW page in that world (new domain, new copy) — never recolour another style. Ask the user to pick a style ONLY if they named none AND the choice is expensive to redo; otherwise lock recommended_style, write a 6-line Goal, and build. Re-read references/13 (responsive) before laying out.',
+  verify_commands: [`node ${JSON.stringify(path.join(__dirname, 'diverge.mjs'))} <page.html>`, `node ${JSON.stringify(path.join(__dirname, 'style-check.mjs'))} <page.html> --style ${primary.id}`, `node ${JSON.stringify(path.join(__dirname, 'slop-check.mjs'))} <target>`, `node ${JSON.stringify(path.join(__dirname, 'qa.mjs'))} <page.html> --viewports 390x844,1440x900`],
+  next: 'Write the concept sentence (originality.concept_prompt). Skim style_spec.specimen ONLY for the quality bar and rules, then invent a NEW skeleton, vocabulary, set piece and copy — apply originality.mutations. A re-skin fails diverge.mjs. Ask the user to pick a style ONLY if they named none AND the choice is expensive to redo; otherwise lock recommended_style, write a 6-line Goal, and build. Re-read references/13 (responsive) before laying out.',
 };
 
 if (args.includes('--check')) {

@@ -29,37 +29,6 @@ Even with capable models, coding agents fail UI work in the same predictable way
 
 ---
 
-## Style Worlds — A Style Is a World, Not a Theme
-
-v5.0 replaces reskinnable "styles" with **7 genuinely different design worlds**. Each ships with a runnable specimen page (the craft bar), structural signatures and a never-list. The dealer picks far-apart worlds; you build a *new* page in that world — never a recolor of a template.
-
-| | |
-| :--- | :--- |
-| ![Broadsheet Gazette](./docs/styles/broadsheet-gazette.png) | ![Neo-Brutal Pop](./docs/styles/neo-brutal-pop.png) |
-| **Broadsheet Gazette** — a newspaper front page, not a "news theme" | **Neo-Brutal Pop** — block-party poster energy, hard shadows, zero rounding |
-| ![Washi Sumi](./docs/styles/washi-sumi.png) | ![Mainframe Terminal](./docs/styles/mainframe-terminal.png) |
-| **Washi Sumi** — a tea house on washi paper, enso circle, vertical type | **Mainframe Terminal** — the whole product lives inside a CRT terminal |
-
-Also in the library: **Riso Overprint** （孔版叠印）, **Darkroom Filmstrip** （暗房胶片）, **Warm Editorial Calm** （暖调编辑）. Specimens live in [`skills/taste-engine/assets/styles/`](./skills/taste-engine/assets/styles/) — open them in a browser, they are real pages, not swatches.
-
----
-
-## Field Test — One Skill, Five Models (Dec 2026, on v4.9)
-
-Same brief, same skill, five different models. Every build was verified with the built-in `slop-check` audit plus a real-browser render check (desktop + mobile):
-
-| Model | Test Build | Audit | Field Note |
-| :--- | :--- | :---: | :--- |
-| **Claude** (Sonnet 5.5) | Motion-Lab | 90/100 | The only build that invented new layout skeletons; reworked mobile into vertical frame-by-frame scrolling on its own |
-| **GPT** | Interactive phone-agent showcase | 100/100 | Flawless execution — on a conservative, standard hero layout |
-| **Step 5** (via Trae) | "Light Room" glass-ring page | 100/100 | Strongest process discipline (self-planned, self-verified); weakest material craft |
-| **MiniMax M4** | Broadsheet "extra edition" page | 100/100 | Clean, restrained newspaper layout |
-| **DeepSeek V4.1 Flash** | Style specimen page | 100/100 | Passed every gate at the lowest cost tier |
-
-**The gate guarantees the floor; the model decides the ceiling.** v5.0's specimen library and real-browser QA grew directly out of this test.
-
----
-
 ## Quick Start
 
 ### Option 1: Universal `npx skills` CLI
@@ -84,6 +53,43 @@ node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor
 /plugin marketplace add cxc1344/taste-engine
 /plugin install taste-engine@taste-engine
 ``
+
+---
+
+## Style Worlds — 15 Runnable Specimens
+
+v5 replaced the old 25 re-skins with **design worlds**: each world ships a complete, runnable specimen page, structural signatures and a never-list. The dealer picks a world, the agent reads the specimen, then builds a **new** page — `diverge.mjs` rejects pages that merely re-word the specimen.
+
+|  |  |
+| :--- | :--- |
+| ![Broadsheet Gazette](docs/styles/broadsheet.png) | ![Neo-Brutal Pop](docs/styles/neo-brutal.png) |
+| **Broadsheet Gazette** — 1920s front page, density is luxury | **Neo-Brutal Pop** — sticker letter blocks, hard shadows, steps() motion |
+| ![Washi Sumi](docs/styles/washi.png) | ![Maison Noir](docs/styles/maison-noir.png) |
+| **Washi Sumi** — 80% negative space, one vermilion seal | **Maison Noir** — haute couture black, ivory serif, champagne hairline |
+| ![Mainframe Terminal](docs/styles/terminal.png) | ![Liquid Glass iOS 27](docs/styles/liquid-glass.png) |
+| **Mainframe Terminal** — everything is a character | **Liquid Glass iOS 27** — real refraction over live content |
+
+All 15: [Broadsheet Gazette](skills/taste-engine/assets/styles/broadsheet-gazette.html) · [Neo-Brutal Pop](skills/taste-engine/assets/styles/neo-brutal-pop.html) · [Mainframe Terminal](skills/taste-engine/assets/styles/mainframe-terminal.html) · [Riso Overprint](skills/taste-engine/assets/styles/riso-overprint.html) · [Washi Sumi](skills/taste-engine/assets/styles/washi-sumi.html) · [Maison Noir](skills/taste-engine/assets/styles/maison-noir.html) · [Darkroom Filmstrip](skills/taste-engine/assets/styles/darkroom-filmstrip.html) · [Warm Editorial Calm](skills/taste-engine/assets/styles/warm-editorial-calm.html) · [Bauhaus Construct](skills/taste-engine/assets/styles/bauhaus-construct.html) · [Blueprint Draft](skills/taste-engine/assets/styles/blueprint-draft.html) · [Clay Toybox](skills/taste-engine/assets/styles/clay-toybox.html) · [Liquid Glass iOS 27](skills/taste-engine/assets/styles/liquid-glass-ios27.html) · [Cockpit Dense](skills/taste-engine/assets/styles/cockpit-dense.html) · [Field Notes Botanical](skills/taste-engine/assets/styles/field-notes-botanical.html) · [Klein Monolith](skills/taste-engine/assets/styles/klein-monolith.html)
+
+Fonts ship **inside the skill** (55 subsetted WOFF2 files, OFL) — specimens render identically offline, no CDN dependency.
+
+---
+
+## Field Test — One Skill, Five Models (Dec 2026)
+
+Same skill, same kind of brief, five different models. Audited with the skill's own gates plus independent real-browser renders:
+
+| Model | Result |
+| :--- | :--- |
+| **Claude** (Motion-Lab showpiece, v4.9) | **90/100** — the only entry that invented new skeletons; mobile re-architected into vertical frames |
+| **GPT** (phone-agent showcase, v4.9) | 100/100 audit, zero errors — a real interactive console, on a standard SaaS-hero skeleton |
+| **Step 5** (glass-ring page, v4.9) | 100/100 audit, zero errors — exemplary process, but the "glass" hero is a dotted particle torus |
+| **MiniMax M4** (broadsheet extra, v4.9) | 100/100 audit, zero errors — clean, disciplined, conservative |
+| **DeepSeek V4.1 Flash** (terminal page, v4.9) | 100/100 audit — full marks on the gate |
+| **GPT** (Mainframe Terminal observatory, v5.0) | 100/100, style-conformant, 0 browser errors — flawless execution, no leap |
+| **MiniMax M4** (Darkroom Filmstrip log, v5.0) | 100/100 with **FINISH 0** — a true refractive glass-lens hero; the author: *"looks distilled from Claude"* |
+
+**Takeaway:** the gate guarantees the floor — every model passes. The model still decides the ceiling.
 
 ---
 
@@ -153,7 +159,7 @@ taste-engine/
 │   │   ├── 09-honest-dashboards-and-svg.md       # Honest analytics, 1x crisp SVG icons & progressive blur
 │   │   ├── 10-awwwards-micro-and-components.md   # Magnetic CTA, Gooey islands, brand menu & 60+ components
 │   │   ├── 11-gpt-bold-and-anti-convergence.md   # Universal Power/Bold Mode, Look Ledger & Nothing minimalism
-│   │   └── 12-styles-arttype-and-motion-lab.md   # Style Worlds & Specimens, 10 Art-Types & 12 Motion Lab
+│   │   └── 12-styles-arttype-and-motion-lab.md   # 15 Style Worlds & Specimens, 10 Art-Type & 12 Motion Lab
 │   └── scripts/
 │       ├── intent.mjs                    # Zero-dependency plain-talk lookup CLI
 │       └── slop-check.mjs                # Deterministic anti-AI-slop linter (--hook supported)
