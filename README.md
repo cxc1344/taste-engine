@@ -29,6 +29,24 @@ Even with capable models, coding agents fail UI work in the same predictable way
 
 ---
 
+## Field Test — One Skill, Five Models (Dec 2026)
+
+Same brief, same skill (v4.9), five different models. Every build was verified with the built-in `slop-check` audit plus a real-browser render check (desktop + mobile):
+
+| Model | Test Build | Audit | Field Note |
+| :--- | :--- | :---: | :--- |
+| **Claude** (Sonnet 5.5) | Motion-Lab | 90/100 | The only build that invented new layout skeletons; reworked mobile into vertical frame-by-frame scrolling on its own |
+| **GPT** | Interactive phone-agent showcase | 100/100 | Flawless execution — on a conservative, standard hero layout |
+| **Step 5** (via Trae) | "Light Room" glass-ring page | 100/100 | Strongest process discipline (self-planned, self-verified); weakest material craft |
+| **MiniMax M4** | Broadsheet "extra edition" page | 100/100 | Clean, restrained newspaper layout |
+| **DeepSeek V4.1 Flash** | Style specimen page | 100/100 | Passed every gate at the lowest cost tier |
+
+**The gate guarantees the floor; the model decides the ceiling.** Every model shipped a zero-error, audit-passing page — the skill raises the worst case. What still separates models is craft, and that gap is exactly what the audit scores above cannot hide.
+
+25 curated styles × 19 layout archetypes ship in `data/styles.json` — run `node scripts/preview-styles.mjs` to render a live preview board and pick by eye, or browse the [live showcase](https://cxc1344.github.io/#taste).
+
+---
+
 ## Quick Start
 
 ### Option 1: Universal `npx skills` CLI
