@@ -1,6 +1,6 @@
 {
   "name": "taste-engine",
-  "description": "Taste Engine v4.9 (Unified): Pre-build Style Preview Picker (16 styles) + Interactive Power Mode Prompt (GPT/Codex recommended), 69 plain-talk rules, 12 playbooks & 8 zero-dep CLIs.",
+  "description": "Taste Engine v5.0 (Unified): Pre-build Style Preview Picker (16 styles) + Interactive Power Mode Prompt (GPT/Codex recommended), 69 plain-talk rules, 12 playbooks & 8 zero-dep CLIs.",
   "owner": {
     "name": "cxc1344",
     "url": "https://github.com/cxc1344"
@@ -9,7 +9,7 @@
     {
       "name": "taste-engine",
       "description": "Autonomous design & motion taste skill with mandatory pre-design web research, Goal/TodoList gate, 58 plain-talk rules, iOS 27 Liquid Glass, and automatic Stop-hook anti-slop linter.",
-      "version": "4.9.0",
+      "version": "5.0.0",
       "source": "./",
       "skills": [
         "./skills/taste-engine"

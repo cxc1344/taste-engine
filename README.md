@@ -7,7 +7,7 @@
 An autonomous design & motion taste skill for **12 mainstream AI coding agents** — turning plain-talk requests into restrained editorial interfaces, big-tech layouts, elastic interruptible transitions, and authentic **Apple iOS 27 Liquid Glass**.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-181816.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-4.9.0-C96442.svg)](#)
+[![Version](https://img.shields.io/badge/Version-5.0.0-C96442.svg)](#)
 [![Agents](https://img.shields.io/badge/Agents-12%20Supported-181816.svg)](#multi-agent-compatibility)
 [![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-181816.svg)](#quick-start)
 
@@ -29,9 +29,24 @@ Even with capable models, coding agents fail UI work in the same predictable way
 
 ---
 
-## Field Test — One Skill, Five Models (Dec 2026)
+## Style Worlds — A Style Is a World, Not a Theme
 
-Same brief, same skill (v4.9), five different models. Every build was verified with the built-in `slop-check` audit plus a real-browser render check (desktop + mobile):
+v5.0 replaces reskinnable "styles" with **7 genuinely different design worlds**. Each ships with a runnable specimen page (the craft bar), structural signatures and a never-list. The dealer picks far-apart worlds; you build a *new* page in that world — never a recolor of a template.
+
+| | |
+| :--- | :--- |
+| ![Broadsheet Gazette](./docs/styles/broadsheet-gazette.png) | ![Neo-Brutal Pop](./docs/styles/neo-brutal-pop.png) |
+| **Broadsheet Gazette** — a newspaper front page, not a "news theme" | **Neo-Brutal Pop** — block-party poster energy, hard shadows, zero rounding |
+| ![Washi Sumi](./docs/styles/washi-sumi.png) | ![Mainframe Terminal](./docs/styles/mainframe-terminal.png) |
+| **Washi Sumi** — a tea house on washi paper, enso circle, vertical type | **Mainframe Terminal** — the whole product lives inside a CRT terminal |
+
+Also in the library: **Riso Overprint** （孔版叠印）, **Darkroom Filmstrip** （暗房胶片）, **Warm Editorial Calm** （暖调编辑）. Specimens live in [`skills/taste-engine/assets/styles/`](./skills/taste-engine/assets/styles/) — open them in a browser, they are real pages, not swatches.
+
+---
+
+## Field Test — One Skill, Five Models (Dec 2026, on v4.9)
+
+Same brief, same skill, five different models. Every build was verified with the built-in `slop-check` audit plus a real-browser render check (desktop + mobile):
 
 | Model | Test Build | Audit | Field Note |
 | :--- | :--- | :---: | :--- |
@@ -41,9 +56,7 @@ Same brief, same skill (v4.9), five different models. Every build was verified w
 | **MiniMax M4** | Broadsheet "extra edition" page | 100/100 | Clean, restrained newspaper layout |
 | **DeepSeek V4.1 Flash** | Style specimen page | 100/100 | Passed every gate at the lowest cost tier |
 
-**The gate guarantees the floor; the model decides the ceiling.** Every model shipped a zero-error, audit-passing page — the skill raises the worst case. What still separates models is craft, and that gap is exactly what the audit scores above cannot hide.
-
-25 curated styles × 19 layout archetypes ship in `data/styles.json` — run `node scripts/preview-styles.mjs` to render a live preview board and pick by eye, or browse the [live showcase](https://cxc1344.github.io/#taste).
+**The gate guarantees the floor; the model decides the ceiling.** v5.0's specimen library and real-browser QA grew directly out of this test.
 
 ---
 
@@ -78,7 +91,7 @@ node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor
 
 | Pillar | What It Enforces |
 | :--- | :--- |
-| **Gate 0 · Mandatory Pre-Design Protocol** | Forces the agent to **decode plain talk → search live web references → load matched playbooks → write an explicit `Goal` + numbered `TodoList`** before writing a single line of UI code. |
+| **Fast path** | `deal` → read the specimen → build a new page in that world → real-browser QA + style conformance + lint. No mandatory questionnaire. |
 | **44 Plain-Talk Intent Rules** | Local zero-dep CLI (`scripts/intent.mjs`) translates everyday symptoms into exact engineering specs + paired traps (`Safe Area`, `Scroll Lock`, `Contrast`, `Zero CLS`). |
 | **Claude-Grade Editorial Taste** | *Quiet Chrome, Rich Content* — warm stone/ink neutrals, optical typography, single punctuation accent (`<8%`), strict single-language purity, and a 15-rule AI-slop ban list. |
 | **6 Big-Tech Layout Blueprints** | Structured layout grammars for **Anthropic Editorial**, **Apple Product Stage**, **Linear Precision Dark**, **Vercel Swiss Grid**, **Stripe Modular Flow**, and **Raycast Dense Utility** — plus strict multi-product IA separation and mobile CSS Grid `min-width: 0` anti-clipping. |
@@ -126,7 +139,7 @@ npm test
 ``text
 taste-engine/
 ├── skills/taste-engine/
-│   ├── SKILL.md                          # Core router + Gate 0 & multi-agent Stop Hook
+│   ├── SKILL.md                          # Core router: fast path, 5 laws, Stop Hook
 │   ├── data/plain-talk.json              # 44 bilingual plain-talk -> engineering rules
 │   ├── references/
 │   │   ├── 01-claude-aesthetic.md        # Warm editorial craft, single-language purity & 15 bans
@@ -140,7 +153,7 @@ taste-engine/
 │   │   ├── 09-honest-dashboards-and-svg.md       # Honest analytics, 1x crisp SVG icons & progressive blur
 │   │   ├── 10-awwwards-micro-and-components.md   # Magnetic CTA, Gooey islands, brand menu & 60+ components
 │   │   ├── 11-gpt-bold-and-anti-convergence.md   # Universal Power/Bold Mode, Look Ledger & Nothing minimalism
-│   │   └── 12-styles-arttype-and-motion-lab.md   # 24 Styles / 16 Architectures, Live Style Previewer, 10 Art-Type & 12 Motion Lab
+│   │   └── 12-styles-arttype-and-motion-lab.md   # Style Worlds & Specimens, 10 Art-Types & 12 Motion Lab
 │   └── scripts/
 │       ├── intent.mjs                    # Zero-dependency plain-talk lookup CLI
 │       └── slop-check.mjs                # Deterministic anti-AI-slop linter (--hook supported)

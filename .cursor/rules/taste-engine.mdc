@@ -1,5 +1,5 @@
 ---
-description: Taste Engine v4.9.0 — Autonomous anti-slop design & motion taste OS for UI files
+description: Taste Engine v5.0.0 — Autonomous anti-slop design & motion taste OS for UI files
 globs: "**/*.{html,css,scss,jsx,tsx,vue,svelte}"
 alwaysApply: false
 ---
@@ -8,6 +8,6 @@ alwaysApply: false
 
 When designing, building, redesigning, or polishing any UI file:
 1. Follow `skills/taste-engine/SKILL.md` (or `.cursor/skills/taste-engine/SKILL.md`).
-2. Execute **Gate 0** before writing UI code: decode plain-talk via `scripts/intent.mjs`, search live web design references, load matched playbooks from `references/`, and declare an explicit `Goal` + numbered `TodoList`.
+2. Run `node <skill-root>/scripts/deal.mjs --brief "<request>" --record`, read the dealt specimen page, build a NEW page in that style's world (never recolour another style), then prove it: `scripts/qa.mjs` (390px+1440px), `scripts/style-check.mjs --style <id>`, `scripts/slop-check.mjs`. See SKILL.md.
 3. Enforce Quiet Chrome, single-language purity, clear multi-product IA separation, elastic expand/collapse recoil, iOS 27 Liquid Glass specs, and `min-width: 0` on CSS Grid children.
 4. Before concluding, run `node <skill-root>/scripts/slop-check.mjs <target>` and fix every `ERROR`.

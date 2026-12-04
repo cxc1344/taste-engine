@@ -1,13 +1,13 @@
 {
   "name": "taste-engine",
-  "version": "4.9.0",
-  "description": "Autonomous anti-slop design & motion taste skill for coding agents: plain-talk intent decoding, Claude editorial craft, big-tech layouts, fluid view transitions, and iOS 27 Liquid Glass.",
+  "version": "5.0.0",
+  "description": "Art-direction skill for coding agents: 8 genuinely different design worlds with runnable specimens, style conformance, real-browser overlap QA and a Stop-hook linter.",
   "type": "module",
   "license": "MIT",
   "scripts": {
     "intent": "node skills/taste-engine/scripts/intent.mjs",
     "audit": "node skills/taste-engine/scripts/slop-check.mjs",
-    "test": "node skills/taste-engine/scripts/intent.mjs find --q \"Claude风格看腻了，先看风格预览图，要东方宋瓷和艺术字，开强力模式\" && node skills/taste-engine/scripts/slop-check.mjs demo/index.html --dna && node skills/taste-engine/scripts/deal.mjs --power --check && node skills/taste-engine/scripts/preview-styles.mjs --check && node skills/taste-engine/scripts/variate.mjs --check && node skills/taste-engine/scripts/extract-design.mjs --check && node skills/taste-engine/scripts/palette.mjs --check && node skills/taste-engine/scripts/update.mjs --self-test",
+    "test": "node skills/taste-engine/scripts/intent.mjs find --q \"先看风格预览图，要东方水墨，开强力模式\" && node skills/taste-engine/scripts/slop-check.mjs --self-test && node skills/taste-engine/scripts/deal.mjs --check && node skills/taste-engine/scripts/style-check.mjs --self && node skills/taste-engine/scripts/preview-styles.mjs --check && node skills/taste-engine/scripts/variate.mjs --check && node skills/taste-engine/scripts/extract-design.mjs --check && node skills/taste-engine/scripts/palette.mjs --check && node skills/taste-engine/scripts/update.mjs --self-test",
     "install:all": "node scripts/install.mjs --all",
     "variate": "node skills/taste-engine/scripts/variate.mjs",
     "dna": "node skills/taste-engine/scripts/slop-check.mjs --dna",
@@ -19,7 +19,9 @@
     "deal:gpt": "node skills/taste-engine/scripts/deal.mjs --bold",
     "install:gpt": "node scripts/install.mjs --gpt",
     "preview": "node skills/taste-engine/scripts/preview-styles.mjs",
-    "power": "node skills/taste-engine/scripts/deal.mjs --power"
+    "power": "node skills/taste-engine/scripts/deal.mjs --power",
+    "qa": "node skills/taste-engine/scripts/qa.mjs",
+    "style-check": "node skills/taste-engine/scripts/style-check.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

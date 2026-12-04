@@ -30,7 +30,7 @@ function scoreEntry(entry, query) {
       const tokens = tl.split(/\s+/).filter(Boolean);
       for (const tok of tokens) {
         if (tok.length >= 2 && q.includes(tok)) {
-          score += 4;
+          score += 3;
           matchedTriggers.push(t);
         }
       }
@@ -41,7 +41,7 @@ function scoreEntry(entry, query) {
           if (q.includes(bg)) hits++;
         }
         if (hits > 0) {
-          score += hits * 3;
+          score += Math.min(hits, 3) * 2;   // fuzzy hint only — must never outrank an exact trigger
           if (!matchedTriggers.includes(t)) matchedTriggers.push(t);
         }
       }
@@ -70,7 +70,7 @@ if (cmd === 'find') {
   }
   const ranked = db.entries
     .map((entry) => ({ entry, ...scoreEntry(entry, q) }))
-    .filter((r) => r.score > 0)
+    .filter((r) => r.score >= 8)   // one exact trigger scores ≥ 12; fuzzy-only noise scores < 8
     .sort((a, b) => b.score - a.score)
     .slice(0, 4);
 

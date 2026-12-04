@@ -7,7 +7,7 @@
 面向 **12 款主流 AI 编程工具** 的开源自主审美与动效引擎——把大白话精准翻译成编辑级高级排版、一线大厂网格纪律、弹性可中断转场与苹果 **iOS 27 液态玻璃** 静动态规范。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-181816.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-4.9.0-C96442.svg)](#)
+[![Version](https://img.shields.io/badge/Version-5.0.0-C96442.svg)](#)
 [![Agents](https://img.shields.io/badge/支持工具-12%20款主流%20Agent-181816.svg)](#多工具原生兼容矩阵)
 [![Zero Deps](https://img.shields.io/badge/外部依赖-零依赖-181816.svg)](#快速开始)
 
@@ -29,9 +29,24 @@
 
 ---
 
-## 实测——同一个 Skill，五个模型（2026 年 12 月）
+## 风格世界——风格是一个世界，不是一套换皮
 
-同一份需求、同一套 skill（v4.9），交给五个不同模型各做一页，全部过内置 `slop-check` 审计 + 真浏览器双端渲染验收：
+v5.0 砍掉了可换皮的「风格」，换成 **7 个真正不同的设计世界**。每个世界自带一张可直接运行的样板页（工艺标尺）、结构签名与 never 清单。发牌器专挑相距最远的世界；你要在那个世界里新建一页——永远不是给模板换个颜色。
+
+| | |
+| :--- | :--- |
+| ![报纸头版](./docs/styles/broadsheet-gazette.png) | ![新粗野波普](./docs/styles/neo-brutal-pop.png) |
+| **报纸头版**——是一张报纸，不是一个「新闻主题」 | **新粗野波普**——街区派对海报，硬阴影，零圆角 |
+| ![和纸水墨](./docs/styles/washi-sumi.png) | ![主机终端](./docs/styles/mainframe-terminal.png) |
+| **和纸水墨**——和纸上的茶寮、圆相、竖排 | **主机终端**——整个产品活在一台 CRT 终端里 |
+
+库里还有：**孔版叠印**、**暗房胶片**、**暖调编辑**。样板页在 [`skills/taste-engine/assets/styles/`](./skills/taste-engine/assets/styles/)，用浏览器打开就是真页面，不是色板。
+
+---
+
+## 实测——同一个 Skill，五个模型（2026 年 12 月，基于 v4.9）
+
+同一份需求、同一套 skill，交给五个不同模型各做一页，全部过内置 `slop-check` 审计 + 真浏览器双端渲染验收：
 
 | 模型 | 测试成品 | 审计 | 实测手记 |
 | :--- | :--- | :---: | :--- |
@@ -41,9 +56,7 @@
 | **MiniMax M4** | 报纸「号外」页 | 100/100 | 干净克制的报纸版式 |
 | **DeepSeek V4.1 Flash** | 风格标本页 | 100/100 | 最低成本档，全部闸门通过 |
 
-**门禁保的是下限，上限仍由模型决定。** 五个模型交出的都是零报错、过审计的页面——skill 把最差情况抬了起来；而审计分盖不住的工艺差距，恰恰说明了它为什么存在。
-
-25 种风格 × 19 种版式骨架收录于 `data/styles.json`：运行 `node scripts/preview-styles.mjs` 可生成可视化预览板按眼选风，或直接看[在线展示](https://cxc1344.github.io/#taste)。
+**门禁保的是下限，上限仍由模型决定。** v5.0 的样板库与真浏览器 QA，正是从这轮实测里长出来的。
 
 ---
 

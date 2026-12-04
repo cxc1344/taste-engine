@@ -1,6 +1,6 @@
 {
-  "version": "4.9.0",
-  "note": "36 条中英大白话 → 高级审美 / 大厂排版 / 丝滑动效 / iOS 27 液态玻璃 / 3D与图表精准需求映射库",
+  "version": "5.0.0",
+  "note": "72 条中英大白话 → 高级审美 / 大厂排版 / 丝滑动效 / iOS 27 液态玻璃 / 3D 与图表 / 响应式与炫技映射库",
   "entries": [
     {
       "id": "ai-slop-look",
@@ -1449,6 +1449,78 @@
         "cursor-pressure-tilt"
       ],
       "load_ref": "references/12-styles-arttype-and-motion-lab.md"
+    },
+    {
+      "id": "showpiece-flex",
+      "term": "超级炫技 / 惊艳展示页 (Showpiece Flex)",
+      "en": "Awwwards-grade showpiece",
+      "triggers": [
+        "炫技",
+        "超级炫技",
+        "动效拉满",
+        "惊艳",
+        "一眼惊艳",
+        "震撼",
+        "酷炫",
+        "awwwards",
+        "showpiece",
+        "wow",
+        "show off",
+        "flex"
+      ],
+      "say": "进入强力模式（构图 8 / 动效 8 / 密度 5）。先写一句物理隐喻，再把页面做成「每一屏一项真实技法」：横向惯性长卷或粘性分镜、1 个 WebGL 或 SVG 焦点物件、压感倾角、弹簧速度交接、里程表数字、字艺；每个技法都要能当场交互演示，而不是文字宣称。克制才显贵：中性暗底 + 单一强调色，色彩只作事件。",
+      "trap": "把「炫技」理解成堆霓虹、紫青渐变、满屏发光和无限循环动画；或者只在桌面端炫，手机上字叠成一团。",
+      "pairs": [
+        "cinematic-choreography",
+        "cursor-pressure-tilt"
+      ],
+      "load_ref": "references/14-showpiece-playbook.md"
+    },
+    {
+      "id": "mobile-overlap-collapse",
+      "term": "手机上字叠在一起 / 移动端错位 (Mobile Collapse & Overlap)",
+      "en": "Mobile text overlap / collapsed sections",
+      "triggers": [
+        "手机上字重叠",
+        "移动端字叠",
+        "手机上乱了",
+        "移动端错位",
+        "手机端布局崩",
+        "字挤在一起",
+        "响应式崩",
+        "文字重叠",
+        "overlap on mobile",
+        "mobile layout broken",
+        "text overlapping"
+      ],
+      "say": "先找「高度塌成 0」：flex:1 1 0 + min-height:0 在父级 height:auto 时会让内容区塌缩并溢出盖住下一块；其次是 absolute 叠放、固定顶栏无底色、SVG 图表按 preserveAspectRatio=none 拉伸。桌面的横向/固定高度布局在 ≤860px 必须重新架构成纵向自然流，而不是缩小。修完用 qa.mjs 在 390×844 逐屏验证并看截图。",
+      "trap": "只在桌面宽度验收；或者用 transform: scale 把桌面布局缩小塞进手机。",
+      "pairs": [
+        "honest-dashboards"
+      ],
+      "load_ref": "references/13-responsive-and-overlap.md"
+    },
+    {
+      "id": "text-clipped-overflow",
+      "term": "字被截断 / 横向滚动条 / 溢出 (Clipped Text & Overflow)",
+      "en": "Clipped text and horizontal overflow",
+      "triggers": [
+        "字被截断",
+        "文字被裁",
+        "出现横向滚动条",
+        "横向滚动",
+        "内容溢出",
+        "撑破",
+        "overflow",
+        "text clipped",
+        "horizontal scroll"
+      ],
+      "say": "给 Grid/Flex 子项加 min-width:0；长串用 overflow-wrap:anywhere；标题用 text-wrap:balance；不要让 white-space:nowrap 的元素没有 flex-shrink 出口。用 qa.mjs 的 horizontal-overflow 报告定位罪魁元素。",
+      "trap": "在 body 上加 overflow-x:hidden 把问题藏起来——内容仍然被裁掉。",
+      "pairs": [
+        "mobile-overlap-collapse"
+      ],
+      "load_ref": "references/13-responsive-and-overlap.md"
     }
   ]
 }

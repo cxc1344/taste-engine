@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Taste Engine v4.9 — Unified Universal 14-Agent Installer (`scripts/install.mjs`)
+ * Taste Engine v5.0 — Unified Universal 14-Agent Installer (`scripts/install.mjs`)
  * Installs the single unified `taste-engine` skill (with built-in Power Mode & Style Previewer)
  * into Claude Code, ChatGPT/Codex, Dots, DSH, OpenCode, WorkBuddy, CodeBuddy, Cursor,
  * Antigravity, Gemini CLI, Trae, Trae CN, and GitHub Copilot.
@@ -55,7 +55,7 @@ const selected = isGpt
   : (isAll ? AGENTS : AGENTS.filter((a) => args.includes(`--${a.id}`)));
 
 const finalAgents = selected.length ? selected : AGENTS;
-console.log(`\nInstalling Taste Engine v4.9 (Unified Edition) into ${baseDir} (${isGlobal ? 'global' : 'project'} mode)...\n`);
+console.log(`\nInstalling Taste Engine v5.0 (Unified Edition) into ${baseDir} (${isGlobal ? 'global' : 'project'} mode)...\n`);
 
 for (const a of finalAgents) {
   copyDir(skillSrc, path.join(baseDir, a.dir, 'taste-engine'));

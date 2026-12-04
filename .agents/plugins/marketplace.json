@@ -16,11 +16,11 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Design",
-      "version": "4.9.0",
+      "version": "5.0.0",
       "skills": [
         "./skills/taste-engine"
       ]
     }
   ],
-  "description": "Taste Engine v4.9 (Unified): Pre-build Style Preview Picker (16 styles) + Interactive Power Mode Prompt (GPT/Codex recommended), 69 plain-talk rules, 12 playbooks & 8 zero-dep CLIs."
+  "description": "Taste Engine v5.0 (Unified): Pre-build Style Preview Picker (16 styles) + Interactive Power Mode Prompt (GPT/Codex recommended), 69 plain-talk rules, 12 playbooks & 8 zero-dep CLIs."
 }
