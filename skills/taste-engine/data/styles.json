@@ -727,51 +727,52 @@
    "displayFont": "Inter, Noto Sans SC, sans-serif",
    "bodyFont": "Inter, Noto Sans SC, sans-serif",
    "navTopology": "底部/顶部悬浮玻璃胶囊 dock",
-   "heroAnatomy": "超大轻体数字 + 玻璃卡片 bento，太阳球漂浮在卡片角上",
+   "heroAnatomy": "超轻体巨型温度数字直接落在场景上（不放卡片），悬浮玻璃胶囊 dock，右侧可拖动的玻璃放大镜，时刻拨盘改变场景",
    "gridGrammar": "12 列 bento，玻璃只放在色彩之上，不叠玻璃",
-   "motion": "弹簧阻尼，hover 时光斑跟随指针",
+   "motion": "弹簧跟随（透镜）+ 1.1s 色带换色；玻璃本身不乱动",
    "artType": "超轻体大数字 + 中等字重标注",
    "vibe": "通透、柔和、有光",
-   "world": "天气 App：折射玻璃浮在流动的色彩之上",
-   "material": "模糊+饱和玻璃板 + 高光边 + 内发光，背景是漂移的彩色场",
-   "set_piece": "玻璃卡片内随指针移动的光斑 + 漂移的彩色场",
+   "world": "天气 App：真实折射的玻璃浮在清晰的海报式黄昏之上",
+   "material": "位移贴图透镜（边缘折射）+ 高光边 + 深色自适应着色；背景是扁平色带 + 等压线，不是渐变",
+   "set_piece": "可拖动玻璃透镜（backdrop-filter:url(#lens) 位移贴图）+ 清晨/黄昏/深夜拨盘重新着色整个扁平场景",
    "voice": "天气口吻，一句温柔的话",
    "fingerprint": {
-    "polarity": "dark",
-    "composition": "bento",
+    "polarity": "chromatic",
+    "composition": "scene",
     "type": "sans-light",
     "motion": "spring-damped",
-    "material": "glass",
-    "palette": "aurora"
+    "material": "refractive-glass",
+    "palette": "posterized-dusk"
    },
    "signatures": [
     {
-     "id": "backdrop",
-     "label": "背景模糊",
-     "test": "backdrop-filter"
+     "id": "refraction",
+     "label": "位移贴图折射",
+     "test": "feDisplacementMap"
     },
     {
-     "id": "specular",
-     "label": "高光边",
-     "test": "inset\\s+0\\s+1px\\s+0\\s+rgb\\(255 255 255"
+     "id": "lens-backdrop",
+     "label": "backdrop-filter 引用透镜",
+     "test": "backdrop-filter:\\s*url\\(#|backdropFilter=`url\\(#"
     },
     {
-     "id": "field",
-     "label": "漂移色场",
-     "test": "@keyframes\\s+drift"
+     "id": "flat-bands",
+     "label": "扁平色带场景",
+     "test": "class=\"band\""
     },
     {
-     "id": "pointer-light",
-     "label": "指针光斑",
-     "test": "--lx"
+     "id": "no-gradient",
+     "label": "零 CSS 渐变",
+     "test": "^(?![\\s\\S]*(linear|radial|conic)-gradient\\s*\\(\\s*(?!.*<))(?![\\s\\S]*\\.field)"
     }
    ],
    "never": [
+    "模糊的彩色渐变圆斑 / 极光 / 网格渐变背景",
+    "任何 CSS 渐变充当背景",
     "玻璃叠玻璃",
-    "实色卡片",
-    "黑色描边"
+    "实色卡片"
    ],
-   "mobile": "bento 单列，导航只留 3 项，色场保留",
+   "mobile": "拨盘换到标题下，透镜缩小到 150px，卡片单列",
    "specimen": "assets/styles/liquid-glass-ios27.html",
    "energy": "loud"
   },

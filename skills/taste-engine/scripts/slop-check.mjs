@@ -50,6 +50,9 @@ export const RULES = [
     checkFile: (txt, ctx) => ctx.isHtmlDoc && !/<meta[^>]+name=["']viewport["']/i.test(txt),
     message: 'Missing `<meta name="viewport" content="width=device-width, initial-scale=1">` — phones render a zoomed-out desktop page.' },
 
+  { id: 'no-aurora-blobs', tier: 'REFLEX', severity: 'ERROR',
+    checkFile: (txt) => /filter\s*:\s*blur\(\s*(4\d|[5-9]\d|\d{3,})px\s*\)/i.test(txt),
+    message: 'Heavily blurred colour blobs (aurora / mesh-gradient background) are the #1 AI-generated cliché. Put CRISP content behind glass (flat colour bands, linework, type, photography) or use a material from a style specimen. If it is truly intended, add `/* taste-ignore: no-aurora-blobs — reason */`.' },
   { id: 'remote-font-blocks-render', tier: 'FLOOR', severity: 'ERROR',
     checkFile: (txt, ctx) => ctx.isHtmlDoc && /<link[^>]+href=["']https?:\/\/(fonts\.googleapis|fonts\.bunny|use\.typekit|fonts\.gstatic)[^"']*["'][^>]*>/i.test(txt) || /@import\s+url\(["']?https?:\/\/fonts\./i.test(txt),
     message: 'Remote font stylesheet is render-blocking: on a slow, blocked or offline network the page stays BLANK (seen as a pure-black page). Bundle fonts locally: `node scripts/fonts.mjs --install <dir>` then `<link rel="stylesheet" href="fonts/fonts.css">`, or use a system stack. Always add `font-display:swap`.' },
