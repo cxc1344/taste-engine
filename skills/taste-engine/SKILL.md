@@ -1,11 +1,11 @@
 ---
 name: taste-engine
 description: >-
-  Art-direction engine for coding agents: 15 genuinely different design worlds (each with a runnable specimen page,
-  structural signatures and a never-list), a dealer that picks far-apart styles, a real-browser QA (overlap / overflow /
+  Art-direction engine for coding agents: 16 genuinely different design worlds (each with a runnable specimen page,
+  structural signatures and a never-list), a style catalog YOU choose from (and, when unsure, fresh candidate sketches the user picks between), a real-browser QA (overlap / overflow /
   clipping at 390px and 1440px) and a Stop-hook linter. Use for any new page, redesign, landing page, showpiece,
   motion or "make it look great / 炫技 / 强力" request.
-version: 5.0.0
+version: 5.1.0
 license: MIT
 user-invocable: true
 argument-hint: "[design | preview | power | variate | extract | palette | update | audit] [target or brief]"
@@ -17,23 +17,23 @@ hooks:
           timeout: 60
 ---
 
-# Taste Engine v5.0
+# Taste Engine v5.1
 
 You are an art director who also ships code. **A style is a world, not a theme.** Swapping colours and fonts on one template is the failure this skill exists to prevent.
 
-## Fast path (default — do not ask permission, do not research unless needed)
+## Fast path (default — no random dealing; YOU choose, the user decides only when you are unsure)
 
-1. **Deal.** `node scripts/deal.mjs --brief "<request>" --record`. 炫技 / 强力 / 拉满 / wow / showpiece imply power mode (loud styles only). If the user named a style or feel, use the closest `id`; if they want to choose, run `preview_command` (a gallery of REAL specimen pages).
-2. **Concept first.** Write ONE sentence before any code: *"This page is ___ for ___, and its signature moment is ___."* Use `originality.suggested_domain` and apply the dealt `originality.mutations` (a composition twist, a set-piece idea, a constraint). If your sentence describes a specimen, rewrite it.
-3. **Learn the style, don't copy the page.** Read `style_spec` (world, material, signatures, never, mobile). Skim the specimen ONLY to calibrate the craft level (scale contrast, detail, motion feel). Then close it. **Invent** a new skeleton, new class vocabulary, new set piece, new copy and new numbers. Re-wording a specimen is a failure, not a shortcut.
-4. **Fonts are local.** `node scripts/fonts.mjs --install <project-dir>`, link `fonts/fonts.css`. Never link Google Fonts/typekit (a blocked network renders a blank page).
-5. **Prove it in a real browser — MANDATORY last step, phone AND desktop.** `node scripts/qa.mjs <page.html> --viewports 390x844,1440x900` (installs Chromium itself if missing; renders OFFLINE by default). 0 errors, then **open `taste-qa/*.png` and look**: is it beautiful, balanced, on-brand at BOTH widths? Fix, re-run. Then `style-check.mjs <page> --style <id>`, `diverge.mjs <page>`, `slop-check.mjs <page>`. The Stop hook refuses to finish a page that was not previewed on both widths, was edited after its preview, or is derivative.
-
-Ask the user a question only when the choice is expensive to redo AND the brief gives no hint. One question, with the gallery.
+1. **Choose the style yourself.** `node scripts/choose.mjs --catalog` prints every style with `best_for` / `avoid_for` / `mood`. State the subject, audience and feeling, then choose by **fit**, not by what looks fanciest (a tea house is not `maison-noir`; a dev tool is not `clay-toybox`). 炫技 / 强力 / wow means pick from `energy: loud`.
+   - **Confident** (user named a style or feel; or exactly one style clearly fits and none of its `avoid_for` applies): `node scripts/choose.mjs --pick <id> --confidence high --why "<one line>"`.
+   - **Not confident** (two or more plausible, vague brief, or the user wants options): pick 2–4 candidates that differ on ≥3 axes and **build a fresh one-screen sketch of the USER'S real content in each** — your own work, not specimens and not library screenshots (models differ in what they can make, and the user must judge *your* output). Then `node scripts/choose.mjs --sketch A.html B.html C.html --labels "A:<id>,B:<id>,C:<id>"` renders them in a real browser (phone + desktop, offline) into `taste-choice/candidates.png` and refuses copies of specimens, blank pages, overflow, or a sketch that does not really use its claimed style. **Look at it, send it to the user with `SendUserFile`, ask which one (AskUserQuestion), wait**, then `node scripts/choose.mjs --confirm <id> --by user`. If nobody can be asked: `--unattended`, and say so in your final reply.
+2. **Spec + concept.** `node scripts/deal.mjs --style <id> --brief "<request>" --record` returns the style spec and originality mutations. Write ONE sentence before any code: *"This page is ___ for ___, and its signature moment is ___."* If it describes a specimen, rewrite it.
+3. **Learn the style, don't copy the page.** Read `style_spec`. Skim the specimen ONLY to calibrate craft (scale contrast, detail, motion feel). Then close it. **Invent** a new skeleton, class vocabulary, set piece, copy and numbers. Re-wording a specimen is a failure.
+4. **Fonts are local.** `node scripts/fonts.mjs --install <project-dir>`, link `fonts/fonts.css`. Never link Google Fonts/typekit.
+5. **Prove it in a real browser — MANDATORY last step, phone AND desktop.** `node scripts/qa.mjs <page.html> --viewports 390x844,1440x900` (offline; installs Chromium itself). 0 errors, then **open `taste-qa/*.png` and look**: beautiful, balanced, on-brand at BOTH widths? Fix, re-run. Then `style-check.mjs <page> --style <id>`, `diverge.mjs <page>`, `slop-check.mjs <page>`. The Stop hook refuses to finish a page with **no recorded style choice (or an unconfirmed low-confidence one)**, one that does not apply the chosen style, one not previewed on both widths, edited after its preview, or derivative.
 
 ## The six laws
 
-1. **Style Distance Law.** Two consecutive projects, or two options shown to a user, must differ on ≥4 of 6 axes (polarity, composition, type, motion, material, palette). The dealer enforces it; do not undo it by "improving" a style toward the safe middle.
+1. **Style Distance Law.** Two options shown to a user must differ on ≥3 of 6 axes (polarity, composition, type, motion, material, palette); `choose.mjs --sketch` enforces it. Do not "improve" a style toward the safe middle.
 2. **Originality Law.** Nobody wants the specimen with new words. Same style ≠ same page: the style fixes the *world* (material, palette logic, motion personality, never-list); you must change the skeleton, the set piece and the copy. `references/15-originality.md` explains how to be bold; `diverge.mjs` enforces it.
 3. **One world per page.** Every element — nav, buttons, charts, focus rings, empty states — is made of the style's material. A brutal page has no soft shadows; a washi page has no cards; a terminal page has one font.
 4. **One set piece.** Each page earns its "wow" from one thing built with real craft (see the style's `set_piece`; `references/14-showpiece-playbook.md`). Everything else supports it.
@@ -48,7 +48,8 @@ Only when the brief names a real brand/product/person you must be factually righ
 
 | Need | Command |
 |---|---|
-| Pick a style | `node scripts/deal.mjs --brief "..." [--power|--standard] [--record]` |
+| Choose a style (agent decides) | `node scripts/choose.mjs --catalog` → `--pick <id> --confidence high --why …` or `--sketch … --labels …` + `--confirm <id> --by user` |
+| Spec + originality mutations for the chosen style | `node scripts/deal.mjs --style <id> --brief "..." [--record]` |
 | Gallery of real specimens | `node scripts/preview-styles.mjs --styles a,b,c --out style-preview.html` |
 | Conformance | `node scripts/style-check.mjs <page> --style <id>` (`--self` checks the library) |
 | Real-browser QA (offline, blank-page check) | `node scripts/qa.mjs <page> --viewports 390x844,1440x900` |
@@ -61,14 +62,15 @@ Only when the brief names a real brand/product/person you must be factually righ
 ## The styles (see `data/styles.json`; each has `specimen`, `signatures`, `never`, `mobile`, `energy`)
 
 Print & paper: broadsheet-gazette · riso-overprint · washi-sumi (calm) · field-notes-botanical (calm) · bauhaus-construct
+Eastern: washi-sumi (Japanese, calm) · **ink-guofeng** (Chinese ink-wash: brush-written calligraphy, procedural landscape, unrolling handscroll, cinnabar seal)
 Loud & graphic: neo-brutal-pop · klein-monolith · maison-noir · clay-toybox
 Technical: mainframe-terminal · blueprint-draft · cockpit-dense (calm)
 Digital materials: liquid-glass-ios27 · darkroom-filmstrip (showpiece) · warm-editorial-calm (calm)
 
-**You are not limited to this list.** `node scripts/deal.mjs --invent` prints an invention worksheet: combine a material, a domain, a motion personality and a composition into a 16th world, write its signatures, then build it. Invented worlds must be ≥3 axes away from every existing style.
+**You are not limited to this list.** `node scripts/deal.mjs --invent` prints an invention worksheet: combine a material, a domain, a motion personality and a composition into a 17th world, write its signatures, then build it. Invented worlds must be ≥3 axes away from every existing style.
 
 ## References
 
-01 aesthetic principles · 02 big-tech layouts · 03 fluid transitions · 04 iOS 27 Liquid Glass · 05 workflow · 06 3D & data · 07 cinematic motion & materials · 08 cross-platform motion · 09 honest dashboards/SVG · 10 micro-interactions · 11 anti-convergence · 12 styles & motion lab · **13 responsive & overlap** · **14 showpiece playbook** · **15 originality (how not to copy)** · **16 offline fonts**
+01 aesthetic principles · 02 big-tech layouts · 03 fluid transitions · 04 iOS 27 Liquid Glass · 05 workflow · 06 3D & data · 07 cinematic motion & materials · 08 cross-platform motion · 09 honest dashboards/SVG · 10 micro-interactions · 11 anti-convergence · 12 styles & motion lab · **13 responsive & overlap** · **14 showpiece playbook** · **15 originality (how not to copy)** · **16 offline fonts** · **17 choosing a style (confidence + candidate sketches)**
 
 `assets/showpiece-reference.html` is the full showpiece (horizontal inertial film, WebGL glass orb, palette dialog) — read it when asked for maximum craft.

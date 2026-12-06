@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 
-const VERSION = '5.0';
+const VERSION = '5.1';
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const opt = (f) => { const i = args.indexOf(f); return i !== -1 ? args[i + 1] : null; };
@@ -279,6 +279,16 @@ if (isHook) {
     }
     try { const { execFileSync } = await import('node:child_process'); const dv = path.join(path.dirname(new URL(import.meta.url).pathname), 'diverge.mjs');
       for (const f of pages) { try { execFileSync(process.execPath, [dv, f, '--quiet'], { stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { if (e.status === 3) bad.push(`${f}: DERIVATIVE of a specimen (re-skin). ${String(e.stdout || '').trim().split('\n')[0]} — start over from a one-line concept; see references/15-originality.md`); } } } catch {}
+    if (!process.env.TASTE_SKIP_CHOICE_GATE) {
+      let ch = null; try { ch = JSON.parse(fs.readFileSync(path.resolve(process.env.TASTE_CHOICE_DIR || 'taste-choice', 'choice.json'), 'utf-8')); } catch {}
+      const HELP = 'node <skill-root>/scripts/choose.mjs --catalog  → then --pick <id> --confidence high --why "…"  OR  (not sure) build fresh sketches + --sketch … + user --confirm';
+      if (!ch) bad.push('no style choice recorded — YOU choose the style, and if unsure you must show the user fresh candidate sketches first: ' + HELP);
+      else if (ch.confidence === 'low' && !['user', 'unattended'].includes(ch.confirmed_by)) bad.push('style was not confirmed by the user after the candidate sketches');
+      else {
+        try { const { execFileSync } = await import('node:child_process'); const sc = path.join(path.dirname(new URL(import.meta.url).pathname), 'style-check.mjs');
+          for (const f of pages) { try { execFileSync(process.execPath, [sc, f, '--style', ch.style], { stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { if (e.status === 1) bad.push(`${f}: does not apply the chosen style "${ch.style}" (${String(e.stderr || e.stdout || '').trim().split('\n').pop()})`); } } } catch {}
+      }
+    }
     if (bad.length) { process.stderr.write('[taste-engine] Preview Gate — finish by previewing in a real browser on phone + desktop:\n  node <skill-root>/scripts/qa.mjs <page.html> --viewports 390x844,1440x900\n  then open taste-qa/*.png, fix anything ugly or overlapping, re-run until 0 errors.\n' + bad.map((b) => '  - ' + b).join('\n') + '\n'); process.exit(2); }
   }
   process.exit(0);

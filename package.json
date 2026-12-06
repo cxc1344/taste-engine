@@ -1,13 +1,13 @@
 {
   "name": "taste-engine",
-  "version": "5.0.0",
-  "description": "Art-direction skill for coding agents: 15 genuinely different design worlds with runnable specimens, style conformance, real-browser overlap QA and a Stop-hook linter.",
+  "version": "5.1.0",
+  "description": "Art-direction skill for coding agents: 16 genuinely different design worlds with runnable specimens, style conformance, real-browser overlap QA and a Stop-hook linter.",
   "type": "module",
   "license": "MIT",
   "scripts": {
     "intent": "node skills/taste-engine/scripts/intent.mjs",
     "audit": "node skills/taste-engine/scripts/slop-check.mjs",
-    "test": "node skills/taste-engine/scripts/intent.mjs find --q \"先看风格预览图，要东方水墨，开强力模式\" && node skills/taste-engine/scripts/slop-check.mjs --self-test && node skills/taste-engine/scripts/deal.mjs --check && node skills/taste-engine/scripts/style-check.mjs --self && node skills/taste-engine/scripts/diverge.mjs --self-test && node skills/taste-engine/scripts/preview-styles.mjs --check && node skills/taste-engine/scripts/variate.mjs --check && node skills/taste-engine/scripts/extract-design.mjs --check && node skills/taste-engine/scripts/palette.mjs --check && node skills/taste-engine/scripts/update.mjs --self-test",
+    "test": "node skills/taste-engine/scripts/intent.mjs find --q \"先看风格预览图，要东方水墨，开强力模式\" && node skills/taste-engine/scripts/slop-check.mjs --self-test && node skills/taste-engine/scripts/deal.mjs --check && node skills/taste-engine/scripts/style-check.mjs --self && node skills/taste-engine/scripts/choose.mjs --catalog >/dev/null && node skills/taste-engine/scripts/diverge.mjs --self-test && node skills/taste-engine/scripts/preview-styles.mjs --check && node skills/taste-engine/scripts/variate.mjs --check && node skills/taste-engine/scripts/extract-design.mjs --check && node skills/taste-engine/scripts/palette.mjs --check && node skills/taste-engine/scripts/update.mjs --self-test",
     "install:all": "node scripts/install.mjs --all",
     "variate": "node skills/taste-engine/scripts/variate.mjs",
     "dna": "node skills/taste-engine/scripts/slop-check.mjs --dna",

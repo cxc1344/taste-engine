@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
  * Taste Engine v5 — Art-Direction Dealer & Look Ledger (`deal.mjs`)
+ * v5.1: the AGENT chooses the style (choose.mjs). Pass --style <id> to get that style's spec + originality mutations; random dealing is legacy.
  * Reads every style from `data/styles.json` + `~/.taste-engine-ledger.json` (override with $TASTE_LEDGER) so consecutive
  * projects never repeat the same look.
  *
@@ -49,7 +50,10 @@ const seed = hashStr(brief + (isPower ? ':POWER' : '') + ':' + ledger.recent.len
 const energetic = isPower ? STYLES.filter((s) => s.energy === 'loud') : STYLES;
 const freshStyles = energetic.filter((s) => !recentStyles.includes(s.id));
 const pool = freshStyles.length >= 3 ? freshStyles : energetic;
-const primary = pool[seed % pool.length];
+const forcedId = getArg('--style');
+const forced = forcedId ? STYLES.find((s) => s.id === forcedId) : null;
+if (forcedId && !forced) { console.error(`deal.mjs: unknown --style "${forcedId}". ids: ${STYLES.map((s) => s.id).join(', ')}`); process.exit(1); }
+const primary = forced || pool[seed % pool.length];
 // Pick 3 more candidates that are FAR from the primary (Style Distance Law: >=4 of 6 fingerprint axes differ)
 const AXES = ['polarity', 'composition', 'type', 'motion', 'material', 'palette'];
 const dist = (x, y) => AXES.filter((k) => (x.fingerprint || {})[k] !== (y.fingerprint || {})[k]).length;
@@ -96,6 +100,7 @@ const contract = {
   style_spec: { world: primary.world, material: primary.material, set_piece: primary.set_piece, voice: primary.voice, never: primary.never, mobile: primary.mobile, signatures: (primary.signatures || []).map((x) => x.label), specimen: path.join(__dirname, '..', primary.specimen) },
   preview_command: ['node', JSON.stringify(path.join(__dirname, 'preview-styles.mjs')), '--title', JSON.stringify(brief.replace(/["`$\\\n\r]/g, ' ').trim().slice(0, 28) || 'preview'), '--styles', candidates.map((c) => c.id).join(','), '--out', 'style-preview.html'].join(' '),
   verify_commands: [`node ${JSON.stringify(path.join(__dirname, 'diverge.mjs'))} <page.html>`, `node ${JSON.stringify(path.join(__dirname, 'style-check.mjs'))} <page.html> --style ${primary.id}`, `node ${JSON.stringify(path.join(__dirname, 'slop-check.mjs'))} <target>`, `node ${JSON.stringify(path.join(__dirname, 'qa.mjs'))} <page.html> --viewports 390x844,1440x900`],
+  note: forced ? 'Style was chosen by the agent/user (choose.mjs) — this dealer only supplies the spec and originality mutations.' : 'DEPRECATED as a chooser: the agent picks the style itself (node choose.mjs --catalog). Use --style <id> to get the spec for the chosen style.',
   next: 'Write the concept sentence (originality.concept_prompt). Skim style_spec.specimen ONLY for the quality bar and rules, then invent a NEW skeleton, vocabulary, set piece and copy — apply originality.mutations. A re-skin fails diverge.mjs. Ask the user to pick a style ONLY if they named none AND the choice is expensive to redo; otherwise lock recommended_style, write a 6-line Goal, and build. Re-read references/13 (responsive) before laying out.',
 };
 
