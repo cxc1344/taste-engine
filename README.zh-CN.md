@@ -2,7 +2,7 @@
 
 # Taste Engine
 
-> **v5.1** — 新增国风水墨 `ink-guofeng`（毛笔逐笔书写、程序化山水、滚动展开长卷、朱印）。风格改由 AI 自己选（`choose.mjs --catalog`）；拿不准时现做候选图给用户挑，结束钩子强制检查。
+> **v5.1** — 新增 5 个风格：国风水墨 `ink-guofeng`（毛笔逐笔书写、程序化山水、长卷）、硬件合成器 `hardware-synth`（真能发声）、街机 `arcade-crt`（真能玩）、剪纸层叠 `papercut-depth`、动态字墙 `kinetic-type-wall`。风格改由 AI 自己选（`choose.mjs --catalog`）；拿不准时现做候选图给用户挑，结束钩子强制检查。
 
 
 **彻底告别紫蓝渐变 AI 模板味。**

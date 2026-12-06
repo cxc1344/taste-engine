@@ -2,7 +2,7 @@
 
 # Taste Engine
 
-> **v5.1** — adds `ink-guofeng` (Chinese ink-wash: a real brush writing calligraphy, procedural landscape, unrolling handscroll). The agent now chooses the style itself (`choose.mjs --catalog`); when unsure it builds fresh candidate sketches for the user to pick from, and the Stop hook enforces it.
+> **v5.1** — adds 5 styles: `ink-guofeng` (real brush-written calligraphy, procedural ink landscape, unrolling handscroll), `hardware-synth` (playable WebAudio synth), `arcade-crt` (playable CRT game), `papercut-depth`, `kinetic-type-wall`. The agent now chooses the style itself (`choose.mjs --catalog`); when unsure it builds fresh candidate sketches for the user to pick from, and the Stop hook enforces it.
 
 
 **Stop shipping purple-gradient AI slop.**

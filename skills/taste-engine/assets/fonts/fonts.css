@@ -55,3 +55,5 @@
 @font-face{font-family:"Noto Serif SC";font-style:normal;font-weight:600 900;font-display:swap;src:url(files/noto-serif-sc-gb1-700.woff2) format("woff2")}
 @font-face{font-family:"Noto Sans SC";font-style:normal;font-weight:100 500;font-display:swap;src:url(files/noto-sans-sc-gb1-400.woff2) format("woff2")}
 @font-face{font-family:"Noto Sans SC";font-style:normal;font-weight:600 900;font-display:swap;src:url(files/noto-sans-sc-gb1-800.woff2) format("woff2")}
+@font-face{font-family:"Silkscreen";font-style:normal;font-weight:400;font-display:swap;src:url(files/silkscreen-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Silkscreen";font-style:normal;font-weight:700;font-display:swap;src:url(files/silkscreen-latin-700-normal.woff2) format("woff2")}

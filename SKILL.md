@@ -1,7 +1,7 @@
 ---
 name: taste-engine
 description: >-
-  Art-direction engine for coding agents: 16 genuinely different design worlds (each with a runnable specimen page,
+  Art-direction engine for coding agents: 20 genuinely different design worlds (each with a runnable specimen page,
   structural signatures and a never-list), a style catalog YOU choose from (and, when unsure, fresh candidate sketches the user picks between), a real-browser QA (overlap / overflow /
   clipping at 390px and 1440px) and a Stop-hook linter. Use for any new page, redesign, landing page, showpiece,
   motion or "make it look great / 炫技 / 强力" request.
@@ -62,12 +62,13 @@ Only when the brief names a real brand/product/person you must be factually righ
 ## The styles (see `data/styles.json`; each has `specimen`, `signatures`, `never`, `mobile`, `energy`)
 
 Print & paper: broadsheet-gazette · riso-overprint · washi-sumi (calm) · field-notes-botanical (calm) · bauhaus-construct
+Hardware & play: **hardware-synth** (playable plastic synth with real WebAudio) · **arcade-crt** (a playable CRT arcade game) · **papercut-depth** (layered scissor-cut paper, calm) · **kinetic-type-wall** (giant letters that flee the pointer)
 Eastern: washi-sumi (Japanese, calm) · **ink-guofeng** (Chinese ink-wash: brush-written calligraphy, procedural landscape, unrolling handscroll, cinnabar seal)
 Loud & graphic: neo-brutal-pop · klein-monolith · maison-noir · clay-toybox
 Technical: mainframe-terminal · blueprint-draft · cockpit-dense (calm)
 Digital materials: liquid-glass-ios27 · darkroom-filmstrip (showpiece) · warm-editorial-calm (calm)
 
-**You are not limited to this list.** `node scripts/deal.mjs --invent` prints an invention worksheet: combine a material, a domain, a motion personality and a composition into a 17th world, write its signatures, then build it. Invented worlds must be ≥3 axes away from every existing style.
+**You are not limited to this list.** `node scripts/deal.mjs --invent` prints an invention worksheet: combine a material, a domain, a motion personality and a composition into a 21st world, write its signatures, then build it. Invented worlds must be ≥3 axes away from every existing style.
 
 ## References
 

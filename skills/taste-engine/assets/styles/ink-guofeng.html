@@ -72,8 +72,8 @@ a{color:inherit;text-decoration:none}
 .row{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2.4vw,36px);margin-top:clamp(40px,6vw,90px)}
 .stick{position:relative;aspect-ratio:1/2.6;background:linear-gradient(100deg,#0f0e0b,#2b2923 18%,#12110e 60%,#050504);color:var(--gold);padding:clamp(14px,1.6vw,26px);display:flex;justify-content:space-between;transition:translate .9s var(--slow);overflow:hidden;isolation:isolate}
 .stick::before{content:"";position:absolute;inset:6px;border:1px solid rgb(184 146 58 / .55);z-index:-1}
-.stick::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgb(255 245 220 / .22),transparent);skew:-18deg;transition:left 1.4s var(--slow)}
-.stick:hover{translate:0 -14px}.stick:hover::after{left:120%}
+.stick::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(100deg,transparent,rgb(255 245 220 / .22),transparent);translate:-160% 0;skew:-18deg;transition:translate 1.4s var(--slow)}
+.stick:hover{translate:0 -14px}.stick:hover::after{translate:460% 0}
 .stick b{writing-mode:vertical-rl;font:900 clamp(26px,3.2vw,50px)/1.1 var(--f);letter-spacing:.2em}
 .stick span{writing-mode:vertical-rl;font:400 clamp(12px,1.05vw,15px)/1.8 var(--f);letter-spacing:.3em;color:#8d7640;align-self:flex-end}
 .stick i{position:absolute;left:50%;bottom:18px;translate:-50% 0;font:italic 400 15px var(--f2);color:#c5a456;writing-mode:horizontal-tb}

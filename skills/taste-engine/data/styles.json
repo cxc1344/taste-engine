@@ -1,6 +1,6 @@
 {
   "version": "5.1.0",
-  "count": 16,
+  "count": 20,
   "styles": [
     {
       "id": "broadsheet-gazette",
@@ -1094,6 +1094,262 @@
       "best_for": "中国传统文化/书画/茶墨文房/博物馆/非遗/节气诗词/国风游戏与文旅",
       "avoid_for": "廉价红金龙纹式伪国风、纯科技感发布",
       "mood": "山水、毛笔书写、留白与朱印"
+    },
+    {
+      "id": "hardware-synth",
+      "archetype": "hardware-synth",
+      "name": "硬件合成器",
+      "en": "Hardware Synth",
+      "category": "工业",
+      "energy": "loud",
+      "polarity": "light",
+      "bg": "#A9A69D",
+      "surface": "#D8D5CC",
+      "ink": "#1D1C1A",
+      "muted": "#6D6A61",
+      "accent": "#FF5A1F",
+      "border": "rgba(0,0,0,0.25)",
+      "radius": "0px",
+      "displayFont": "Archivo Black, sans-serif",
+      "bodyFont": "Archivo, sans-serif",
+      "artType": "Archivo Black 巨标 + 等宽丝印小字",
+      "world": "页面本身是一台口袋合成器：注塑面板、丝印标注、会吸附刻度的旋钮、能发声的步进序列器",
+      "vibe": "触感、玩具般的精密、可操作",
+      "voice": "短标签、大写、产品说明书口吻",
+      "material": "注塑塑料 + 丝印 + 橡胶按键 + 绿色 LCD",
+      "gridGrammar": "整页是一块面板：标题区 → 旋钮 + LCD → 16 步序列 → 参数",
+      "heroAnatomy": "超大 Archivo Black 机型名 + 四个真能转的旋钮 + 实时示波器",
+      "navTopology": "无导航栏；功能即控件",
+      "motion": "旋钮每格有刻度吸附；按键按下有 4px 行程；LED 随节拍点亮",
+      "set_piece": "真能转的旋钮 + WebAudio 序列器 + 示波器（LCD 显示真实波形）",
+      "mobile": "LCD 提到最上；旋钮 2×2 放大；序列器 8×2",
+      "never": "阴影以外的渐变装饰",
+      "fingerprint": {
+        "polarity": "light",
+        "composition": "faceplate",
+        "type": "grotesk-silkscreen",
+        "motion": "detent",
+        "material": "moulded-plastic",
+        "palette": "orange-grey"
+      },
+      "signatures": [
+        {
+          "id": "knob",
+          "label": "可转动旋钮",
+          "test": "role=\"slider\""
+        },
+        {
+          "id": "detent",
+          "label": "刻度吸附",
+          "test": "detent"
+        },
+        {
+          "id": "scope",
+          "label": "实时示波器",
+          "test": "createAnalyser"
+        },
+        {
+          "id": "plastic",
+          "label": "塑料面板",
+          "test": "--plastic"
+        }
+      ],
+      "specimen": "assets/styles/hardware-synth.html",
+      "best_for": "硬件产品/音乐科技/创客工具/乐器与音频应用/玩具式生产力工具",
+      "avoid_for": "金融、医疗、法律、奢华",
+      "mood": "触感、精密、好玩、橙灰"
+    },
+    {
+      "id": "papercut-depth",
+      "archetype": "papercut-depth",
+      "name": "剪纸层叠",
+      "en": "Papercut Depth",
+      "category": "手作",
+      "energy": "calm",
+      "polarity": "chromatic",
+      "bg": "#F6E6C8",
+      "surface": "#F2B266",
+      "ink": "#2F2540",
+      "muted": "#7A3350",
+      "accent": "#C4484D",
+      "border": "rgba(0,0,0,0.25)",
+      "radius": "0px",
+      "displayFont": "Fraunces, serif",
+      "bodyFont": "Jost, sans-serif",
+      "artType": "Fraunces 粗衬线 + Jost 小标",
+      "world": "万物都是剪刀剪出来的彩纸，一层压一层，景深只来自真实的纸影",
+      "vibe": "温暖、手工、旅行感",
+      "voice": "口语、画面感、像手写的旅行卡片",
+      "material": "彩纸 + 硬接触阴影 + 软落影 + 扇形撕边",
+      "gridGrammar": "首屏五层纸山水视差 → 一张张锯齿边纸页叠上来 → 车票卡",
+      "heroAnatomy": "五层剪纸山林 + 纸火车缓缓驶过 + 巨型衬线标题",
+      "navTopology": "顶栏深色纸条",
+      "motion": "层间视差（指针与滚动）；票卡弹性悬浮",
+      "set_piece": "五层剪刀山水 + 沿边锯齿 die-cut 纸页 + 穿孔车票",
+      "mobile": "车票改为横向吸附滑动；火车缩小",
+      "never": "渐变填充、模糊阴影之外的光效、圆角卡片",
+      "fingerprint": {
+        "polarity": "chromatic",
+        "composition": "stacked-layers",
+        "type": "soft-serif",
+        "motion": "parallax-depth",
+        "material": "cut-paper",
+        "palette": "sunrise-flat"
+      },
+      "signatures": [
+        {
+          "id": "shadow",
+          "label": "纸影",
+          "test": "drop-shadow"
+        },
+        {
+          "id": "diecut",
+          "label": "剪切边",
+          "test": "clip-path|clipPath"
+        },
+        {
+          "id": "layers",
+          "label": "多层视差",
+          "test": "class=\"layer\""
+        },
+        {
+          "id": "paper",
+          "label": "纸色变量",
+          "test": "--paper-1"
+        }
+      ],
+      "specimen": "assets/styles/papercut-depth.html",
+      "best_for": "旅行/文旅/绘本/儿童教育/手作品牌/节日活动/小众咖啡与书店",
+      "avoid_for": "信息密集的后台、金融、科技冷感",
+      "mood": "温暖、手作、有景深"
+    },
+    {
+      "id": "arcade-crt",
+      "archetype": "arcade-crt",
+      "name": "街机 CRT",
+      "en": "Arcade CRT",
+      "category": "游戏",
+      "energy": "loud",
+      "polarity": "dark",
+      "bg": "#07070B",
+      "surface": "#1A1A26",
+      "ink": "#F4F1EA",
+      "muted": "#6E6E8C",
+      "accent": "#FFD51F",
+      "border": "rgba(0,0,0,0.25)",
+      "radius": "0px",
+      "displayFont": "Silkscreen, monospace",
+      "bodyFont": "Chakra Petch, sans-serif",
+      "artType": "Silkscreen 像素字 + Chakra Petch 正文",
+      "world": "页面是一台街机：凸面 CRT、扫描线、一个真能玩的像素小游戏（没人玩时自动演示）",
+      "vibe": "怀旧、直白、四色原色",
+      "voice": "全大写短句、投币口吻",
+      "material": "CRT 荧幕 + 机箱面板 + 像素精灵",
+      "gridGrammar": "机箱面板：左 CRT 右标题与 HUD；下方排行榜",
+      "heroAnatomy": "可游玩的 8-bit 射击小游戏 + 像素大标题 + 实时得分 HUD",
+      "navTopology": "无导航；跑马灯横幅",
+      "motion": "逐帧步进（steps）；闪烁的 INSERT COIN",
+      "set_piece": "画布 8-bit 精灵游戏（吸引模式自动演示，按键/触摸即开始）",
+      "mobile": "CRT 置顶；加三枚触控按键；排行榜单列",
+      "never": "辉光渐变、圆角卡片、平滑缓动",
+      "fingerprint": {
+        "polarity": "dark",
+        "composition": "bezel-hud",
+        "type": "pixel",
+        "motion": "sprite-step",
+        "material": "crt",
+        "palette": "arcade-primary"
+      },
+      "signatures": [
+        {
+          "id": "crt",
+          "label": "CRT 扫描线",
+          "test": "repeating-linear-gradient\\(0deg"
+        },
+        {
+          "id": "sprites",
+          "label": "像素精灵",
+          "test": "spr\\("
+        },
+        {
+          "id": "steps",
+          "label": "逐帧动画",
+          "test": "steps\\("
+        },
+        {
+          "id": "pix",
+          "label": "像素字体",
+          "test": "Silkscreen"
+        }
+      ],
+      "specimen": "assets/styles/arcade-crt.html",
+      "best_for": "游戏/电竞/独立开发者作品/复古主题活动/像素艺术/技术社区趣味页",
+      "avoid_for": "金融、医疗、奢华、严肃企业站",
+      "mood": "怀旧、好玩、四色原色"
+    },
+    {
+      "id": "kinetic-type-wall",
+      "archetype": "kinetic-type-wall",
+      "name": "动态字墙",
+      "en": "Kinetic Type Wall",
+      "category": "排版",
+      "energy": "loud",
+      "polarity": "dark",
+      "bg": "#0B0B0A",
+      "surface": "#16160F",
+      "ink": "#F2F1EA",
+      "muted": "#8B8A82",
+      "accent": "#D7FF3D",
+      "border": "rgba(0,0,0,0.25)",
+      "radius": "0px",
+      "displayFont": "Archivo Black, sans-serif",
+      "bodyFont": "Archivo, sans-serif",
+      "artType": "Archivo Black 满宽巨字 + Space Mono 标签",
+      "world": "没有一张图：页面是一面巨型字母墙，字母躲开你的指针，跑马灯随滚动速度倾斜",
+      "vibe": "直接、锋利、字体即图像",
+      "voice": "极短英文标题 + 一句中文说明",
+      "material": "纯排版：Archivo Black 巨字 + 酸性柠檬绿",
+      "gridGrammar": "三行满宽巨字 → 双向跑马灯 → 在线字体测试 → 字符格",
+      "heroAnatomy": "铺满视口的巨型大写字母，指针靠近时倾斜、拉伸、躲闪",
+      "navTopology": "悬浮极细等宽导航（difference 混合）",
+      "motion": "磁性斥力（指针）+ 滚动速度驱动的跑马灯倾斜",
+      "set_piece": "逐字母磁性躲闪 + 滚速倾斜的双向跑马灯 + 可编辑字体测试器",
+      "mobile": "三行巨字改为竖排「图腾」三列；其余纵向流",
+      "never": "图片、插画、渐变、圆角",
+      "fingerprint": {
+        "polarity": "dark",
+        "composition": "type-wall",
+        "type": "grotesk-giant",
+        "motion": "magnetic",
+        "material": "pure-type",
+        "palette": "black-lime"
+      },
+      "signatures": [
+        {
+          "id": "magnet",
+          "label": "磁性字母",
+          "test": "function magnet"
+        },
+        {
+          "id": "marquee",
+          "label": "滚速跑马灯",
+          "test": "data-dir"
+        },
+        {
+          "id": "tester",
+          "label": "在线测试器",
+          "test": "contenteditable"
+        },
+        {
+          "id": "lime",
+          "label": "柠檬绿",
+          "test": "--lime"
+        }
+      ],
+      "specimen": "assets/styles/kinetic-type-wall.html",
+      "best_for": "字体厂牌/排版工作室/设计机构/发布会倒计时/品牌宣言页/潮流媒体",
+      "avoid_for": "需要大量图片的电商、儿童、母婴",
+      "mood": "锋利、直接、反图像"
     }
   ]
 }
