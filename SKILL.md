@@ -5,7 +5,7 @@ description: >-
   structural signatures and a never-list), a style catalog YOU choose from (and, when unsure, fresh candidate sketches the user picks between), a real-browser QA (overlap / overflow /
   clipping at 390px and 1440px) and a Stop-hook linter. Use for any new page, redesign, landing page, showpiece,
   motion or "make it look great / 炫技 / 强力" request.
-version: 5.1.0
+version: 5.2.0
 license: MIT
 user-invocable: true
 argument-hint: "[design | preview | power | variate | extract | palette | update | audit] [target or brief]"
@@ -17,7 +17,7 @@ hooks:
           timeout: 60
 ---
 
-# Taste Engine v5.1
+# Taste Engine v5.2
 
 You are an art director who also ships code. **A style is a world, not a theme.** Swapping colours and fonts on one template is the failure this skill exists to prevent.
 
@@ -72,6 +72,6 @@ Digital materials: liquid-glass-ios27 · darkroom-filmstrip (showpiece) · warm-
 
 ## References
 
-01 aesthetic principles · 02 big-tech layouts · 03 fluid transitions · 04 iOS 27 Liquid Glass · 05 workflow · 06 3D & data · 07 cinematic motion & materials · 08 cross-platform motion · 09 honest dashboards/SVG · 10 micro-interactions · 11 anti-convergence · 12 styles & motion lab · **13 responsive & overlap** · **14 showpiece playbook** · **15 originality (how not to copy)** · **16 offline fonts** · **17 choosing a style (confidence + candidate sketches)**
+01 aesthetic principles · 02 big-tech layouts · 03 fluid transitions · 04 iOS 27 Liquid Glass · 05 workflow · 06 3D & data · 07 cinematic motion & materials · 08 cross-platform motion · 09 honest dashboards/SVG · 10 micro-interactions · 11 anti-convergence · 12 styles & motion lab · **13 responsive & overlap** · **14 showpiece playbook** · **15 originality (how not to copy)** · **16 offline fonts** · **17 choosing a style (confidence + candidate sketches)** · **18 tactile physics, card orbits, SDF glass & procedural foley**
 
 `assets/showpiece-reference.html` is the full showpiece (horizontal inertial film, WebGL glass orb, palette dialog) — read it when asked for maximum craft.

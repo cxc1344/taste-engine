@@ -1,6 +1,6 @@
 {
-  "version": "5.0.0",
-  "note": "72 条中英大白话 → 高级审美 / 大厂排版 / 丝滑动效 / iOS 27 液态玻璃 / 3D 与图表 / 响应式与炫技映射库",
+  "version": "5.2.0",
+  "note": "80 条中英大白话 → 高级审美 / 大厂排版 / 丝滑动效 / iOS 27 液态玻璃 / 物理交互与零素材拟音 / 响应式与炫技映射库",
   "entries": [
     {
       "id": "ai-slop-look",
@@ -1521,6 +1521,180 @@
         "mobile-overlap-collapse"
       ],
       "load_ref": "references/13-responsive-and-overlap.md"
+    },
+    {
+      "id": "interruptible-spring",
+      "term": "线性叠加可打断弹簧 (Interruptible Superposition Spring)",
+      "en": "Linear-Superposition Spring",
+      "triggers": [
+        "连点不卡顿",
+        "随时打断",
+        "丝滑回弹",
+        "物理弹簧",
+        "连击不跳帧",
+        "interruptible spring",
+        "superposition spring"
+      ],
+      "say": "用线性叠加解析弹簧 evalSpringPos(events, t, stiffness, damping) 把每次触发的单位阶跃响应累加，即使每秒连点 5 次也能保持严格 C¹ 连续、零位置与速度跳变。",
+      "trap": "用 CSS transition 或每次点击重置起点坐标会导致快速连点时生硬卡顿与动能丢失。",
+      "pairs": [
+        "jelly-squash-stretch",
+        "switch-personality"
+      ],
+      "load_ref": "references/18-tactile-physics-and-foley.md"
+    },
+    {
+      "id": "jelly-squash-stretch",
+      "term": "体积守恒果冻形变与惯性延迟 (Volume-Conserving Squash & Stretch)",
+      "en": "Squash, Stretch & Inertial Lag",
+      "triggers": [
+        "果冻感",
+        "Q弹",
+        "撞壁压扁",
+        "按压蓄力",
+        "体积守恒",
+        "气泡延迟",
+        "jelly squash",
+        "squishy"
+      ],
+      "say": "用速度耦合拉伸 stretchX = 1 + speedStretch、stretchY = 1 / (1 + speedStretch * 0.78) 保证体积守恒，按住时先蓄力微拉伸，松手释放动能，内部高光/气泡加负速度滞后。",
+      "trap": "只放大不压扁会显得像气球膨胀，缺乏真实果冻的体积守恒与内层惯性。",
+      "pairs": [
+        "interruptible-spring",
+        "procedural-web-audio-foley"
+      ],
+      "load_ref": "references/18-tactile-physics-and-foley.md"
+    },
+    {
+      "id": "canvas-sdf-refraction",
+      "term": "纯 Canvas 2D 逐像素 SDF 光学折射与色散 (Zero-WebGL SDF Glass)",
+      "en": "Canvas 2D SDF Optical Refraction",
+      "triggers": [
+        "2D玻璃折射",
+        "彩虹色散",
+        "不用WebGL做液态玻璃",
+        "水晶透镜",
+        "逐像素折射",
+        "焦散高光",
+        "sdf refraction"
+      ],
+      "say": "在局部包围盒内用 sdRoundedBox 差分求法线 (nx, ny)，按 RGB 1.38/1.00/0.62 倍率做双线性折射采样，叠加 Fresnel 边缘高光与底部焦散光晕，零 WebGL 即可实现真实透镜折射。",
+      "trap": "千万不要对整屏做逐像素循环；严格限制在控件包围盒内并用 IntersectionObserver 离屏暂停。",
+      "pairs": [
+        "interruptible-spring",
+        "procedural-web-audio-foley"
+      ],
+      "load_ref": "references/18-tactile-physics-and-foley.md"
+    },
+    {
+      "id": "card-swap-carousel",
+      "term": "不透明 C² 绕尾换卡与防闪字画廊 (Opaque Card Swap & Arc Gallery)",
+      "en": "Opaque C2 Card Swap & Carousels",
+      "triggers": [
+        "堆叠换卡",
+        "弧形画廊",
+        "环形滑廊",
+        "切卡不闪字",
+        "卡片动效",
+        "聚光轮播",
+        "card swap",
+        "arc carousel"
+      ],
+      "say": "换卡全程保持 alpha=1.0 沿 C² 弧线向左物理绕过牌堆，在脱离牌堆左缘（u=0.463）瞬间无痕切换 zIndex 入栈；高速切卡轮播在角速度超阈值时柔隐中卡文字防止闪字。",
+      "trap": "用 opacity 淡出淡入偷换堆叠层级一眼假；高速拖动轮播不抑制文字闪烁会非常刺眼。",
+      "pairs": [
+        "diffuse-light-hologram",
+        "procedural-web-audio-foley"
+      ],
+      "load_ref": "references/18-tactile-physics-and-foley.md"
+    },
+    {
+      "id": "asymmetric-dock-pill",
+      "term": "非对称前后沿胶囊导航与蓄力控件 (Asymmetric Dock Pill & Charge CTA)",
+      "en": "Asymmetric Pill & Hold-to-Charge",
+      "triggers": [
+        "胶囊拖尾",
+        "前沿先伸后沿追上",
+        "灵动导航",
+        "蓄力按钮",
+        "长按发送",
+        "阻尼旋钮",
+        "asymmetric pill",
+        "charge button"
+      ],
+      "say": "导航选框拆成 pillLeft 与 pillRight 两条错峰弹簧，前沿先伸出碰到目标、后沿再追上收拢；重要操作用按住下沉蓄力至 100% 微回缩、松手亮勾，提前松手平滑退回取消。",
+      "trap": "整块胶囊刚性平移像普通 Tab 栏；蓄力按钮不给 100% 微回缩与取消回退会缺少确认手感。",
+      "pairs": [
+        "interruptible-spring",
+        "diffuse-light-hologram"
+      ],
+      "load_ref": "references/18-tactile-physics-and-foley.md"
+    },
+    {
+      "id": "procedural-web-audio-foley",
+      "term": "零素材 Web Audio 材质拟音 (Zero-Asset Procedural Micro-Foley)",
+      "en": "Procedural Web Audio Foley",
+      "triggers": [
+        "拟音",
+        "按钮音效",
+        "机械按键声",
+        "零素材声音",
+        "水滴声",
+        "金属拨杆声",
+        "web audio foley",
+        "tactile sound"
+      ],
+      "say": "用纯原生 AudioContext + StereoPanner + 短噪声脉冲 + 指数滑频振荡器按材质合成清脆拟音（软点击、果冻弹泡、金属卡槽、玻璃余韵），默认静音并由用户一键开启。",
+      "trap": "禁止默认自动外放音频或外链 MP3；所有拟音必须零外链、极克制（峰值 0.08–0.18）且可一键静音。",
+      "pairs": [
+        "switch-personality",
+        "jelly-squash-stretch"
+      ],
+      "load_ref": "references/18-tactile-physics-and-foley.md"
+    },
+    {
+      "id": "switch-personality",
+      "term": "一颗开关的十种材质性格 (10-Personality Tactile Switch)",
+      "en": "Material-Matched Switch Physics",
+      "triggers": [
+        "开关动效",
+        "拨杆开关",
+        "拉绳台灯",
+        "翻牌开关",
+        "昼夜开关",
+        "像素开关",
+        "switch motion",
+        "tactile switch"
+      ],
+      "say": "让页面核心开关与当前风格世界严格同材质：液态玻璃配 SDF 折射、黏土配果冻压扁、硬件合成器配高刚度金属拨杆、新粗野配漫画速度线、像素风配低分最近邻量化切档。",
+      "trap": "不同视觉世界全套同一个圆角胶囊渐变开关会立刻暴露模板感。",
+      "pairs": [
+        "interruptible-spring",
+        "procedural-web-audio-foley"
+      ],
+      "load_ref": "references/18-tactile-physics-and-foley.md"
+    },
+    {
+      "id": "diffuse-light-hologram",
+      "term": "弥散光交互与全息错位反光 (Diffused Light & Holographic Foil)",
+      "en": "Diffused Ambient Light & Foil",
+      "triggers": [
+        "弥散光",
+        "全息通行证",
+        "虹彩圆章",
+        "雷达扫描卡",
+        "激光扫光",
+        "四角准星",
+        "diffuse light",
+        "holographic pass"
+      ],
+      "say": "用双层反相高光带（外框金属细边与内层圆章反光随倾角错位掠过）构建全息通行证，或用四角准星外扩配往返激光扫描线打造高质感科技悬停卡。",
+      "trap": "不要整张卡片贴廉价彩虹渐变背景，全息与弥散光必须受指针倾角或交互进度克制驱动。",
+      "pairs": [
+        "card-swap-carousel",
+        "asymmetric-dock-pill"
+      ],
+      "load_ref": "references/18-tactile-physics-and-foley.md"
     }
   ]
 }

@@ -17,7 +17,10 @@
     "A tactile control (dial, slider, toggle bank, patch bay) that changes the page's content or theme in real time.",
     "A timeline/map built from the page's own subject, interactive at least on hover/tap.",
     "A material shader-free trick: masks, blend modes, SVG filters, conic gradients combined into an effect that has a name.",
-    "A sound-free 'audio-visual' piece: waveform / equaliser / oscilloscope made from CSS or canvas."
+    "A sound-free 'audio-visual' piece: waveform / equaliser / oscilloscope made from CSS or canvas.",
+    "An opaque C²-continuous card-swap deck or velocity-tilted arc gallery with anti-flicker fast-scrub captions (zero opacity-fade cheating).",
+    "A material-matched tactile control (interruptible superposition spring switch, hold-to-charge confirm pill, or 42-tick damped dial) paired with opt-in zero-asset Web Audio foley.",
+    "A zero-WebGL Canvas 2D SDF optical glass lens with bilinear RGB chromatic dispersion and caustic glow strictly bounded to the focal control."
   ],
   "constraints": [
     "Use no more than two font sizes above 20px.",
@@ -30,10 +33,24 @@
     "Copy is written as a specific person with a specific voice — no marketing adjectives."
   ],
   "domains": [
-    "a tide-table printer", "a night-bus network", "a seed library", "a beekeeping co-op", "a repair café",
-    "a pigeon-racing club", "an amateur observatory", "a ceramics kiln schedule", "a lighthouse keepers' archive",
-    "a street-food noodle stall", "a vinyl cutting plant", "a mountain hut booking system", "a sleep clinic",
-    "a type foundry", "a puppet theatre", "a tool-lending library", "a ferry timetable", "a falconry school"
+    "a tide-table printer",
+    "a night-bus network",
+    "a seed library",
+    "a beekeeping co-op",
+    "a repair café",
+    "a pigeon-racing club",
+    "an amateur observatory",
+    "a ceramics kiln schedule",
+    "a lighthouse keepers' archive",
+    "a street-food noodle stall",
+    "a vinyl cutting plant",
+    "a mountain hut booking system",
+    "a sleep clinic",
+    "a type foundry",
+    "a puppet theatre",
+    "a tool-lending library",
+    "a ferry timetable",
+    "a falconry school"
   ],
   "forbidden_moves": [
     "Copying the specimen's section order or DOM",
