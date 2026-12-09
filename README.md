@@ -2,7 +2,7 @@
 
 # Taste Engine
 
-> **v5.1** — adds 5 styles: `ink-guofeng` (real brush-written calligraphy, procedural ink landscape, unrolling handscroll), `hardware-synth` (playable WebAudio synth), `arcade-crt` (playable CRT game), `papercut-depth`, `kinetic-type-wall`. The agent now chooses the style itself (`choose.mjs --catalog`); when unsure it builds fresh candidate sketches for the user to pick from, and the Stop hook enforces it.
+> **v5.2** — adds reference 18, *tactile physics & procedural foley*: the open-source **xiaxia-motion-library** (MIT — 25 themes, 228 standalone motion studies) distilled into the engine. Strictly interruptible superposition springs, volume-conserving squash & stretch, zero-WebGL SDF optical glass, signature card-motion archetypes and zero-asset Web Audio micro-foley, each paired with the 20 design worlds. (v5.1 added `ink-guofeng`, `hardware-synth`, `arcade-crt`, `papercut-depth`, `kinetic-type-wall` and agent-chosen styles via `choose.mjs --catalog`.)
 
 
 **Stop shipping purple-gradient AI slop.**
@@ -10,11 +10,21 @@
 An autonomous design & motion taste skill for **12 mainstream AI coding agents** — turning plain-talk requests into restrained editorial interfaces, big-tech layouts, elastic interruptible transitions, and authentic **Apple iOS 27 Liquid Glass**.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-181816.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-5.1.0-C96442.svg)](#)
+[![Version](https://img.shields.io/badge/Version-5.2.0-C96442.svg)](#)
 [![Agents](https://img.shields.io/badge/Agents-12%20Supported-181816.svg)](#multi-agent-compatibility)
 [![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-181816.svg)](#quick-start)
 
 [**Live Interactive Showcase**](https://cxc1344.github.io/#taste) · [**简体中文**](./README.zh-CN.md) · [**Quick Start**](#quick-start) · [**Compatibility**](#multi-agent-compatibility)
+
+</div>
+
+---
+
+<div align="center">
+
+![Five models, one brief, one skill](./docs/five-models-one-skill.gif)
+
+*One brief, five frontier models — Gemini 4 Neon, MiniMax M4, Claude Sonnet 5.5, MiniMax M3.1 Flash, GLM-5.4 — every page art-directed by Taste Engine.*
 
 </div>
 

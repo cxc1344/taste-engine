@@ -2,7 +2,7 @@
 
 # Taste Engine
 
-> **v5.1** — 新增 5 个风格：国风水墨 `ink-guofeng`（毛笔逐笔书写、程序化山水、长卷）、硬件合成器 `hardware-synth`（真能发声）、街机 `arcade-crt`（真能玩）、剪纸层叠 `papercut-depth`、动态字墙 `kinetic-type-wall`。风格改由 AI 自己选（`choose.mjs --catalog`）；拿不准时现做候选图给用户挑，结束钩子强制检查。
+> **v5.2** — 新增第 18 号参考《触感物理与程序化拟音》：把开源动效库 **xiaxia-motion-library**（MIT，25 期主题 / 228 组独立动效）蒸馏进引擎——严格可打断的线性叠加弹簧、体积守恒的挤压拉伸、零 WebGL 的 SDF 光学玻璃、卡片运动原型、零素材 Web Audio 微拟音，并与 20 个设计世界逐一配对。（v5.1 新增国风水墨、硬件合成器、街机 CRT、剪纸层叠、动态字墙 5 个风格，风格改由 AI 自己选。）
 
 
 **彻底告别紫蓝渐变 AI 模板味。**
@@ -10,11 +10,21 @@
 面向 **12 款主流 AI 编程工具** 的开源自主审美与动效引擎——把大白话精准翻译成编辑级高级排版、一线大厂网格纪律、弹性可中断转场与苹果 **iOS 27 液态玻璃** 静动态规范。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-181816.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-5.1.0-C96442.svg)](#)
+[![Version](https://img.shields.io/badge/Version-5.2.0-C96442.svg)](#)
 [![Agents](https://img.shields.io/badge/支持工具-12%20款主流%20Agent-181816.svg)](#多工具原生兼容矩阵)
 [![Zero Deps](https://img.shields.io/badge/外部依赖-零依赖-181816.svg)](#快速开始)
 
 [**在线交互实验室**](https://cxc1344.github.io/#taste) · [**English**](./README.md) · [**快速开始**](#快速开始) · [**兼容矩阵**](#多工具原生兼容矩阵)
+
+</div>
+
+---
+
+<div align="center">
+
+![五个模型，同一道题，同一个 skill](./docs/five-models-one-skill.gif)
+
+*同一道题、五个前沿模型——Gemini 4 Neon、MiniMax M4、Claude Sonnet 5.5、MiniMax M3.1 Flash、GLM-5.4——每一页都由 Taste Engine 执导。*
 
 </div>
 
