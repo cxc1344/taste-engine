@@ -166,3 +166,8 @@ function tone(ctx, out, t0, dur, type, f0, f1, peak) {
 - `arcade-crt` → Low-Res Nearest-Neighbor Quantized Motion (`imageSmoothingEnabled = false`) + 8-bit Chip Blip
 - `maison-noir` / `darkroom-filmstrip` → C² Opaque Card Swap + Spotlight Anti-Flicker Carousel + Holographic Foil Pass
 - `warm-editorial-calm` / `washi-sumi` → High-Damping Apple Spring + Asymmetric Dock Pill (silent by default)
+- `hk-neon-night` → Ballast hum at 100 Hz (twice HK's 50 Hz mains) gated in sync with the CSS strike keyframes + highpass "tink" per strike + rain bed; toggle 聲 開/關
+- `art-deco-gilded` → Vibraphone E♭maj9 (sine + 4× partial, 5.6 Hz tremolo LFO on the gain) spread across the sunburst rays at the same 45 ms stagger as the gilt; toggle 乐声 ON/OFF
+- `swiss-international` → Grid reveal = CNC Metal Toggle (pitch ×0.78 when the grid turns off) + section index = Mechanical Split-Flap; toggle Ton 0/1
+- `dunhuang-mural` → Silk air: looped noise → bandpass (700 → 3300 Hz) whose gain follows pointer speed over the verlet ribbons + bronze bell niches (inharmonic partials 1 · 2.76 · 5.4 · 8.93, pentatonic 宫商角徵羽); toggle 声 闭/启
+- Rules for all four: muted until the toggle is pressed (the press unlocks the AudioContext), suspend on `visibilitychange`, ramp beds to 0 when their set piece scrolls offscreen, zero audio files.

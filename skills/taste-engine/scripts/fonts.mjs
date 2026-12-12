@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Bundled fonts (offline-safe). Everything under assets/fonts is SIL OFL, latin + common-Chinese (GB2312 level 1) slices.
+ * Bundled fonts (offline-safe). Everything under assets/fonts is SIL OFL, latin + Chinese slices (SC: GB2312 + punctuation; TC: Big5 level-1 + punctuation).
  *   node fonts.mjs --list                 families you can use in font-family
  *   node fonts.mjs --install <dir>        copies fonts.css + files/ to <dir>/fonts  → <link rel="stylesheet" href="fonts/fonts.css">
  *   node fonts.mjs --check <page.html>    verifies every font-family named in the page is bundled or a system stack
@@ -22,7 +22,7 @@ if (a.includes('--check')) {
   const f = a[a.indexOf('--check') + 1]; const t = fs.readFileSync(f, 'utf-8'); const used = new Set();
   for (const m of t.matchAll(/font(?:-family)?\s*:[^;}]*?(?:["']([^"']+)["'])/g)) used.add(m[1]);
   for (const m of t.matchAll(/--f[\w-]*\s*:\s*([^;}]+)/g)) for (const q of m[1].matchAll(/["']([^"']+)["']/g)) used.add(q[1]);
-  const SYS = /^(PingFang SC|Songti SC|STSong|Hiragino.*|Microsoft YaHei|SF Pro.*|SF Mono|Iowan Old Style|Didot|Georgia|Menlo|Consolas|system-ui|ui-monospace|-apple-system|BlinkMacSystemFont|Helvetica.*|Arial.*)$/i;
+  const SYS = /^(PingFang SC|PingFang TC|PingFang HK|Songti SC|STSong|Hiragino.*|Microsoft YaHei|SF Pro.*|SF Mono|Iowan Old Style|Didot|Georgia|Menlo|Consolas|system-ui|ui-monospace|-apple-system|BlinkMacSystemFont|Helvetica.*|Arial.*)$/i;
   const unknown = [...used].filter((n) => !fams[n] && !SYS.test(n));
   console.log('bundled:', [...used].filter((n) => fams[n]).join(', ') || '-'); if (unknown.length) { console.error('NOT bundled (will fall back): ' + unknown.join(', ')); process.exit(1); } console.log('fonts OK'); process.exit(0);
 }

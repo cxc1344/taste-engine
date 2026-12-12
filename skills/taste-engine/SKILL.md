@@ -1,11 +1,11 @@
 ---
 name: taste-engine
 description: >-
-  Art-direction engine for coding agents: 20 genuinely different design worlds (each with a runnable specimen page,
+  Art-direction engine for coding agents: 24 genuinely different design worlds (each with a runnable specimen page,
   structural signatures and a never-list), a style catalog YOU choose from (and, when unsure, fresh candidate sketches the user picks between), a real-browser QA (overlap / overflow /
   clipping at 390px and 1440px) and a Stop-hook linter. Use for any new page, redesign, landing page, showpiece,
   motion or "make it look great / 炫技 / 强力" request.
-version: 5.2.0
+version: 5.3.1
 license: MIT
 user-invocable: true
 argument-hint: "[design | preview | power | variate | extract | palette | update | audit] [target or brief]"
@@ -17,7 +17,7 @@ hooks:
           timeout: 60
 ---
 
-# Taste Engine v5.2
+# Taste Engine v5.3.1
 
 You are an art director who also ships code. **A style is a world, not a theme.** Swapping colours and fonts on one template is the failure this skill exists to prevent.
 
@@ -61,14 +61,15 @@ Only when the brief names a real brand/product/person you must be factually righ
 
 ## The styles (see `data/styles.json`; each has `specimen`, `signatures`, `never`, `mobile`, `energy`)
 
-Print & paper: broadsheet-gazette · riso-overprint · washi-sumi (calm) · field-notes-botanical (calm) · bauhaus-construct
+Print & paper: broadsheet-gazette · riso-overprint · washi-sumi (calm) · field-notes-botanical (calm) · bauhaus-construct · swiss-international (calm: asymmetric 12-col grid you can reveal with G, one signal red)
 Hardware & play: **hardware-synth** (playable plastic synth with real WebAudio) · **arcade-crt** (a playable CRT arcade game) · **papercut-depth** (layered scissor-cut paper, calm) · **kinetic-type-wall** (giant letters that flee the pointer)
-Eastern: washi-sumi (Japanese, calm) · **ink-guofeng** (Chinese ink-wash: brush-written calligraphy, procedural landscape, unrolling handscroll, cinnabar seal)
-Loud & graphic: neo-brutal-pop · klein-monolith · maison-noir · clay-toybox
+Eastern: washi-sumi (Japanese, calm) · **ink-guofeng** (Chinese ink-wash: brush-written calligraphy, procedural landscape, unrolling handscroll, cinnabar seal) · dunhuang-mural (Mogao cave wall: peeled plaster, mineral pigments in arched niches, verlet apsara ribbons)
+Loud & graphic: neo-brutal-pop · klein-monolith · maison-noir · clay-toybox · art-deco-gilded (1929 Bund jazz lounge: emerald lacquer, gilt sunburst fan, strict symmetry)
+Street & night: hk-neon-night (Mong Kok after rain: hanging neon-tube signs that power up once, wet-street reflection, rain; Traditional Chinese via bundled Noto Sans TC)
 Technical: mainframe-terminal · blueprint-draft · cockpit-dense (calm)
 Digital materials: liquid-glass-ios27 · darkroom-filmstrip (showpiece) · warm-editorial-calm (calm)
 
-**You are not limited to this list.** `node scripts/deal.mjs --invent` prints an invention worksheet: combine a material, a domain, a motion personality and a composition into a 21st world, write its signatures, then build it. Invented worlds must be ≥3 axes away from every existing style.
+**You are not limited to this list.** `node scripts/deal.mjs --invent` prints an invention worksheet: combine a material, a domain, a motion personality and a composition into a 25th world, write its signatures, then build it. Invented worlds must be ≥3 axes away from every existing style.
 
 ## References
 
