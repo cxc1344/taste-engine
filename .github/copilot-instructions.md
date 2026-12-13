@@ -1,4 +1,4 @@
-# AGENTS.md — Taste Engine v5.1.0
+# AGENTS.md — Taste Engine
 
 This repository ships the **Taste Engine** autonomous design & motion skill (`skills/taste-engine/SKILL.md`), compatible with **Claude Code, DSH (DeepSeek Harness), OpenCode, WorkBuddy, CodeBuddy, Cursor, Codex, Google Antigravity, Gemini CLI, Trae, Trae-CN, Windsurf, and GitHub Copilot**.
 
