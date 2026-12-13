@@ -1,6 +1,6 @@
 {
   "name": "taste-engine",
-  "version": "5.3.1",
+  "version": "5.4.0",
   "description": "Art-direction skill for coding agents: 24 genuinely different design worlds with runnable specimens, style conformance, real-browser overlap QA and a Stop-hook linter.",
   "type": "module",
   "license": "MIT",

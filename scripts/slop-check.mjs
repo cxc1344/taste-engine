@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 
-const VERSION = '5.1';
+const VERSION = '5.4.0';
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const opt = (f) => { const i = args.indexOf(f); return i !== -1 ? args[i + 1] : null; };
@@ -289,7 +289,7 @@ if (isHook) {
           for (const f of pages) { try { execFileSync(process.execPath, [sc, f, '--style', ch.style], { stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { if (e.status === 1) bad.push(`${f}: does not apply the chosen style "${ch.style}" (${String(e.stderr || e.stdout || '').trim().split('\n').pop()})`); } } } catch {}
       }
     }
-    if (bad.length) { process.stderr.write('[taste-engine] Preview Gate — finish by previewing in a real browser on phone + desktop:\n  node <skill-root>/scripts/qa.mjs <page.html> --viewports 390x844,1440x900\n  then open taste-qa/*.png, fix anything ugly or overlapping, re-run until 0 errors.\n' + bad.map((b) => '  - ' + b).join('\n') + '\n'); process.exit(2); }
+    if (bad.length) { process.stderr.write('[taste-engine] Preview Gate — finish by previewing in a real browser on phone + desktop:\n  node <skill-root>/scripts/qa.mjs <page.html> --viewports 360x800,390x844,768x1024,1440x900\n  then open taste-qa/*.png, fix anything ugly or overlapping, re-run until 0 errors.\n' + bad.map((b) => '  - ' + b).join('\n') + '\n'); process.exit(2); }
   }
   process.exit(0);
 }

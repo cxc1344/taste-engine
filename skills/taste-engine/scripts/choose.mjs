@@ -17,7 +17,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ensure } from './ensure-browser.mjs';
+import { ensure, launchChromium } from './ensure-browser.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
@@ -82,7 +82,7 @@ if (has('--sketch')) {
     catch (e) { if (e.status === 3) problems.push(`${f}: is a copy of a specimen. Sketches must be built fresh from the user's content — the user is choosing what YOU can make, not what the library already has.`); }
   });
   if (problems.length) die('sketch rejected:\n  - ' + problems.join('\n  - '), 3);
-  const pw = await ensure(); const browser = await pw.chromium.launch(); const shots = [];
+  const pw = await ensure(); const browser = await launchChromium(pw); const shots = [];
   try {
     for (let i = 0; i < files.length; i++) {
       const out = {};

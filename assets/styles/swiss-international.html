@@ -34,7 +34,7 @@ h1,h2,h3{text-wrap:balance;font-weight:700}p{text-wrap:pretty;hyphens:auto}
 .bar span{grid-column:4/7;color:var(--grey)}
 .bar nav{grid-column:7/13;display:flex;gap:var(--gut);justify-content:flex-start}
 .bar nav a{text-decoration:none;border-bottom:2px solid transparent;transition:border-color .3s var(--snap)}.bar nav a:hover{border-color:var(--swiss-red)}
-.bar button{margin-left:auto;font:500 12px var(--fm);background:none;border:1px solid var(--ink);padding:2px 8px;cursor:pointer}
+.bar button{margin-left:auto;white-space:nowrap;min-height:44px;font:500 12px var(--fm);background:none;border:1px solid var(--ink);padding:2px 8px;cursor:pointer}
 /* hero: type is the image. Numeral bleeds off the right edge */
 .hero{min-height:max(88svh,600px);align-content:end;padding-bottom:var(--col);position:relative;overflow:hidden}
 .hero .num{position:absolute;right:-.06em;top:-.12em;font:700 clamp(300px,52vw,860px)/.8 var(--f);letter-spacing:-.07em;color:var(--swiss-red);z-index:-1}
@@ -71,13 +71,23 @@ h1,h2,h3{text-wrap:balance;font-weight:700}p{text-wrap:pretty;hyphens:auto}
   .end a,.end small{grid-column:1/-1}.end small{margin-top:20px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.rv{opacity:1!important;translate:0 0!important}.meter,.pos{display:none}}
-.snd{position:fixed;left:32px;bottom:16px;z-index:40;padding:6px 10px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);font:500 13px/1 var(--fm);cursor:pointer}.snd b{font-weight:500;color:var(--swiss-red)}.snd[aria-pressed=true]{background:var(--ink);color:var(--paper)}.snd:focus-visible{outline:2px solid var(--swiss-red);outline-offset:2px}
+.bar .snd{position:static;margin-left:0;white-space:nowrap;padding:6px 10px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);font:500 13px/1 var(--fm);cursor:pointer}.bar .snd span{display:inline}.snd b{font-weight:500;color:var(--swiss-red)}.snd[aria-pressed=true]{background:var(--ink);color:var(--paper)}.snd:focus-visible{outline:2px solid var(--swiss-red);outline-offset:2px}
+:root{--grey:#565650}.hero h1{font-size:clamp(48px,min(7.4vw,11svh),138px);line-height:1.1;text-wrap:balance}
+.hero .num{font-size:min(49vw,66svh);top:-.08em}.hero .meta{border-top:1px solid #111;padding-block-start:12px;line-height:1.65}
+@media(max-width:860px){.hero .num{font-size:min(91vw,46svh);top:0}.hero{padding-top:min(78vw,42svh)}.hero h1{font-size:min(11vw,72px)}.hero .meta{display:flex;justify-content:space-between;gap:18px;padding-top:8px;margin-top:14px}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>
 <div class="gridlines" id="gl" aria-hidden="true"><div class="g"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <div class="meter" aria-hidden="true"></div><div class="pos" aria-hidden="true"><b id="pos">00</b> / 03</div>
-<header class="bar g"><b>Raster 27</b><span>网格与版式研讨会<br>苏黎世 / 上海</span><nav><a href="#s1">议程</a><a href="#s2">讲者</a><a href="#s3">报名</a><button id="gbtn" aria-pressed="false" title="Toggle grid (G)">Grid G</button></nav></header>
+<header class="bar g"><b>Raster 27</b><span>网格与版式研讨会<br>苏黎世 / 上海</span><nav><a href="#s1">议程</a><a href="#s2">讲者</a><a href="#s3">报名</a><button id="gbtn" aria-pressed="false" title="Toggle grid (G)">Grid G</button><button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Sound, off by default"><span>Ton</span> <b>0</b></button></nav></header>
 
 <section class="hero g">
   <div class="num" aria-hidden="true">27</div>
@@ -126,7 +136,7 @@ const rv=document.querySelectorAll('.rv');
 if(rm||!('IntersectionObserver' in window))rv.forEach(e=>e.classList.add('on'));else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.2});rv.forEach((e,i)=>{e.style.transitionDelay=(i%4)*70+'ms';io.observe(e)})}
 })();
 </script>
-<button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Sound, off by default"><span>Ton</span> <b>0</b></button>
+
 <script>
 (()=>{
 // zero-asset procedural foley (references/18 §6): muted by default, opt-in toggle, unlocked by that tap

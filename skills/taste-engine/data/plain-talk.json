@@ -1,6 +1,6 @@
 {
-  "version": "5.2.0",
-  "note": "80 条中英大白话 → 高级审美 / 大厂排版 / 丝滑动效 / iOS 27 液态玻璃 / 物理交互与零素材拟音 / 响应式与炫技映射库",
+  "version": "5.4.0",
+  "note": "84 条中英大白话 → 高级审美 / 大厂排版 / 丝滑动效 / iOS 27 液态玻璃 / 物理交互与零素材拟音 / 响应式与炫技映射库",
   "entries": [
     {
       "id": "ai-slop-look",
@@ -1695,6 +1695,81 @@
         "asymmetric-dock-pill"
       ],
       "load_ref": "references/18-tactile-physics-and-foley.md"
+    },
+    {
+      "id": "abyssal-bloom",
+      "term": "深海冷光",
+      "en": "Abyssal Bloom",
+      "triggers": [
+        "深海冷光",
+        "Abyssal Bloom",
+        "发光水母",
+        "深海荧光",
+        "bioluminescence"
+      ],
+      "say": "将单个发光主体斜置于深水，让不同景深的微粒标出空间。低频漂浮，亮度即时可调，离屏暂停，减少动效时冻结漂移",
+      "trap": "避免满屏光晕、游戏仪表盘、闪烁噪点、黑底荧光正文",
+      "pairs": [
+        "abyssal-bloom"
+      ],
+      "load_ref": "references/19-finish.md"
+    },
+    {
+      "id": "chrome-knot",
+      "term": "液态铬",
+      "en": "Chrome Knot",
+      "triggers": [
+        "液态铬",
+        "Chrome Knot",
+        "千禧金属",
+        "金属唱片",
+        "Y2K 镜面",
+        "chrome sculpture"
+      ],
+      "say": "用一个有遮挡关系的金属实体穿过夸张字标。拖动驱动三维旋转，松手恢复细采样，方向键等效",
+      "trap": "避免文字贴渐变、全屏自动旋转、玻璃卡片、每个角落都放星芒",
+      "pairs": [
+        "chrome-knot"
+      ],
+      "load_ref": "references/19-finish.md"
+    },
+    {
+      "id": "contour-trail",
+      "term": "等高线地形",
+      "en": "Contour Trail",
+      "triggers": [
+        "等高线地形",
+        "Contour Trail",
+        "等高线地图",
+        "路线海拔",
+        "徒步路书",
+        "elevation profile"
+      ],
+      "say": "同一高程场生成山体和等高线，路线点与海拔读数共用里程坐标。按累计距离移动游标，剖面同步填色",
+      "trap": "避免用随机折线表示真实高程、用颜色独自表示位置、没有单位的数值、虚构实地导航",
+      "pairs": [
+        "contour-trail"
+      ],
+      "load_ref": "references/19-finish.md"
+    },
+    {
+      "id": "celadon-kiln",
+      "term": "宋瓷开片",
+      "en": "Celadon Kiln",
+      "triggers": [
+        "宋瓷开片",
+        "Celadon Kiln",
+        "开片釉",
+        "青瓷展",
+        "青瓷器物",
+        "celadon glaze"
+      ],
+      "say": "用连续的器形截面控制光线，裂纹随曲面收窄，足底落影。换釉时只重算色层，器形和光源位置保持稳定",
+      "trap": "避免通屏裂纹滤镜、悬浮器底、仿古金色按钮、伪造年代与出处",
+      "pairs": [
+        "celadon-kiln"
+      ],
+      "load_ref": "references/19-finish.md"
     }
   ]
 }

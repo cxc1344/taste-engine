@@ -196,8 +196,8 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
 .od{display:inline-block;height:1.12em;line-height:1.12;overflow:hidden;vertical-align:top}
 .od .strip{display:flex;flex-direction:column;transform:translateY(0);transition:transform 1500ms cubic-bezier(.3,1.25,.5,1) calc(var(--i) * 110ms + 200ms)}
 .od .strip span{display:block;height:1.12em;line-height:1.12}
-.odo{display:inline-flex;align-items:flex-start}
-.odo>span:not(.od){display:block;height:1.12em;line-height:1.12}
+.odo{display:inline-flex;align-items:flex-start;letter-spacing:0;gap:.035em}
+.odo>span:not(.od){display:block;padding-inline:.035em;height:1.12em;line-height:1.12}
 .odo.on .od .strip{transform:translateY(calc(var(--d) * -1.12em))}
 .chart{border-radius:18px;border:1px solid var(--line);background:var(--surface);padding:16px 18px 10px;display:flex;flex-direction:column;min-width:0}
 .chart header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:500 11px var(--f-mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
@@ -215,7 +215,7 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
 .curve svg{width:96px;height:100%;max-height:88px;overflow:visible}
 .curve b{display:block;font:600 16px var(--f-sans);letter-spacing:-.02em}
 .curve code{display:block;margin-top:4px;font:400 11px/1.5 var(--f-mono);color:var(--muted)}
-.curve .bar2{position:relative;height:4px;border-radius:4px;background:var(--line);margin-top:12px}
+.curve .bar2{width:78%;position:relative;height:4px;border-radius:4px;background:var(--line);margin-top:12px}
 .curve .bar2 i{position:absolute;left:0;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px rgb(234 179 8 / .5)}
 .arena{position:relative;border-radius:22px;border:1px solid var(--line);overflow:hidden;background:radial-gradient(circle at 50% 50%,rgb(255 255 255 / .06) 0 1px,transparent 1.5px) 0 0/24px 24px,var(--surface);touch-action:none;cursor:crosshair}
 .stagebox{position:absolute;inset:0}
@@ -347,7 +347,7 @@ dialog.palette{z-index:80}
   .viewport{position:static;overflow:visible;touch-action:auto;transform:none!important}
   .track{display:block;width:auto;height:auto;padding:0;will-change:auto}
   .frame{width:auto;height:auto;margin:0;padding:64px 20px 8px;transform:none;gap:18px}
-  .frame.hero{min-height:100svh;height:auto;padding:0;margin:0}
+  .frame.hero{overflow:clip;min-height:100svh;height:auto;padding:0;margin:0}
   .hero canvas{position:absolute;inset:auto 0 0 0;width:100%;height:56%;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 30%);mask-image:linear-gradient(to bottom,transparent,#000 30%)}
   .hero-copy{left:20px;right:20px;top:calc(var(--bar-h) + 28px)}
   .hero h1{font-size:clamp(44px,14vw,72px)}
@@ -405,6 +405,16 @@ dialog.palette{z-index:80}
   .draw{stroke-dashoffset:0;transition:none}
   .sheen{background-position:0 0;transition:none}
   .od .strip{transition:none!important}
+}
+.hero h1{font-size:clamp(54px,min(7.2vw,12vh),138px);line-height:1.12;letter-spacing:-.055em}
+.hero h1 .ln>span{width:fit-content}.hero .eyebrow{color:#deddd9}.dials b{font-variant-numeric:tabular-nums}
+@media(max-width:860px){.hero h1{font-size:clamp(36px,13.2vw,76px)}.hero-foot{bottom:28px}.hero-copy{top:calc(var(--bar-h) + 5svh)}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
 }
 </style>
 </head>
@@ -649,7 +659,7 @@ dialog.palette{z-index:80}
         <button class="magnet cta" data-mag="12" data-r="160" type="button" id="endCmd" style="height:64px;font-size:17px"><span>打开指令面板</span><svg width="22" height="22" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         <button class="btn2" type="button" id="toStart">回到开场</button>
       </div>
-      <p class="credit rv" style="--d:4" translate="no">taste-engine v4.9 · power mode · variance 8 / motion 8 / density 5<br>compositor-only motion · prefers-reduced-motion honoured · 0 images</p>
+      <p class="credit rv" style="--d:4" translate="no">taste-engine v5.4.0 · power mode · variance 8 / motion 8 / density 5<br>compositor-only motion · prefers-reduced-motion honoured · 0 images</p>
     </div>
   </section>
 

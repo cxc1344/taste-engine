@@ -46,6 +46,16 @@ footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;paddin
   .s2 .row{grid-template-columns:1fr}.wall{grid-template-columns:1fr;min-height:0}.wall>div{min-height:50svh}
 }
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;translate:0 0;transition:none}.s1 h1,.s1::before{translate:0 0!important}*{transition:none!important}}
+.s1 .m{position:relative;z-index:1}.s1 .m p{max-width:15em;text-wrap:balance;line-height:1.65}.s1::before{top:12%;right:9%;width:min(28vw,42svh)}
+.s1 h1{line-height:.84}.s2 h2{line-height:1.12}
+@media(max-width:860px){.s1::before{width:min(62vw,36svh);top:14%;right:-4vw}.s1 .m{display:grid;gap:14px}.s1 .m span{display:block;writing-mode:horizontal-tb;rotate:none;letter-spacing:.17em;font-size:11px}.s1 h1{font-size:min(60vw,32svh)}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 <script>document.documentElement.classList.add("js")</script>
 </head>

@@ -74,6 +74,17 @@ footer .rule{width:120px;height:9px;background:linear-gradient(var(--gilt),var(-
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.fan .ray{rotate:var(--r)!important;opacity:1!important}.rv{opacity:1!important;translate:0 0!important}.frame h1::after{display:none}}
 .snd{position:fixed;left:50%;translate:-50% 0;bottom:16px;z-index:40;display:flex;gap:1.2em;align-items:center;padding:.6em 1.6em;background:var(--lacquer2);color:var(--gilt2);border:1px solid var(--gilt);font:500 11px/1 var(--fc);letter-spacing:.4em;cursor:pointer;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}.snd b{font-weight:500;color:var(--ivory)}.snd[aria-pressed=true]{background:var(--gilt);color:var(--lacquer2)}.snd[aria-pressed=true] b{color:var(--lacquer2)}.snd:focus-visible{outline:1px solid var(--gilt2);outline-offset:4px}
+.stage{place-items:center}.frame{width:min(800px,86vw);padding-block:clamp(40px,5.5vw,82px);margin:5svh 0 0}
+.frame h1{line-height:1.08;font-size:clamp(56px,min(9vw,13svh),130px);padding-bottom:.12em}.frame h1 em{letter-spacing:-.025em}
+.fan{width:min(1500px,140vw)}.frame .caps{letter-spacing:.32em;color:#ebd08a}
+@media(max-width:860px){.stage{place-items:start center;padding-top:9svh}.frame{margin:0}.frame h1{font-size:min(13.8vw,84px)}.fan{width:215vw}.frame .caps{letter-spacing:.16em}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>

@@ -83,6 +83,17 @@ h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.rv,.cave h1 span{opacity:1!important;translate:0 0!important}}
 .snd{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;gap:.6em;align-items:center;padding:.5em .9em;background:var(--qianbai);color:var(--earth);border:1px solid var(--tuhong);font:600 14px/1 var(--f);letter-spacing:.3em;cursor:pointer}.snd b{color:var(--tuhong);font-weight:600}.snd[aria-pressed=true]{background:var(--tuhong);color:var(--qianbai)}.snd[aria-pressed=true] b{color:var(--qianbai)}.snd:focus-visible{outline:1px solid var(--tuhong);outline-offset:3px}
+.cave::before{content:"";position:absolute;inset:6% 11%;border:1px solid #99623b77;border-radius:50% 50% 0 0 / 72% 72% 0 0;outline:5px double #aa754035;outline-offset:9px;pointer-events:none}
+.cave .t{background:radial-gradient(ellipse,#e8d9bd 5%,#e8d9bdc9 43%,transparent 72%);padding:6vw 9vw}
+.cave h1{line-height:1.14}.cave .k{color:#873322;font-weight:700}
+@media(max-width:860px){.cave::before{inset:5% 7%}.cave .t{padding:9vw 5vw}.cave h1{font-size:20vw}.cave .k,.cave .date{letter-spacing:.18em}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>

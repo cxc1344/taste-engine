@@ -2,7 +2,7 @@
 
 # Taste Engine
 
-> **v5.3.1** — 24 design worlds, including Hong Kong neon, Swiss International, Dunhuang murals, and gilded Art Deco. This release also fixes font handling for punctuation and traditional Chinese characters.
+> **v5.4.0** — 28 design worlds, adding abyssal bloom, liquid chrome, contour trail, and celadon kiln, with a new finish reference and real-browser QA across four viewport widths.
 
 > **v5.2** — adds reference 18, *tactile physics & procedural foley*: the open-source **xiaxia-motion-library** (MIT — 25 themes, 228 standalone motion studies) distilled into the engine. Strictly interruptible superposition springs, volume-conserving squash & stretch, zero-WebGL SDF optical glass, signature card-motion archetypes and zero-asset Web Audio micro-foley, each paired with the 20 design worlds. (v5.1 added `ink-guofeng`, `hardware-synth`, `arcade-crt`, `papercut-depth`, `kinetic-type-wall` and agent-chosen styles via `choose.mjs --catalog`.)
 
@@ -12,7 +12,7 @@
 An autonomous design & motion taste skill for **12 mainstream AI coding agents** — turning plain-talk requests into restrained editorial interfaces, big-tech layouts, elastic interruptible transitions, and authentic **Apple iOS 27 Liquid Glass**.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-181816.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-5.3.1-C96442.svg)](#)
+[![Version](https://img.shields.io/badge/Version-5.4.0-C96442.svg)](#)
 [![Agents](https://img.shields.io/badge/Agents-12%20Supported-181816.svg)](#multi-agent-compatibility)
 [![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-181816.svg)](#quick-start)
 

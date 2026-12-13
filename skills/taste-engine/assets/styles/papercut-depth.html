@@ -57,6 +57,16 @@ footer{background:var(--paper-6);color:var(--paper-1);padding:60px clamp(18px,6v
   .fold{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.train{animation:none;translate:30vw 0}.layer{transition:none}.js .pop{opacity:1;translate:0 0;transition:none}}
+.dio h1{font-size:clamp(48px,min(8vw,13svh),126px);line-height:1.13}.dio .sub{top:calc(clamp(80px,17vh,170px) + min(19.6vw,31svh))}
+.moon{left:77%;top:22%;width:min(16vw,20svh)}.train{animation-delay:-6s}
+@media(max-width:860px){.dio h1{font-size:min(13vw,78px)}.dio .sub{top:calc(92px + min(33vw,196px))}.moon{top:36%;left:65%;width:36vw}.train{animation-delay:-9s}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>

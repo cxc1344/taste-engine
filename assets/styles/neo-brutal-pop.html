@@ -70,6 +70,17 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
   .cards{grid-template-columns:1fr}nav ul{display:none}body{background-size:64px 64px}
 }
 @media (prefers-reduced-motion:reduce){.tape div,.stick{animation:none}*{transition:none!important}}
+.h-title{background-color:var(--yellow);background-image:radial-gradient(#201c122d 1px,transparent 1.4px);background-size:9px 9px}
+.h-title h1{line-height:1}.h-title h1 span:nth-child(2){color:var(--ink)}
+.stick{outline:2px dashed currentColor;outline-offset:-10px;rotate:12deg}
+@media(max-width:860px){.h-title{padding-bottom:44px}.stick{right:18px;bottom:-64px;width:90px;height:90px}.h-side .date{padding-right:110px}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>

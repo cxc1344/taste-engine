@@ -17,7 +17,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const STYLES = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/styles.json'), 'utf-8')).styles;
+const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/styles.json'), 'utf-8'));
+const STYLES = catalog.styles;
 const ledgerPath = process.env.TASTE_LEDGER || path.join(os.homedir(), '.taste-engine-ledger.json');
 
 const args = process.argv.slice(2);
@@ -97,17 +98,61 @@ const contract = {
   recommended_style: primary,
   preview_candidates: candidates.map((c) => ({ id: c.id, name: c.name, en: c.en, polarity: c.polarity, world: c.world, set_piece: c.set_piece, specimen: path.join(__dirname, '..', c.specimen) })),
   originality,
-  style_spec: { world: primary.world, material: primary.material, set_piece: primary.set_piece, voice: primary.voice, never: primary.never, mobile: primary.mobile, signatures: (primary.signatures || []).map((x) => x.label), specimen: path.join(__dirname, '..', primary.specimen) },
+  style_spec: {
+    finish: primary.finish,
+    typography: { display: primary.displayFont, body: primary.bodyFont, treatment: primary.artType },
+    grid: primary.gridGrammar,
+    motion: primary.motion,
+    foregrounds: {
+      canvas: primary.ink,
+      secondary: primary.muted,
+      surface: primary.surfaceInk || primary.ink
+    },
+    world: primary.world, material: primary.material, set_piece: primary.set_piece, voice: primary.voice, never: primary.never, mobile: primary.mobile, signatures: (primary.signatures || []).map((x) => x.label), specimen: path.join(__dirname, '..', primary.specimen) },
   preview_command: ['node', JSON.stringify(path.join(__dirname, 'preview-styles.mjs')), '--title', JSON.stringify(brief.replace(/["`$\\\n\r]/g, ' ').trim().slice(0, 28) || 'preview'), '--styles', candidates.map((c) => c.id).join(','), '--out', 'style-preview.html'].join(' '),
-  verify_commands: [`node ${JSON.stringify(path.join(__dirname, 'diverge.mjs'))} <page.html>`, `node ${JSON.stringify(path.join(__dirname, 'style-check.mjs'))} <page.html> --style ${primary.id}`, `node ${JSON.stringify(path.join(__dirname, 'slop-check.mjs'))} <target>`, `node ${JSON.stringify(path.join(__dirname, 'qa.mjs'))} <page.html> --viewports 390x844,1440x900`],
+  verify_commands: [`node ${JSON.stringify(path.join(__dirname, 'diverge.mjs'))} <page.html>`, `node ${JSON.stringify(path.join(__dirname, 'style-check.mjs'))} <page.html> --style ${primary.id}`, `node ${JSON.stringify(path.join(__dirname, 'slop-check.mjs'))} <target>`, `node ${JSON.stringify(path.join(__dirname, 'qa.mjs'))} <page.html> --viewports 360x800,390x844,768x1024,1440x900`],
   note: forced ? 'Style was chosen by the agent/user (choose.mjs) — this dealer only supplies the spec and originality mutations.' : 'DEPRECATED as a chooser: the agent picks the style itself (node choose.mjs --catalog). Use --style <id> to get the spec for the chosen style.',
-  next: 'Write the concept sentence (originality.concept_prompt). Skim style_spec.specimen ONLY for the quality bar and rules, then invent a NEW skeleton, vocabulary, set piece and copy — apply originality.mutations. A re-skin fails diverge.mjs. Ask the user to pick a style ONLY if they named none AND the choice is expensive to redo; otherwise lock recommended_style, write a 6-line Goal, and build. Re-read references/13 (responsive) before laying out.',
+  next: 'Write the concept sentence (originality.concept_prompt). Skim style_spec.specimen ONLY for the quality bar and rules, then invent a NEW skeleton, vocabulary, set piece and copy — apply originality.mutations. A re-skin fails diverge.mjs. Ask the user to pick a style ONLY if they named none AND the choice is expensive to redo; otherwise lock recommended_style, write a 6-line Goal, and build. Use references/13 and 19. Test the three finish criteria on this design.',
 };
 
 if (args.includes('--check')) {
-  const req = ['id', 'archetype', 'name', 'polarity', 'bg', 'surface', 'ink', 'muted', 'accent', 'navTopology', 'heroAnatomy', 'gridGrammar', 'motion', 'artType', 'fingerprint', 'signatures', 'specimen'];
-  const ids = new Set(); const problems = [];
+  const req = ['id', 'archetype', 'name', 'polarity', 'bg', 'surface', 'ink', 'muted', 'accent', 'navTopology', 'heroAnatomy', 'gridGrammar', 'motion', 'artType', 'fingerprint', 'signatures', 'specimen', 'mobile', 'best_for', 'avoid_for', 'world', 'set_piece', 'energy', 'never', 'displayFont', 'bodyFont'];
+  const ids = new Set();
+  const problems = [];
+  if (catalog.count !== STYLES.length) problems.push('catalog count disagrees with style list');
+  const signatures = new Set();
+  function luminance(hex) {
+    const channels = hex.slice(1).match(/../g).map(pair => parseInt(pair, 16) / 255);
+    const [r, g, b] = channels.map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+    return r * .2126 + g * .7152 + b * .0722;
+  }
+  function contrast(style, foreground, background) {
+    const fg = style[foreground], bg = style[background];
+    if (![fg, bg].every(c => /^#[0-9a-f]{6}$/i.test(c))) {
+      problems.push(style.id + ': provide opaque 6-digit sRGB for ' + foreground + ' and ' + background);
+      return;
+    }
+    const a = luminance(fg), b = luminance(bg);
+    const ratio = (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    if (ratio < 4.5) problems.push(style.id + ': ' + foreground + '/' + background + ' contrast ' + ratio.toFixed(2) + ' below 4.5');
+  }
   for (const st of STYLES) {
+    for (const k of ['composition','material','proof']) {
+      if (!st.finish?.[k]?.trim()) problems.push(st.id + ': missing finish.' + k);
+    }
+    for (const axis of AXES) {
+      if (!st.fingerprint?.[axis]) problems.push(st.id + ': missing axis ' + axis);
+    }
+    if (st.signatures?.length < 3) problems.push(st.id + ': at least 3 signatures required');
+    for (const signature of st.signatures || []) {
+      const key = st.id + '/' + signature.id;
+      if (signatures.has(key)) problems.push('duplicate signature ' + key);
+      signatures.add(key);
+      try { new RegExp(signature.test, 'i'); } catch { problems.push(key + ': invalid pattern'); }
+    }
+    contrast(st, 'ink', 'bg');
+    contrast(st, 'muted', 'bg');
+    contrast(st, st.surfaceInk ? 'surfaceInk' : 'ink', 'surface');
     if (ids.has(st.id)) problems.push(`duplicate id ${st.id}`); ids.add(st.id);
     for (const k of req) if (!st[k]) problems.push(`${st.id}: missing ${k}`);
     for (const k of ['bg', 'surface', 'ink', 'muted', 'accent']) if (st[k] && !/^(#[0-9a-f]{3,8}|rgba?\([^)]+\)|hsla?\([^)]+\))$/i.test(st[k])) problems.push(`${st.id}: ${k} is not a hex colour (${st[k]})`);

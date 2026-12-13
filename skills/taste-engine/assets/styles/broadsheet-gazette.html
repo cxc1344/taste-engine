@@ -55,6 +55,16 @@ footer{margin-top:26px;padding-top:8px;border-top:4px double var(--rule);display
   .lead .txt{columns:1}.stamp{display:none}.top span:last-child{display:none}
 }
 @media (prefers-reduced-motion:reduce){.rise,.stamp{animation:none;opacity:1;transform:none}.stamp{transform:rotate(-12deg)}}
+.fig::before{content:none}.fig::after{background-size:4px 4px;opacity:.45}
+.mast h1{line-height:1.09}.lead h2{line-height:1.12;text-wrap:balance}
+@media(max-width:860px){.grid{display:flex;flex-direction:column}.grid .lead{order:-1;border:0!important;padding-top:0;margin:0}.side{margin-block-start:22px}.lead h2{font-size:clamp(30px,8vw,48px)}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>
@@ -74,7 +84,29 @@ footer{margin-top:26px;padding-top:8px;border-top:4px double var(--rule);display
   <article class="col lead rise">
     <h2>老城更新三年：那条被保留下来的街，如今怎样了</h2>
     <div class="by">本报记者 林舟 · 摄影 陈默 · 第 A01 版</div>
-    <div class="fig" role="img" aria-label="网点印刷风格的街景示意图"></div>
+    <div class="fig" role="img" aria-label="网点印刷风格的街景示意图"><svg viewBox="0 0 640 320" width="100%" aria-hidden="true">
+  <defs>
+    <pattern id="etch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="m0 5 5-5" stroke="#756853"/></pattern>
+    <g id="mill"><path fill="#221f1a" d="M0 77 50 25v27l75-27v31l99-28v39l44-13v205H0z"/>
+      <path fill="url(#etch)" d="M0 88h259v153H0z"/>
+      <g fill="#f5ecd8" stroke="#201e19" stroke-width="3"><path d="M24 110h19v32h-19z M33 110v32 M24 120h19"/><path d="M64 110h19v32h-19z M73 110v32 M64 120h19"/><path d="M104 110h19v32h-19z M113 110v32 M104 120h19"/><path d="M144 110h19v32h-19z M153 110v32 M144 120h19"/><path d="M184 110h19v32h-19z M193 110v32 M184 120h19"/><path d="M224 110h19v32h-19z M233 110v32 M224 120h19"/><path d="M24 166h19v32h-19z M33 166v32 M24 176h19"/><path d="M64 166h19v32h-19z M73 166v32 M64 176h19"/><path d="M104 166h19v32h-19z M113 166v32 M104 176h19"/><path d="M144 166h19v32h-19z M153 166v32 M144 176h19"/><path d="M184 166h19v32h-19z M193 166v32 M184 176h19"/><path d="M224 166h19v32h-19z M233 166v32 M224 176h19"/></g>
+      <path fill="#141411" d="M0 151h270v6H0zM0 201h274v6H0z"/>
+      <path stroke="#f2ecdc" stroke-width="2" d="M0 78h264M0 207h268"/>
+    </g>
+  </defs>
+  <circle cx="380" cy="80" r="58" fill="#a3281f"/>
+  <path fill="#777062" d="M0 180h220l20-76h12v61h35v-24h15v42h18v-70h20v61h64l18-80h28v55h78v82H0z"/>
+  <path fill="url(#etch)" d="M0 211h640v109H0z"/>
+  <use href="#mill" transform="translate(0 -10) skewY(11) scale(1.1 .86)"/>
+  <use href="#mill" transform="translate(640 -51) skewY(-13) scale(-.98 1.07)"/>
+  <path fill="#ede4cf" d="M315 218 28 320h580L365 218z"/>
+  <path stroke="#1a1814" stroke-width="3" d="M0 310 315 218M640 301 370 218M234 320l83-90M403 320l-45-94"/>
+  <path d="M0 17Q280 210 640 15M0 42Q350 200 640 4" fill="none" stroke="#1a1814" stroke-width="2"/>
+  <g fill="#211c15"><path d="M130 277v-189h6v189zm-9-189h23l-6-22h-10z"/><circle cx="133" cy="104" r="12" fill="#fff7d6"/>
+    <g id="walker"><circle cx="0" cy="0" r="6"/><path d="M-6 9Q1 3 6 9l4 23h-5l2 18h-4L0 32l-4 18h-4l3-20h-5z"/></g>
+    <use href="#walker" transform="translate(280 196) scale(1.38)"/><use href="#walker" transform="translate(305 207)"/><use href="#walker" transform="translate(401 209) scale(.77)"/>
+  </g>
+</svg></div>
     <p class="cap">图：旧厂房改造后的步行街，傍晚七时。</p>
     <div class="txt">
       <p>三年前的这个时候，白塔街还围着蓝色的施工板。如今板子拆了，原住居民陆续搬回，沿街的修表铺、粮油店和一家只卖豆浆的小店，都原样留了下来。</p>

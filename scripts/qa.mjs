@@ -9,7 +9,7 @@
  *   INFO   tap targets < 32px (mobile) · blocked font CDN requests
  *
  * Usage:
- *   node qa.mjs <file.html | http(s)://url> [--out ./taste-qa] [--viewports 390x844,1440x900]
+ *   node qa.mjs <file.html | http(s)://url> [--out ./taste-qa] [--viewports 360x800,390x844,768x1024,1440x900]
  *                [--wait 1600] [--steps 14] [--press ArrowRight] [--json] [--no-shots] [--online]
  *   Local files are rendered OFFLINE by default (all http(s) requests aborted) — the page must look right on blocked/slow networks.
  *   node qa.mjs --check          # verifies Playwright + Chromium are available
@@ -20,7 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execSync } from 'node:child_process';
 
 const argv = process.argv.slice(2);
@@ -32,12 +32,12 @@ for (let i = 0; i < argv.length; i++) {
   else if (!target) target = a;
 }
 
-import { resolvePlaywright, ensure } from './ensure-browser.mjs';
+import { resolvePlaywright, ensure, launchChromium } from './ensure-browser.mjs';
 const loadPlaywright = resolvePlaywright;
 
 async function launch(pw) {
-  try { return await pw.chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }); }
-  catch { return await pw.chromium.launch(); }
+  try { return await launchChromium(pw, { args: ['--enable-unsafe-swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }); }
+  catch { return await launchChromium(pw); }
 }
 
 if (opts['--check']) {
@@ -46,11 +46,15 @@ if (opts['--check']) {
   catch (e) { console.error('qa.mjs: Playwright found but Chromium failed to launch: ' + e.message.split('\n')[0] + '\n  Run `npx playwright install chromium`.'); process.exit(1); }
 }
 
-if (!target) { console.error('Usage: node qa.mjs <file.html|url> [--viewports 390x844,1440x900] [--out dir] [--json]'); process.exit(1); }
+if (!target) { console.error('Usage: node qa.mjs <file.html|url> [--viewports 360x800,390x844,768x1024,1440x900] [--out dir] [--json]'); process.exit(1); }
 
 const url = /^https?:\/\//i.test(target) || target.startsWith('file://') ? target : pathToFileURL(path.resolve(target)).href;
 if (url.startsWith('file://') && !fs.existsSync(new URL(url))) { console.error('File not found: ' + target); process.exit(1); }
-const viewports = (opts['--viewports'] || '390x844,1440x900').split(',').map((s) => { const [w, h] = s.trim().toLowerCase().split('x').map(Number); return { w, h }; }).filter((v) => v.w > 0 && v.h > 0);
+const viewports = (opts['--viewports'] || '360x800,390x844,768x1024,1440x900').split(',').map((s) => { const [w, h] = s.trim().toLowerCase().split('x').map(Number); return { w, h }; }).filter((v) => v.w > 0 && v.h > 0);
+if (!viewports.length || viewports.some(v => !Number.isInteger(v.w) || !Number.isInteger(v.h))) {
+  console.error('Provide viewport sizes such as 390x844,1440x900');
+  process.exit(1);
+}
 const outDir = path.resolve(opts['--out'] || './taste-qa');
 const settle = Number(opts['--wait'] || 1600);
 const maxSteps = Number(opts['--steps'] || 14);
@@ -166,7 +170,7 @@ function analyzeInPage({ mobile }) {
 
 /* ───────────── run ───────────── */
 const findings = []; const seenKey = new Set(); const files = [];
-const add = (f) => { const k = `${f.severity}|${f.id}|${f.detail}`; if (seenKey.has(k)) return; seenKey.add(k); findings.push(f); };
+const add = (f) => { const k = `${f.severity}|${f.vp}|${f.id}|${f.detail}`; if (seenKey.has(k)) return; seenKey.add(k); findings.push(f); };
 const FONT_HOST = /fonts\.(googleapis|gstatic)\.com|use\.typekit|fonts\.bunny|cdn\.jsdelivr.*font/i;
 const browser = await launch(pw);
 
@@ -182,10 +186,24 @@ for (const vp of viewports) {
   await page.evaluate(() => Promise.race([document.fonts && document.fonts.ready, new Promise((r) => setTimeout(r, 3000))])).catch(() => {});
   await page.waitForTimeout(settle);
   { const probe = await page.screenshot({ type: 'png' }); const txt = await page.evaluate(() => { let n = 0; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let node; const r = document.createRange();
-      while ((node = w.nextNode())) { const s = node.textContent.trim(); if (!s) continue; const el = node.parentElement; const cs = el && getComputedStyle(el); if (!cs || cs.visibility === 'hidden' || +cs.opacity < .05 || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(el.tagName)) continue; r.selectNodeContents(node); const b = r.getBoundingClientRect(); if (b.width < 2 || b.height < 2 || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) continue; const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, b.left + b.width / 2)), Math.min(innerHeight - 1, Math.max(0, b.top + b.height / 2))); if (hit && (el.contains(hit) || hit.contains(el))) n += s.length; } return n; }); if (probe.length < 7000 || txt < 30) add({ severity: 'ERROR', id: 'blank-page', vp: tag, detail: `first viewport looks empty (png ${probe.length}B, ${txt} visible chars) — content hidden by animation/JS/fonts?` }); }
+      while ((node = w.nextNode())) { const s = node.textContent.trim(); if (!s) continue; const el = node.parentElement; const cs = el && getComputedStyle(el); if (!cs || cs.visibility === 'hidden' || +cs.opacity < .05 || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(el.tagName)) continue; r.selectNodeContents(node); const b = r.getBoundingClientRect(); if (b.width < 2 || b.height < 2 || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) continue; const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, b.left + b.width / 2)), Math.min(innerHeight - 1, Math.max(0, b.top + b.height / 2))); if (hit && (el.contains(hit) || hit.contains(el))) n += s.replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g,'xx').length; } return n; }); if (probe.length < 7000 || txt < 30) add({ severity: 'ERROR', id: 'blank-page', vp: tag, detail: `first viewport looks empty (png ${probe.length}B, ${txt} visible text units) — content hidden by animation/JS/fonts?` }); }
 
+  const controls = await page.locator('button, a[href], [role="button"], input:not([type=hidden]), textarea, select, [role="slider"]').all();
+  for (const control of controls) {
+    if (!(await control.isVisible())) continue;
+    const label = await control.ariaSnapshot({ timeout: 1500 }).catch(() => '');
+    if (!label && !await control.evaluate(el => el.closest('[aria-hidden="true"],[inert]') !== null)) {
+      add({severity: 'WARN', id: 'control-name-unverified', vp: tag, detail: 'Inspect ' + await control.evaluate(el => el.outerHTML.slice(0, 90))});
+    }
+    if (/^- (?:button|link|slider|textbox|combobox|searchbox|checkbox|radio|spinbutton)(?:$|[: ](?!"))/.test(label)) {
+      const detail = await control.evaluate(el => el.outerHTML.slice(0, 110));
+      add({severity: 'ERROR', id: 'unnamed-control', vp: tag, detail});
+    }
+  }
+  const missing = await page.evaluate(() => Array.from(document.fonts).filter(font => font.status === 'error').map(font => font.family + ' ' + font.weight));
+  for (const family of missing) add({ severity: 'ERROR', id: 'font-load-failed', vp: tag, detail: family });
   const metrics = await page.evaluate(() => ({ sh: document.documentElement.scrollHeight, vh: innerHeight, ov: getComputedStyle(document.documentElement).overflow + ' ' + getComputedStyle(document.body).overflow }));
-  const vertical = metrics.sh > metrics.vh * 1.2;
+  const vertical = metrics.sh > metrics.vh + 3;
   const film = !vertical && /hidden/.test(metrics.ov);
 
   const checkpoint = async (label) => {
@@ -221,11 +239,12 @@ for (const vp of viewports) {
 {
   const vp = viewports[0]; const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
+  if (!opts['--online'] && url.startsWith('file:')) await page.route(/^https?:/, route => route.abort());
   try {
     await page.goto(url, { waitUntil: 'load', timeout: 30000 }); await page.waitForTimeout(settle);
     const loops = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity).map((a) => (a.animationName || a.constructor.name)));
     if (loops.length) add({ severity: 'WARN', id: 'reduced-motion-ignored', vp: 'reduce', detail: `${loops.length} infinite animation(s) still running: ${[...new Set(loops)].slice(0, 4).join(', ')}` });
-  } catch {}
+  } catch (error) { add({ severity: 'ERROR', id: 'reduced-check-failed', vp: 'reduce', detail: error.message.slice(0, 140) }); }
   await ctx.close();
 }
 await browser.close();
@@ -246,7 +265,7 @@ if (opts['--json']) {
 /* proof-of-preview stamp (the Stop hook requires it for every page) + side-by-side board */
 try {
   if (url.startsWith('file://')) {
-    const fp = new URL(url).pathname.replace(/^\/([A-Za-z]:)/, '$1'); const crypto = await import('node:crypto');
+    const fp = fileURLToPath(url); const crypto = await import('node:crypto');
     const sha = crypto.createHash('sha256').update(fs.readFileSync(fp)).digest('hex');
     const stamp = { file: path.resolve(fp), sha, viewports: viewports.map((v) => v.w), shots: files.length > 0, errors, warnings: warns, at: new Date().toISOString() };
     for (const dir of new Set([outDir, path.resolve('./taste-qa')])) {

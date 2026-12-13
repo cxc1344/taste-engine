@@ -60,6 +60,22 @@ footer{text-align:center;padding:10px 20px 60px;color:var(--soft);font-size:13px
   main{grid-template-columns:1fr;padding:0 14px 40px;gap:14px}.hrs,.week,.aq{grid-column:auto}.hrs{border-radius:34px}.week,.aq{padding:20px}.row{grid-template-columns:44px 28px 34px 1fr 34px;gap:8px;font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.big small,.big p,.big em,.loupe::after{text-shadow:0 1px 5px #151330,0 2px 12px #151330;color:white}
+.loupe{background-color:#15173244;box-shadow:inset 2px 3px 3px #ffffff90,inset -3px -3px 5px #eadfff74,0 16px 36px #15133048;transition:scale 320ms var(--sp)}
+.loupe:active{scale:1.065}.dial,.dock{background-color:#16133678}.dial button{min-height:44px}
+@media(max-width:860px){.hero{grid-template-rows:1fr auto;gap:32px}.big h1{font-size:min(47vw,26svh);line-height:.94}.loupe{width:clamp(110px,32vw,158px);top:14svh;right:8vw}.big p{margin-block-start:22px}}
+@media(prefers-reduced-motion:reduce){.loupe{transition:none}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass{background:#251f43;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .loupe{border:2px solid white}
+}
 </style>
 </head>
 <body data-t="dusk">
@@ -77,7 +93,7 @@ footer{text-align:center;padding:10px 20px 60px;color:var(--soft);font-size:13px
 <header class="hero" id="now">
   <div class="big"><small>杭州 · 西湖区</small><h1>24<sup>°</sup></h1><p>晴转多云，黄昏有一阵很温柔的风。</p><em>体感 22° · 最高 27° · 最低 17°</em></div>
   <div class="dial glass" role="group" aria-label="一天中的时刻" data-lens="26,30"><button type="button" data-set="dawn" aria-pressed="false">清晨</button><button type="button" data-set="dusk" aria-pressed="true">黄昏</button><button type="button" data-set="night" aria-pressed="false">深夜</button></div>
-  <div class="loupe glass" id="loupe" data-lens="70,64" role="img" aria-label="可拖动的玻璃透镜，下方是气压等值线"><div><b>1012</b><span>hPa · 气压</span></div></div>
+  <div class="loupe glass" id="loupe" data-lens="70,64" role="group" tabindex="0" aria-label="玻璃透镜，拖动或用方向键移动，按 Home 复位"><div><b>1012</b><span>hPa · 气压</span></div></div>
 </header>
 <main>
   <section class="hrs glass" id="hrs" data-lens="30,26" aria-label="每小时预报"><div><b>现在</b><i>☀</i><span>24°</span></div><div><b>15 时</b><i>🌤</i><span>26°</span></div><div><b>16 时</b><i>🌤</i><span>26°</span></div><div><b>17 时</b><i>⛅</i><span>25°</span></div><div><b>18 时</b><i>⛅</i><span>23°</span></div><div><b>19 时</b><i>☁</i><span>21°</span></div><div><b>20 时</b><i>☁</i><span>20°</span></div><div><b>21 时</b><i>☁</i><span>19°</span></div></section>
@@ -113,7 +129,21 @@ footer{text-align:center;padding:10px 20px 60px;color:var(--soft);font-size:13px
  const L=document.getElementById('loupe');let tx=0,ty=0,x=0,y=0,drag=null,raf=0;
  function step(){x+=(tx-x)*(RM?1:.22);y+=(ty-y)*(RM?1:.22);L.style.translate=x+'px '+y+'px';raf=(Math.abs(tx-x)+Math.abs(ty-y)>.1)?requestAnimationFrame(step):0;}
  L.addEventListener('pointerdown',e=>{drag={px:e.clientX-tx,py:e.clientY-ty};L.setPointerCapture(e.pointerId);});
- L.addEventListener('pointermove',e=>{if(!drag)return;tx=e.clientX-drag.px;ty=e.clientY-drag.py;if(!raf)raf=requestAnimationFrame(step);});
+ function move(px,py){
+   tx=Math.max(12-L.offsetLeft, Math.min(px,L.parentElement.clientWidth-L.offsetLeft-L.offsetWidth-12));
+   ty=Math.max(74-L.offsetTop, Math.min(py,L.parentElement.clientHeight-L.offsetTop-L.offsetHeight-50));
+   if(!raf)raf=requestAnimationFrame(step);
+ }
+ L.addEventListener('pointermove',e=>{if(drag)move(e.clientX-drag.px,e.clientY-drag.py)});
+ L.addEventListener('lostpointercapture',()=>{drag=null});
+ L.addEventListener('keydown',e=>{
+   const delta={ArrowLeft:[-18,0],ArrowRight:[18,0],ArrowUp:[0,-18],ArrowDown:[0,18]}[e.key];
+   if(e.key==='Home')move(0,0);
+   else if(delta)move(tx+delta[0],ty+delta[1]);
+   else return;
+   e.preventDefault();
+ });
+ window.addEventListener('resize',()=>move(tx,ty));
  L.addEventListener('pointerup',()=>{drag=null;});
 })();
 </script>

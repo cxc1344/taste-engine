@@ -540,6 +540,17 @@
     .install-box { flex-direction: column; align-items: stretch; gap: 10px; }
     .install-box code { white-space: pre-wrap; word-break: break-all; }
   }
+:root{--ink-3:#69635a}.hero h1{line-height:1.14;max-width:10em;text-wrap:balance}.hero-lead{line-height:1.85;max-width:30em}
+.bento-grid{background:transparent;border-inline:none;border-radius:0}.bento-num{color:#9f4227;font-variant-numeric:tabular-nums}
+.hero-terminal{box-shadow:0 22px 44px -25px #37291980}
+@media(max-width:700px){.hero h1{font-size:clamp(34px,9vw,54px)}.hero-grid{gap:32px}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>
@@ -549,7 +560,7 @@
     <a class="brand" href="#">
       <span class="brand-mark"></span>
       <span>Taste Engine</span>
-      <span class="brand-ver">v2.6</span>
+      <span class="brand-ver">v5.4.0</span>
     </a>
     <nav class="nav-links">
       <a href="#compare" data-i18n="nav_compare">前后对比</a>
@@ -575,9 +586,9 @@
       <div class="hero-grid">
         <div>
           <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="hero_eyebrow">自主设计审美与动效引擎</span></div>
-          <h1 data-i18n="hero_title">彻底告别紫蓝渐变 AI 模板味。</h1>
+          <h1 data-i18n="hero_title">让每一页，都有自己的笔迹。</h1>
           <p class="hero-lead" data-i18n="hero_lead">
-            面向主流编程助手的开源审美引擎。直接用大白话驱动克制编辑级排版、一线大厂网格纪律、弹性可中断转场与苹果 iOS 27 液态玻璃静动态体系——动笔前强制联网调研，按清单逐步推进验收。
+            用一句话讲清你要做什么。让编程助手从 28 种风格里选出适合的构图、字形和手感，再到浏览器里看成品。
           </p>
           <div class="hero-cta-row">
             <button class="btn-primary" id="heroCopyBtn" data-i18n="hero_cta_copy">复制一行安装命令</button>
@@ -603,8 +614,8 @@
           </div>
           <div class="term-body">
             <div class="t-cmd"><span class="t-prompt">$</span><span>npx skills add cxc1344/taste-engine</span></div>
-            <div class="t-step"><span class="t-tag" data-i18n="term_s1">01 · 大白话意图解码（37 条规则）</span><span class="t-ok" data-i18n="term_ok1">已命中</span></div>
-            <div class="t-step"><span class="t-tag" data-i18n="term_s2">02 · 实时联网检索案例与设计规范</span><span class="t-ok" data-i18n="term_ok2">已校验</span></div>
+            <div class="t-step"><span class="t-tag" data-i18n="term_s1">01 · 大白话意图解码（84 条规则）</span><span class="t-ok" data-i18n="term_ok1">已命中</span></div>
+            <div class="t-step"><span class="t-tag" data-i18n="term_s2">02 · 对照风格规范与适用场景</span><span class="t-ok" data-i18n="term_ok2">已校验</span></div>
             <div class="t-step"><span class="t-tag" data-i18n="term_s3">03 · 锁定视觉目标与分步执行清单</span><span class="t-ok" data-i18n="term_ok3">已锁定</span></div>
             <div class="t-step"><span class="t-tag" data-i18n="term_s4">04 · 结束前自动反 AI 味代码审计</span><span class="t-ok">100 / 100</span></div>
           </div>
@@ -618,7 +629,7 @@
     <div class="rail">
       <div class="bento-grid">
         <div class="bento-cell">
-          <div class="bento-num">37</div>
+          <div class="bento-num">84</div>
           <div>
             <div class="bento-title" data-i18n="b1_t">大白话意图词典</div>
             <p class="bento-desc" data-i18n="b1_d">说“太肥了”“切页生硬”“鱼骨图出图”，毫秒级转译成精准前端与动效参数。</p>
@@ -632,9 +643,9 @@
           </div>
         </div>
         <div class="bento-cell">
-          <div class="bento-num">120fps</div>
+          <div class="bento-num">28</div>
           <div>
-            <div class="bento-title" data-i18n="b3_t">弹性可中断丝滑动效</div>
+            <div class="bento-title" data-i18n="b3_t">独立风格样页</div>
             <p class="bento-desc" data-i18n="b3_d">原生页面过渡、展开缩回伸缩回弹、合成层性能红线与双轴液态玻璃堆叠。</p>
           </div>
         </div>
@@ -713,7 +724,7 @@
           </div>
           <div class="toggle-row">
             <span data-i18n="reduce_trans_lbl">模拟「降低透明度」无障碍模式</span>
-            <input type="checkbox" id="reduceTransToggle" />
+            <input type="checkbox" id="reduceTransToggle" aria-label="减少透明度 / Reduce transparency" />
           </div>
         </div>
       </div>
@@ -850,7 +861,7 @@
         </div>
       </div>
       <footer>
-        <span data-i18n="foot_l">Taste Engine v2.6 · 自主设计审美与动效引擎</span>
+        <span data-i18n="foot_l">Taste Engine v5.4.0 · 自主设计审美与动效引擎</span>
         <span>MIT License © 2026 cxc1344</span>
       </footer>
     </div>
@@ -869,17 +880,17 @@
       nav_compare: '前后对比', nav_glass: '液态玻璃', nav_stack: '堆叠动效', nav_layout: '大厂排版', nav_decoder: '大白话解码',
       nav_install: '复制安装', copied: '已复制 ✓',
       hero_eyebrow: '自主设计审美与动效引擎',
-      hero_title: '彻底告别紫蓝渐变 AI 模板味。',
-      hero_lead: '面向主流编程助手的开源审美引擎。直接用大白话驱动克制编辑级排版、一线大厂网格纪律、弹性可中断转场与苹果 iOS 27 液态玻璃静动态体系——动笔前强制联网调研，按清单逐步推进验收。',
+      hero_title: '让每一页，都有自己的笔迹。',
+      hero_lead: '用一句话讲清你要做什么。让编程助手从 28 种风格里选出适合的构图、字形和手感，再到浏览器里看成品。',
       hero_cta_copy: '复制一行安装命令', hero_cta_lab: '体验实时实验室 ↓', compat_label: '原生支持',
       term_title: '前置调研与自动验收门禁',
-      term_s1: '01 · 大白话意图解码（37 条规则）', term_ok1: '已命中',
-      term_s2: '02 · 实时联网检索案例与设计规范', term_ok2: '已校验',
+      term_s1: '01 · 大白话意图解码（84 条规则）', term_ok1: '已命中',
+      term_s2: '02 · 对照风格规范与适用场景', term_ok2: '已校验',
       term_s3: '03 · 锁定视觉目标与分步执行清单', term_ok3: '已锁定',
       term_s4: '04 · 结束前自动反 AI 味代码审计',
       b1_t: '大白话意图词典', b1_d: '说“太肥了”“切页生硬”“鱼骨图出图”，毫秒级转译成精准前端与动效参数。',
       b2_t: '一线大厂排版蓝图', b2_d: '提炼 Anthropic、Apple、Linear、Vercel、Stripe、Raycast 结构栅格与光学字距纪律。',
-      b3_t: '弹性可中断丝滑动效', b3_d: '原生页面过渡、展开缩回伸缩回弹、合成层性能红线与双轴液态玻璃堆叠。',
+      b3_t: '独立风格样页', b3_d: '原生页面过渡、展开缩回伸缩回弹、合成层性能红线与双轴液态玻璃堆叠。',
       b4_t: '零外部依赖 · 自动门禁', b4_d: '纯本地脚本运行，内置结束钩子自动拦截紫蓝渐变与布局动画回归。',
       c1_idx: '01 / 去 AI 味实景对比', c1_t: '同一份需求，加载前后的质感差距', c1_s: '点击切换对比默认生成的紫蓝塑料卡片与加载本套件后的克制编辑感界面。',
       c1_after: '加载本套件后', c1_before: '默认 AI 模板',
@@ -913,24 +924,24 @@
       st1_t: '一次安装，全工具生效', st1_s: '遵循通用技能规范，自动挂载结束前反 AI 味静态检查钩子。',
       st2_t: '直接说大白话提需求', st2_s: '写代码前自动联网调研案例、明确视觉目标并按清单逐步推进。',
       st3_t: '交付大厂级丝滑成品', st3_s: '告别紫蓝渐变与生硬跳切，手机与电脑双端开箱即达商业水准。',
-      foot_l: 'Taste Engine v2.6 · 自主设计审美与动效引擎'
+      foot_l: 'Taste Engine v5.4.0 · 自主设计审美与动效引擎'
     },
     en: {
       doc_title: 'Taste Engine — Autonomous Design & Motion Taste OS',
       nav_compare: 'Before / After', nav_glass: 'Liquid Glass', nav_stack: 'Fluid Stacks', nav_layout: 'Layouts', nav_decoder: 'Plain-Talk',
       nav_install: 'Copy Install', copied: 'Copied ✓',
       hero_eyebrow: 'Autonomous Design & Motion Taste OS',
-      hero_title: 'Stop shipping purple-gradient AI slop.',
-      hero_lead: 'An open-source taste engine for coding agents. Translate plain talk into editorial typography, big-tech grid discipline, elastic interruptible transitions, and Apple iOS 27 Liquid Glass — with mandatory pre-design web research and step-by-step audit gates.',
+      hero_title: 'Give every page its own handwriting.',
+      hero_lead: 'Describe the project. Let your coding agent choose a composition, a type system and a motion language from 28 styles, then inspect the result in a browser.',
       hero_cta_copy: 'Copy Install Command', hero_cta_lab: 'Explore Live Labs ↓', compat_label: 'Works with',
       term_title: 'Gate 0 Research & Finish-Gate Audit',
-      term_s1: '01 · Plain-Talk Intent Decoder (37 rules)', term_ok1: 'MATCHED',
+      term_s1: '01 · Plain-Talk Intent Decoder (84 rules)', term_ok1: 'MATCHED',
       term_s2: '02 · Live Web Research & HIG Check', term_ok2: 'VERIFIED',
       term_s3: '03 · Lock Visual Goal & Step TodoList', term_ok3: 'LOCKED',
       term_s4: '04 · Stop-Hook Anti-Slop Code Audit',
       b1_t: 'Plain-Talk Dictionary', b1_d: 'Say "feels clunky", "hard cut", or "blur-up reveal" — decoded in milliseconds into exact UI & motion specs.',
       b2_t: '6 Big-Tech Blueprints', b2_d: 'Distilled structural grids and optical typography from Anthropic, Apple, Linear, Vercel, Stripe, and Raycast.',
-      b3_t: '120fps Elastic Motion', b3_d: 'Native View Transitions, spring overshoot & recoil, compositor-only redlines, and dual-axis glass card stacks.',
+      b3_t: 'Interactive specimens', b3_d: 'Native View Transitions, spring overshoot & recoil, compositor-only redlines, and dual-axis glass card stacks.',
       b4_t: 'Zero-Dep Auto Gate', b4_d: 'Runs locally on Node 20+ with a built-in Stop Hook that blocks purple-gradient and layout-thrash regressions.',
       c1_idx: '01 / Anti-Slop Transformation', c1_t: 'Same brief. Night-and-day craft.', c1_s: 'Switch between default AI-generated purple glow cards and a restrained editorial surface built with Taste Engine.',
       c1_after: 'With Taste Engine', c1_before: 'Default AI Slop',
@@ -964,7 +975,7 @@
       st1_t: 'Install Once, Run Everywhere', st1_s: 'Follows open Agent Skills standards with an automatic Stop-Hook anti-slop linter.',
       st2_t: 'Speak Plain Language', st2_s: 'Automatically researches live references, locks a clear Goal, and executes a step-by-step TodoList.',
       st3_t: 'Ship Flagship Craft', st3_s: 'Ditch purple gradients and jarring cuts for commercial-grade mobile and desktop interfaces.',
-      foot_l: 'Taste Engine v2.6 · Autonomous Design & Motion Taste OS'
+      foot_l: 'Taste Engine v5.4.0 · Autonomous Design & Motion Taste OS'
     }
   };
 

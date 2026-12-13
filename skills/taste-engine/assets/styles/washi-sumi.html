@@ -55,6 +55,17 @@ footer{padding:26px clamp(24px,5vw,80px);display:flex;justify-content:space-betw
   .menu{grid-template-columns:repeat(2,1fr);padding:40px 18px 70px}.tea{height:260px}
 }
 @media (prefers-reduced-motion:reduce){.enso path{animation:none;stroke-dashoffset:0}.vt{animation:none;opacity:1}.reveal{opacity:1;transform:none;transition:none}}
+:root{--wash:#605e55}.page>*,.hero>*{min-width:0}
+.hero{overflow:clip}.vt{font-size:min(11.5vw,17svh);line-height:1.13}
+@media(max-width:860px){.page{grid-template-columns:48px minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr);gap:clamp(18px,4svh,52px)}
+.enso{top:30%;left:-22%;width:87vw;opacity:.65}.vt{font-size:min(19vw,11svh);height:5em}.lead{padding-left:5vw}.lead p{margin-top:16px}.lead .go{margin-top:16px}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 <script>document.documentElement.classList.add("js")</script>
 </head>

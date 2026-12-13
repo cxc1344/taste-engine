@@ -62,8 +62,8 @@ if (cmd === 'list') {
   process.exit(0);
 }
 
-if (cmd === 'find') {
-  const q = getArg('--q') || args.slice(1).join(' ');
+if (cmd === 'find' || !cmd.startsWith('-')) {
+  const q = getArg('--q') || args.slice(cmd === 'find' ? 1 : 0).join(' ');
   if (!q) {
     console.error('Usage: node scripts/intent.mjs find --q "看着有点土，切页面太生硬"');
     process.exit(1);

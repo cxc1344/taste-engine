@@ -71,6 +71,17 @@ h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
 }
 @media (prefers-reduced-motion:reduce){.js .sign{opacity:1;animation:none!important}.sign:hover span{animation:none}*{transition:none!important}.rv{opacity:1!important;translate:0 0!important}#rain{display:none}}
 .snd{position:fixed;left:18px;bottom:18px;z-index:40;display:flex;gap:.5em;align-items:center;padding:.45em .8em;background:rgba(11,10,18,.7);color:var(--tube);border:1.5px solid var(--neon-teal);font:700 13px/1 var(--f);letter-spacing:.12em;cursor:pointer;box-shadow:0 0 10px rgba(25,227,209,.35)}.snd b{color:var(--neon-teal);font-weight:700}.snd[aria-pressed=true]{border-color:var(--neon-pink);box-shadow:0 0 14px rgba(255,46,136,.55)}.snd[aria-pressed=true] b{color:var(--neon-pink)}.snd:focus-visible{outline:2px solid var(--tube);outline-offset:3px}
+:root{--dim:#c1bacc}.street .cap{text-shadow:0 2px 8px #05040b,0 0 20px #05040b}.street .cap p{line-height:1.7}
+.signs{scrollbar-width:none}.mirror .signs{scroll-snap-type:none;pointer-events:none}
+.sign::after{content:"";position:absolute;inset:5px;border:1px solid var(--c);opacity:.48;pointer-events:none}
+@media(max-width:860px){.signs{scroll-padding-inline:16px}.street .cap{right:26px;bottom:7svh}.cap h1{font-size:clamp(22px,7.4vw,34px)}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>
@@ -106,6 +117,8 @@ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const street=document.getElementById('top');
 // mirror the sign row into the puddle once (a static clone; blurred + rippled by CSS filter)
 const clone=document.getElementById('signs').cloneNode(true);clone.removeAttribute('id');clone.querySelectorAll('a').forEach(a=>{a.removeAttribute('href');a.setAttribute('tabindex','-1')});
+const originals = document.getElementById('signs');
+originals.addEventListener('scroll', () => { clone.scrollLeft = originals.scrollLeft; }, {passive:true});
 clone.style.inset='0';document.getElementById('mirror').appendChild(clone);
 requestAnimationFrame(()=>street.classList.add('lit'));
 // SET PIECE: rain — thin streaks lit by the nearest neon colour, DPR-clamped, paused offscreen

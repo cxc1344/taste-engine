@@ -54,6 +54,17 @@ h1 em{font-style:normal;color:var(--hot)}
 kbd{border:1px solid var(--dim);padding:0 6px;font:inherit;font-size:12px;color:var(--fg)}
 @media (max-width:860px){.cols{grid-template-columns:1fr}.cols>div{border:0;padding:12px 0;border-top:1px solid var(--line)}.cols>div:first-child{border-top:0}.bar2{grid-template-columns:9ch 1fr 6ch}.bar span:nth-child(2){display:none}.logo{font-size:9px}}
 @media (prefers-reduced-motion:reduce){.cur,.bar2 .t i{animation:none}body::before{display:none}}
+:root{--dim:#83a78b;--line:#2c4632;--f:"JetBrains Mono","Noto Sans SC",monospace}
+.wrap{padding-top:clamp(20px,4vh,48px)}.logo{line-height:1.14}.box{background:#0a120de0}
+.pal.on{box-shadow:0 0 0 100vmax #020702d9}.btn{min-height:44px}.bar2:hover{background:#142318}
+@media(max-width:600px){.logo{font-size:clamp(8px,2.65vw,12px)}.lead{line-height:1.8}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>

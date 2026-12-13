@@ -22,11 +22,16 @@ const TARBALL_URL = `https://codeload.github.com/${REPO}/tar.gz/refs/heads/main`
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../../..');
-const localPkgPath = path.join(repoRoot, 'package.json');
+const repositoryPackage = path.join(repoRoot, 'package.json');
+const inSourceTree = path.basename(path.dirname(__dirname)) === 'taste-engine'
+  && path.basename(path.resolve(__dirname, '../..')) === 'skills'
+  && fs.existsSync(repositoryPackage)
+  && /^(?:@[^/]+\/)?taste-engine$/.test(JSON.parse(fs.readFileSync(repositoryPackage, 'utf8')).name);
+const localPkgPath = inSourceTree ? repositoryPackage : path.resolve(__dirname, '../data/styles.json');
 const cacheFile = path.join(os.homedir(), '.taste-engine-update-check.json');
 
 const args = process.argv.slice(2);
-const checkOnly = args.includes('--check');
+const checkOnly = !inSourceTree || args.includes('--check');
 const resync = args.includes('--resync');
 const quiet = args.includes('--quiet');
 const selfTest = args.includes('--self-test');
@@ -83,7 +88,7 @@ try {
 
   console.log(`↑ New Taste Engine release detected: v${localVersion} -> v${remote.version} (${remote.url})`);
   if (checkOnly) {
-    console.log('  Run `node skills/taste-engine/scripts/update.mjs --resync` to auto-update.');
+    console.log(inSourceTree ? 'Run node skills/taste-engine/scripts/update.mjs --resync to update.' : 'Standalone package: download the new release and replace this skill explicitly.');
     process.exit(0);
   }
 

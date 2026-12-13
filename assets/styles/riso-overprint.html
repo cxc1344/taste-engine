@@ -61,6 +61,16 @@ footer{padding:18px clamp(16px,4vw,48px);display:flex;justify-content:space-betw
 @keyframes pop{from{opacity:0}}
 @media (max-width:860px){nav a:not(:last-child){display:none}.d1{right:-30%;top:-8%}.d2{right:-10%;top:42%}.title h1{font-size:clamp(110px,40vw,240px)}.info{position:relative;transform:none;margin:24px 0 36px;right:auto;bottom:auto;width:100%}.poster{padding-bottom:1px}.facts{grid-template-columns:1fr}.facts div{border-right:0;border-bottom:2px solid var(--ink)}.act{flex-direction:column;gap:0}.act span{text-align:left}}
 @media (prefers-reduced-motion:reduce){.dot,.in{animation:none;opacity:1}.act::before,nav a::after{transition:none}}
+.d2::after{content:"";position:absolute;inset:5%;border-radius:50%;background:repeating-linear-gradient(36deg,transparent 0 5px,#a63c1836 5px 6px)}
+.info{outline:1px dashed #1b2a55;outline-offset:6px}.info b{line-height:1.14}
+@media(max-width:860px){.d1{width:80vw;right:-38%;top:6%}.d2{top:32%;width:69vw}.d3{bottom:2%;width:75vw}.poster{min-height:auto}.info{margin-block:48px}.title h1{line-height:.85}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>

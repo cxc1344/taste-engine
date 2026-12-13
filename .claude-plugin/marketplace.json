@@ -9,7 +9,7 @@
     {
       "name": "taste-engine",
       "description": "Autonomous design & motion taste skill with mandatory pre-design web research, Goal/TodoList gate, 58 plain-talk rules, iOS 27 Liquid Glass, and automatic Stop-hook anti-slop linter.",
-      "version": "5.3.1",
+      "version": "5.4.0",
       "source": "./",
       "skills": [
         "./skills/taste-engine"

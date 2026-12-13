@@ -1,6 +1,6 @@
 # 18 · Tactile Physics, Card Orbits, SDF Glass & Procedural Foley
 
-> Distilled from **xiaxia-motion-library** (MIT, 25 themes / 228 standalone interactive motion studies). Every technique below runs **zero-dependency** in vanilla HTML/CSS/Canvas 2D/Web Audio and pairs with Taste Engine's 20 design worlds.
+> Distilled from **xiaxia-motion-library** (MIT, 25 themes / 228 standalone interactive motion studies). Every technique below runs **zero-dependency** in vanilla HTML/CSS/Canvas 2D/Web Audio and pairs with the Taste Engine catalog.
 
 ---
 
@@ -157,7 +157,7 @@ function tone(ctx, out, t0, dur, type, f0, f1, peak) {
 
 ---
 
-## 7. Pairing Tactile Physics to Taste Engine's 20 Design Worlds
+## 7. Pairing Tactile Physics to Selected Design Worlds
 
 - `liquid-glass-ios27` → Canvas 2D SDF Optical Refraction + RGB Dispersion + Liquid Glass Chime
 - `clay-toybox` → Volume-Conserving Squishy Jelly + Inertial Inner Bubble + Jelly Pop

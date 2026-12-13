@@ -60,6 +60,17 @@ footer b{display:block;font:400 22px var(--f-d);letter-spacing:.6em;color:var(--
   h1{font-size:clamp(56px,19vw,110px)}.cta{padding:14px 34px}.sub{letter-spacing:.12em;max-width:22em;margin-inline:auto;text-wrap:balance}.eyebrow{letter-spacing:.3em;text-indent:.3em}.ghost{font-size:120vw}
 }
 @media (prefers-reduced-motion:reduce){h1 .l i{animation:none;transform:none}.scroll{animation:none}.item h3,.item .sw,.cta,.cta::before{transition:none}}
+.hero{background:radial-gradient(ellipse at 50% 30%,#251c14 0%,transparent 62%)}
+.hero::before{content:"";position:absolute;inset:14% 20% 7%;border:1px solid #c8b28342;border-radius:50%;transform:rotate(-18deg);pointer-events:none}
+.eyebrow,.sub{text-shadow:0 1px 7px #000}.cta{background:#0a09084a}.item .sw{outline:1px solid #b19a6a45;outline-offset:4px}
+@media(max-width:680px){.hero::before{inset:20% 12% 15%}.hero h1{font-size:21vw}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>

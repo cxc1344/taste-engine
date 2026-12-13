@@ -12,7 +12,11 @@ export function resolvePlaywright() {
   for (const r of roots) for (const m of ['playwright', 'playwright-core']) { try { return req(r + m); } catch {} }
   return null;
 }
-async function canLaunch(pw) { try { const b = await pw.chromium.launch(); await b.close(); return true; } catch { return false; } }
+export function launchChromium(pw, options = {}) {
+  const executablePath = process.env.TASTE_CHROMIUM;
+  return pw.chromium.launch(executablePath ? { ...options, executablePath } : options);
+}
+async function canLaunch(pw) { try { const b = await launchChromium(pw); await b.close(); return true; } catch { return false; } }
 export async function ensure({ quiet = false } = {}) {
   const log = (m) => { if (!quiet) console.error('[taste-engine] ' + m); };
   let pw = resolvePlaywright();
@@ -25,6 +29,7 @@ export async function ensure({ quiet = false } = {}) {
   }
   if (!pw) throw new Error('could not install playwright (offline? install it manually: npm i -D playwright)');
   if (!(await canLaunch(pw))) {
+    if (process.env.TASTE_CHROMIUM) throw new Error('Cannot launch the browser at TASTE_CHROMIUM. Check its path and runtime dependencies.');
     log('Chromium missing — downloading (one-off)…');
     const cli = path.join(CACHE, 'node_modules', '.bin', process.platform === 'win32' ? 'playwright.cmd' : 'playwright');
     try { execFileSync(fs.existsSync(cli) ? cli : (process.platform === 'win32' ? 'npx.cmd' : 'npx'), fs.existsSync(cli) ? ['install', 'chromium'] : ['playwright', 'install', 'chromium'], { stdio: quiet ? 'ignore' : 'inherit' }); } catch {}

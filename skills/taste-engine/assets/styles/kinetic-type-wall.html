@@ -48,6 +48,18 @@ footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;paddin
   .meta{flex-direction:column;gap:8px}
 }
 @media (prefers-reduced-motion:reduce){.run{transform:none!important}}
+.line{line-height:.92}.line:nth-child(3){font-size:min(18vw,320px)}
+#try:focus-visible{outline:2px solid var(--lime);outline-offset:7px}.tools button{min-height:44px}
+@media(max-width:860px){.wall{justify-items:stretch;grid-template-columns:1fr;align-content:center;gap:8px;padding:84px 4vw 54px}
+.wall .line,.wall .line:nth-child(2),.wall .line:nth-child(3){writing-mode:horizontal-tb;font-size:17.2vw!important;letter-spacing:-.052em;line-height:1}
+.wall .line:nth-child(2){justify-content:flex-end;font-size:16.1vw!important}.wall .line:first-child{font-size:24vw!important}.meta{gap:10px;letter-spacing:.02em}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>

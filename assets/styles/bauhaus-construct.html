@@ -56,6 +56,16 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
   .courses{grid-template-columns:1fr}.c{border-right:0;min-height:320px}.num{grid-template-columns:repeat(2,1fr)}.num div:nth-child(2){border-right:0}.num div:nth-child(-n+2){border-bottom:4px solid var(--k)}
 }
 @media (prefers-reduced-motion:reduce){.circ::after{animation:none}*{transition:none!important}}
+.t h1{line-height:1.02}.circ::before{width:72%}.circ::after{bottom:-2%;right:3%}
+.sq{font-variant-numeric:tabular-nums}.bar{background-image:repeating-linear-gradient(-45deg,transparent 0 9px,#1b4aa81c 9px 11px);background-size:22% 100%;background-position:right;background-repeat:no-repeat}
+@media(max-width:860px){.t{min-height:auto;padding-block:8vw;gap:32px}.circ{min-height:72vw}.circ::after{border-left-width:26vw;border-right-width:26vw;border-bottom-width:46vw}.t h1{font-size:19vw}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>

@@ -56,20 +56,31 @@ tbody tr{transition:background-color 160ms}tbody tr:hover{background:rgb(232 241
   .h-l{padding:24px 18px}.draw{min-height:320px}
 }
 @media (prefers-reduced-motion:reduce){.draw .l{animation:none;stroke-dashoffset:0}.rot{animation:none}}
+.draw .rot .l{fill:#c7e1ff24;stroke:#edf7ff;stroke-width:1.5}.draw text{font-size:12px;fill:#d9e9ff}
+.draw .rot{filter:drop-shadow(0 0 6px #badcff70)}.draw .rot:hover{animation-play-state:paused}
+.btn{min-height:44px}.spec b{font-variant-numeric:tabular-nums}
+@media(max-width:860px){.draw svg{max-height:44svh}.h-l{gap:16px}}
+:where(a,button,input,select,summary,[tabindex],[contenteditable]):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  :where(nav a,button,summary) { min-block-size: 44px; }
+}
 </style>
 </head>
 <body>
 <div class="sheet">
   <div class="top"><b>HELIX-7 / 风洞涡轮</b><nav><a href="#s">参数</a><a href="#r">修订</a><a href="#s">询价</a></nav><span>SHEET 1 / 3</span></div>
   <header class="hero">
-    <div class="h-l"><small>DWG NO. HX7-001 · REV C · 单位 MM</small><h1>HELIX-7<span>低噪声轴流涡轮</span></h1><p>为封闭式风洞设计的轴流涡轮：十二叶片、变距轮毂，全速 2400 rpm 下噪声低于 74 dB(A)。图纸即规格。</p><a class="btn" href="#s">下载 STEP / DXF</a></div>
+    <div class="h-l"><small>DWG NO. HX7-001 · REV C · 单位 MM</small><h1>HELIX-7<span>低噪声轴流涡轮</span></h1><p>为封闭式风洞设计的轴流涡轮：十二叶片、变距轮毂，全速 2400 rpm 下噪声低于 74 dB(A)。图纸即规格。</p><a class="btn" href="#s">查看技术参数</a></div>
     <div class="draw">
       <svg viewBox="0 0 600 440" role="img" aria-label="涡轮正视技术图：外圈直径 Ø640，十二片叶片，中心轮毂 Ø120">
         <g class="l" style="--len:1900"><circle cx="300" cy="220" r="190" class="l" style="--len:1200"/></g>
         <circle class="l" cx="300" cy="220" r="170" style="--len:1100;--d:.2s"/>
         <circle class="l" cx="300" cy="220" r="48" style="--len:320;--d:.4s"/>
         <circle class="l" cx="300" cy="220" r="26" style="--len:170;--d:.6s"/>
-        <g class="rot">
+        <g class="rot" fill="none" stroke="#e8f1ff"><circle cx="300" cy="220" r="145" stroke-dasharray="1 6" opacity=".6"/><circle cx="300" cy="220" r="31"/><circle cx="300" cy="220" r="12" fill="#ffd23f"/>
           <g id="b"><path class="l" style="--len:300;--d:.8s" d="M300 172C320 130 338 94 354 66C328 82 306 112 296 172Z"/></g>
           <use href="#b" transform="rotate(30 300 220)"/><use href="#b" transform="rotate(60 300 220)"/><use href="#b" transform="rotate(90 300 220)"/><use href="#b" transform="rotate(120 300 220)"/><use href="#b" transform="rotate(150 300 220)"/><use href="#b" transform="rotate(180 300 220)"/><use href="#b" transform="rotate(210 300 220)"/><use href="#b" transform="rotate(240 300 220)"/><use href="#b" transform="rotate(270 300 220)"/><use href="#b" transform="rotate(300 300 220)"/><use href="#b" transform="rotate(330 300 220)"/>
         </g>
