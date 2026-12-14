@@ -4,13 +4,13 @@
  *
  * Opens a page in real Chromium at several viewports, walks the WHOLE page (vertical scroll, or
  * ArrowRight for horizontal "film" pages), and reports what a static linter cannot see:
- *   ERROR  horizontal overflow · text-on-text overlap · JS exceptions · broken <img> · missing viewport meta
- *   WARN   clipped text · console errors · failed non-font requests · infinite animation under reduced-motion
+ *   ERROR  horizontal overflow · text-on-text overlap · JS exceptions · broken <img> · missing viewport meta · reduced-motion loops
+ *   WARN   clipped text · console errors · failed non-font requests
  *   INFO   tap targets < 32px (mobile) · blocked font CDN requests
  *
  * Usage:
  *   node qa.mjs <file.html | http(s)://url> [--out ./taste-qa] [--viewports 360x800,390x844,768x1024,1440x900]
- *                [--wait 1600] [--steps 14] [--press ArrowRight] [--json] [--no-shots] [--online]
+ *                [--wait 1600] [--steps 14] [--press ArrowRight] [--json] [--no-shots] [--online] [--no-install] [--proof contract.json]
  *   Local files are rendered OFFLINE by default (all http(s) requests aborted) — the page must look right on blocked/slow networks.
  *   node qa.mjs --check          # verifies Playwright + Chromium are available
  *
@@ -19,21 +19,24 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { execSync } from 'node:child_process';
+import { REQUIRED_VIEWPORTS, readProof, runProof } from './qa-contract.mjs';
 
 const argv = process.argv.slice(2);
-const VALUE_FLAGS = new Set(['--out', '--viewports', '--wait', '--steps', '--press']);
+const VALUE_FLAGS = new Set(['--out', '--viewports', '--wait', '--steps', '--press', '--proof']);
 const opts = {}; let target = null;
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
-  if (a.startsWith('--')) { if (VALUE_FLAGS.has(a)) opts[a] = argv[++i]; else opts[a] = true; }
+  if (a.startsWith('--')) { if (VALUE_FLAGS.has(a)) {
+      if (!argv[i + 1] || argv[i + 1].startsWith('--')) { console.error(a + ' requires a value'); process.exit(2); }
+      opts[a] = argv[++i];
+    } else opts[a] = true; }
   else if (!target) target = a;
 }
 
 import { resolvePlaywright, ensure, launchChromium } from './ensure-browser.mjs';
 const loadPlaywright = resolvePlaywright;
+const getPlaywright = () => opts['--no-install'] ? Promise.resolve(loadPlaywright()) : ensure();
 
 async function launch(pw) {
   try { return await launchChromium(pw, { args: ['--enable-unsafe-swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }); }
@@ -41,7 +44,7 @@ async function launch(pw) {
 }
 
 if (opts['--check']) {
-  let pw; try { pw = await ensure(); } catch (e) { console.error('qa.mjs: ' + e.message); process.exit(1); }
+  let pw; try { pw = await getPlaywright(); if (!pw) throw new Error('Playwright unavailable; --no-install forbids dependency downloads'); } catch (e) { console.error('qa.mjs: ' + e.message); process.exit(1); }
   try { const b = await launch(pw); const v = b.version(); await b.close(); console.log(`Taste QA: OK (Chromium ${v}).`); process.exit(0); }
   catch (e) { console.error('qa.mjs: Playwright found but Chromium failed to launch: ' + e.message.split('\n')[0] + '\n  Run `npx playwright install chromium`.'); process.exit(1); }
 }
@@ -50,8 +53,8 @@ if (!target) { console.error('Usage: node qa.mjs <file.html|url> [--viewports 36
 
 const url = /^https?:\/\//i.test(target) || target.startsWith('file://') ? target : pathToFileURL(path.resolve(target)).href;
 if (url.startsWith('file://') && !fs.existsSync(new URL(url))) { console.error('File not found: ' + target); process.exit(1); }
-const viewports = (opts['--viewports'] || '360x800,390x844,768x1024,1440x900').split(',').map((s) => { const [w, h] = s.trim().toLowerCase().split('x').map(Number); return { w, h }; }).filter((v) => v.w > 0 && v.h > 0);
-if (!viewports.length || viewports.some(v => !Number.isInteger(v.w) || !Number.isInteger(v.h))) {
+const viewports = (opts['--viewports'] || REQUIRED_VIEWPORTS.join(',')).split(',').map((s) => { const [w, h] = s.trim().toLowerCase().split('x').map(Number); return { w, h }; });
+if (!viewports.length || viewports.some(v => !Number.isInteger(v.w) || !Number.isInteger(v.h) || v.w < 1 || v.h < 1 || v.w > 4096 || v.h > 4096)) {
   console.error('Provide viewport sizes such as 390x844,1440x900');
   process.exit(1);
 }
@@ -60,9 +63,16 @@ const settle = Number(opts['--wait'] || 1600);
 const maxSteps = Number(opts['--steps'] || 14);
 const pressKey = opts['--press'] || 'ArrowRight';
 const shots = !opts['--no-shots'];
+const defaultProof = url.startsWith('file://') ? fileURLToPath(url) + '.taste-proof.json' : null;
+const proofFile = opts['--proof'] || (defaultProof && fs.existsSync(defaultProof) ? defaultProof : null);
+let proof = null;
+try { if (proofFile) proof = readProof(proofFile); }
+catch (error) { console.error('qa.mjs: invalid interaction proof: ' + error.message); process.exit(2); }
+const proofResults = [], reducedMotionChecked = [], screenshotViewports = [];
+const viewportSizes = viewports.map((v) => v.w + 'x' + v.h);
 if (shots) fs.mkdirSync(outDir, { recursive: true });
 
-let pw; try { pw = await ensure(); } catch (e) { console.error('qa.mjs: ' + e.message); process.exit(2); }
+let pw; try { pw = await getPlaywright(); if (!pw) throw new Error('Playwright unavailable; --no-install forbids dependency downloads'); } catch (e) { console.error('qa.mjs: ' + e.message); process.exit(2); }
 
 /* ───────────── in-page analysis (self-contained: serialised into the page) ───────────── */
 function analyzeInPage({ mobile }) {
@@ -172,11 +182,27 @@ function analyzeInPage({ mobile }) {
 const findings = []; const seenKey = new Set(); const files = [];
 const add = (f) => { const k = `${f.severity}|${f.vp}|${f.id}|${f.detail}`; if (seenKey.has(k)) return; seenKey.add(k); findings.push(f); };
 const FONT_HOST = /fonts\.(googleapis|gstatic)\.com|use\.typekit|fonts\.bunny|cdn\.jsdelivr.*font/i;
-const browser = await launch(pw);
+let browser;
+try { browser = await launch(pw); }
+catch (e) { console.error('qa.mjs: browser unavailable: ' + e.message.split('\n')[0]); process.exit(2); }
+const testProof = async (page, size, motion) => {
+  if (!proof) return;
+  const snap = shots ? async () => {
+    const file = path.join(outDir, size + '-proof-' + motion + '.png');
+    await page.screenshot({ path: file, timeout: 5000 });
+    files.push(file);
+    return file;
+  } : null;
+  const result = await runProof(page, proof, size, motion, snap);
+  proofResults.push(result);
+  if (!result.ok) add({ severity: 'ERROR', id: 'interaction-proof-failed', vp: size,
+    detail: motion + ' · ' + proof.label + ' · ' + result.error });
+};
 
 for (const vp of viewports) {
   const mobile = vp.w <= 480;
   const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
+  const size = vp.w + 'x' + vp.h;
   const page = await ctx.newPage(); const tag = `${vp.w}×${vp.h}`;
   if (!opts['--online'] && url.startsWith('file:')) await page.route(/^(?!file:|data:|blob:|about:)/, (r) => r.abort());
   page.on('pageerror', (e) => add({ severity: 'ERROR', id: 'js-exception', vp: tag, detail: e.message.split('\n')[0] }));
@@ -215,7 +241,7 @@ for (const vp of viewports) {
     for (const t of r.tiny) add({ severity: 'INFO', id: 'small-tap-target', vp: tag, detail: `${t.el} ${t.size}` });
     for (const s of r.brokenImgs) add({ severity: 'ERROR', id: 'broken-image', vp: tag, detail: s });
   };
-  const snap = async (name) => { if (!shots) return null; const f = path.join(outDir, `${vp.w}x${vp.h}-${name}.png`); const buf = await page.screenshot({ path: f }); files.push(f); return buf; };
+  const snap = async (name) => { if (!shots) return null; const f = path.join(outDir, `${vp.w}x${vp.h}-${name}.png`); const buf = await page.screenshot({ path: f }); files.push(f); if (!screenshotViewports.includes(size)) screenshotViewports.push(size); return buf; };
 
   if (vertical) {
     const stepPx = Math.round(metrics.vh * 0.85); let i = 0;
@@ -232,19 +258,27 @@ for (const vp of viewports) {
       if (buf && prev && Buffer.compare(buf, prev) === 0) break; prev = buf;
     }
   } else { await checkpoint('single screen'); await snap('00'); }
+  if (proof) {
+    // Fresh state: traversal may have scrolled, focused or advanced a horizontal film.
+    try {
+      await page.reload({ waitUntil: 'load', timeout: 30000 });
+      await testProof(page, size, 'normal');
+    } catch (error) { add({ severity: 'ERROR', id: 'proof-reload-failed', vp: size, detail: error.message.slice(0, 140) }); }
+  }
   await ctx.close();
 }
 
-// reduced-motion parity (first viewport only)
-{
-  const vp = viewports[0]; const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, reducedMotion: 'reduce' });
+// Reduced motion must work at every viewport, not just the phone.
+for (const vp of viewports) {
+  const size = vp.w + 'x' + vp.h; const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, reducedMotion: 'reduce', isMobile: vp.w <= 480, hasTouch: vp.w <= 480 });
   const page = await ctx.newPage();
   if (!opts['--online'] && url.startsWith('file:')) await page.route(/^https?:/, route => route.abort());
   try {
     await page.goto(url, { waitUntil: 'load', timeout: 30000 }); await page.waitForTimeout(settle);
     const loops = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations === Infinity).map((a) => (a.animationName || a.constructor.name)));
-    if (loops.length) add({ severity: 'WARN', id: 'reduced-motion-ignored', vp: 'reduce', detail: `${loops.length} infinite animation(s) still running: ${[...new Set(loops)].slice(0, 4).join(', ')}` });
-  } catch (error) { add({ severity: 'ERROR', id: 'reduced-check-failed', vp: 'reduce', detail: error.message.slice(0, 140) }); }
+    if (loops.length) add({ severity: 'ERROR', id: 'reduced-motion-ignored', vp: size, detail: `${loops.length} infinite animation(s) still running: ${[...new Set(loops)].slice(0, 4).join(', ')}` });
+    reducedMotionChecked.push(size); await testProof(page, size, 'reduce');
+  } catch (error) { add({ severity: 'ERROR', id: 'reduced-check-failed', vp: size, detail: error.message.slice(0, 140) }); }
   await ctx.close();
 }
 await browser.close();
@@ -254,11 +288,12 @@ const order = { ERROR: 0, WARN: 1, INFO: 2 };
 findings.sort((a, b) => order[a.severity] - order[b.severity]);
 const errors = findings.filter((f) => f.severity === 'ERROR').length, warns = findings.filter((f) => f.severity === 'WARN').length;
 if (opts['--json']) {
-  console.log(JSON.stringify({ url, viewports: viewports.map((v) => `${v.w}x${v.h}`), errors, warnings: warns, findings, screenshots: files }, null, 2));
+  console.log(JSON.stringify({ url, viewports: viewportSizes, reducedMotionChecked, errors, warnings: warns, findings, screenshots: files, proof: proof ? proofResults : null }, null, 2));
 } else {
   console.log(`\nTaste QA — ${viewports.map((v) => `${v.w}×${v.h}`).join(' · ')} — ${files.length} screenshot(s)${shots ? ' → ' + outDir : ''}`);
   console.log(`  ${errors} error(s) · ${warns} warning(s) · ${findings.length - errors - warns} info\n`);
   for (const f of findings) console.log(`  [${f.severity}] ${f.vp.padEnd(9)} ${f.id}: ${f.detail}`);
+  for (const p of proofResults) console.log('  [' + (p.ok ? 'PASS' : 'FAIL') + '] ' + p.viewport + ' ' + p.motion + ' · ' + p.label + ' · ' + p.expect.selector + ' ⇒ ' + JSON.stringify(p.observed) + (p.screenshot ? ' · ' + p.screenshot : ''));
   if (!findings.length) console.log('  Clean pass: no overflow, no overlap, no console errors.');
   if (files.length) console.log('\n  LOOK at the screenshots before reporting done — this gate finds geometry bugs, not ugliness.');
 }
@@ -267,7 +302,9 @@ try {
   if (url.startsWith('file://')) {
     const fp = fileURLToPath(url); const crypto = await import('node:crypto');
     const sha = crypto.createHash('sha256').update(fs.readFileSync(fp)).digest('hex');
-    const stamp = { file: path.resolve(fp), sha, viewports: viewports.map((v) => v.w), shots: files.length > 0, errors, warnings: warns, at: new Date().toISOString() };
+    const stamp = { schema: 2, file: path.resolve(fp), sha, viewports: viewports.map((v) => v.w),
+      viewportSizes, reducedMotionChecked, screenshotViewports, shots: files.length > 0, errors, warnings: warns,
+      proof: proof ? { file: path.resolve(proofFile), sha: proof.sha, results: proofResults } : null, at: new Date().toISOString() };
     for (const dir of new Set([outDir, path.resolve('./taste-qa')])) {
       fs.mkdirSync(dir, { recursive: true }); const sf = path.join(dir, 'qa-stamp.json'); let all = {};
       try { all = JSON.parse(fs.readFileSync(sf, 'utf-8')); } catch {}

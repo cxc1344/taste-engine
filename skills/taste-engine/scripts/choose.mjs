@@ -116,6 +116,7 @@ if (has('--confirm')) {
   const id = val('--confirm'); const c = read('candidates.json');
   if (!c) die('no candidates.json — run --sketch first (or --pick if you are confident)');
   if (!c.candidates.some((x) => x.style === id)) die(`"${id}" was not one of the sketched candidates: ${c.candidates.map((x) => x.style).join(', ')}`);
+  if (c.candidates.some((x) => !fs.existsSync(x.file) || sha(x.file) !== x.sha)) die('a candidate was changed or moved; regenerate the candidate board before asking for a choice');
   const by = val('--by'); if (by !== 'user') die('--by user is required: after sketching, the USER picks. (If nobody can be asked, add --unattended and state the assumption in your final reply.)');
   write('choice.json', { style: id, confidence: 'low', confirmed_by: has('--unattended') ? 'unattended' : 'user', candidates: c.candidates.map((x) => x.style), at: new Date().toISOString() });
   console.log(`✓ style confirmed: ${id}. Next: node deal.mjs --style ${id} --brief "<request>" → concept sentence, then build the full page.`); process.exit(0);

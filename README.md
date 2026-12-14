@@ -2,7 +2,7 @@
 
 # Taste Engine
 
-> **v5.4.0** — 28 design worlds, adding abyssal bloom, liquid chrome, contour trail, and celadon kiln, with a new finish reference and real-browser QA across four viewport widths.
+> **v5.5.0** — 29 design worlds, including Loom Selvedge, with four-size reduced-motion QA, and executable interaction proofs with before/after assertions and screenshots. See [interaction proof](references/20-interaction-proof.md).
 
 > **v5.2** — adds reference 18, *tactile physics & procedural foley*: the open-source **xiaxia-motion-library** (MIT — 25 themes, 228 standalone motion studies) distilled into the engine. Strictly interruptible superposition springs, volume-conserving squash & stretch, zero-WebGL SDF optical glass, signature card-motion archetypes and zero-asset Web Audio micro-foley, each paired with the 20 design worlds. (v5.1 added `ink-guofeng`, `hardware-synth`, `arcade-crt`, `papercut-depth`, `kinetic-type-wall` and agent-chosen styles via `choose.mjs --catalog`.)
 
@@ -12,7 +12,7 @@
 An autonomous design & motion taste skill for **12 mainstream AI coding agents** — turning plain-talk requests into restrained editorial interfaces, big-tech layouts, elastic interruptible transitions, and authentic **Apple iOS 27 Liquid Glass**.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-181816.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-5.4.0-C96442.svg)](#)
+[![Version](https://img.shields.io/badge/Version-5.5.0-C96442.svg)](#)
 [![Agents](https://img.shields.io/badge/Agents-12%20Supported-181816.svg)](#multi-agent-compatibility)
 [![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-181816.svg)](#quick-start)
 

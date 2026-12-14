@@ -1,6 +1,6 @@
 {
- "version": "5.4.0",
- "count": 28,
+ "version": "5.5.0",
+ "count": 29,
  "styles": [
   {
    "id": "broadsheet-gazette",
@@ -2065,6 +2065,81 @@
     "composition": "让器物中轴与落影相接，留出瓶口到圆框的呼吸空间",
     "material": "裂纹贴合曲率，釉下纹理弱于侧窗高光，足部有暗边",
     "proof": "切换每个釉样，器形不跳位，名称、解说和选中态同步"
+   }
+  },
+  {
+   "id": "loom-selvedge",
+   "archetype": "loom-selvedge",
+   "name": "经纬织场",
+   "en": "Loom Selvedge",
+   "category": "材质手工",
+   "polarity": "light",
+   "bg": "#F5EFE4",
+   "surface": "#292330",
+   "surfaceInk": "#FFF3DD",
+   "ink": "#241F25",
+   "muted": "#655A57",
+   "accent": "#A5322F",
+   "border": "#8D7774",
+   "radius": "0px",
+   "displayFont": "Barlow Condensed, Noto Sans SC, sans-serif",
+   "bodyFont": "Noto Sans SC, system-ui, sans-serif",
+   "navTopology": "织物馆签在一条细布边上，另一端只有布档索引",
+   "heroAnatomy": "工坊编号与重标题作织口，右侧放一整片高倍布样，下沿连续接上组织图和切换行",
+   "gridGrammar": "纵经与横纬形成可追踪的对齐边，文字只占布幅外边，主布样跨越多段信息而不是一组卡片",
+   "motion": "只在换织法后随横向梭口显露，停下后完全静止；减弱动效直接落到新状态",
+   "artType": "印在布标上的窄重字 + 等宽组织号与规格；大标题与小档签形成明显字阶",
+   "vibe": "工坊、触感、精确而大胆",
+   "world": "现代织物工坊的布样档案，一页展示如何用相同经纬纱织出不同组织",
+   "material": "方向性纤维、高点反光与交叉处接触阴影；盲压布边和少量毛羽",
+   "set_piece": "真实经纬上下关系控制的可换织法微距布样，与一张由同一矩阵生成的组织图联动",
+   "voice": "布样册语气，先给材料和变化，再给规格，不堆技术名词",
+   "fingerprint": {
+    "polarity": "light",
+    "composition": "selvedge-register",
+    "type": "shop-label-condensed",
+    "motion": "shuttle-reveal",
+    "material": "interlaced-yarn",
+    "palette": "bone-oxblood-indigo"
+   },
+   "signatures": [
+    {
+     "id": "cloth",
+     "label": "布幅与独立布边",
+     "test": "<(?:canvas|svg)[^>]*data-weft-cloth[^>]*>[\\s\\S]*data-selvedge"
+    },
+    {
+     "id": "crossings",
+     "label": "同源经纬穿插",
+     "test": "warpOver\\([^)]+\\)[\\s\\S]*drawThreadCrossing\\("
+    },
+    {
+     "id": "draft",
+     "label": "联动布样组织图",
+     "test": "data-weave-draft[\\s\\S]*paintDraft\\("
+    },
+    {
+     "id": "shuttle",
+     "label": "交互触发的梭口揭示",
+     "test": "(?:class|keyframes|animation)[^\\n]*shuttle-(?:pass|reveal)"
+    }
+   ],
+   "never": [
+    "常驻跑马灯或自动轮播",
+    "在通用圆角卡组上贴布纹",
+    "只换颜色不换经纬交叉",
+    "与组织图不一致的高倍布样"
+   ],
+   "mobile": "布签和标题在先，紧接实物布样；把换织法和组织图区放在布样下一个连续工序，主操作保持一拇指可达",
+   "specimen": "assets/styles/loom-selvedge.html",
+   "energy": "loud",
+   "best_for": "织造工艺、提花与面料档案、手工艺展、材质研究与设计教育",
+   "avoid_for": "金融报表、低视力且要求纯文字、跳出率敏感的单步支付",
+   "mood": "研究所布样册，有感官证据的红蓝对照",
+   "finish": {
+    "composition": "让布幅和组织工位共用一条竖织边，让左侧馆签紧贴其下的读线顺序；远看先辨认布样和大标题，不要做卡片排列",
+    "material": "用同一个经纬判断生成近景织物与组织图；底层纱留接触阴影，光沿纤维走，梭动作后保持材料静止",
+    "proof": "只切换织法不换色，平纹呈棋盘、斜纹出现连续斜向浮长、缎纹只在稀疏交点打断经线；键盘逐项切换并确认减弱动效仍同步"
    }
   }
  ]

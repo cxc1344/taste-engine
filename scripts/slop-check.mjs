@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 
-const VERSION = '5.4.0';
+const VERSION = '5.5.0';
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const opt = (f) => { const i = args.indexOf(f); return i !== -1 ? args[i + 1] : null; };
@@ -268,14 +268,16 @@ if (isHook) {
   const pages = files.filter((f) => /\.html?$/i.test(f) && !/(^|[\\/])(assets|demo|taste-qa|node_modules|references)[\\/]/.test(f) && /<html[\s>]/i.test(fs.readFileSync(f, 'utf-8')));
   if (pages.length && !process.env.TASTE_SKIP_PREVIEW_GATE) {
     let stamps = {}; try { stamps = JSON.parse(fs.readFileSync(path.resolve('taste-qa/qa-stamp.json'), 'utf-8')); } catch {}
-    const crypto = await import('node:crypto'); const bad = [];
+    const { hash, readProof, previewFailure } = await import('./qa-contract.mjs'); const bad = [];
     for (const f of pages) {
-      const st = stamps[path.resolve(f)]; const sha = crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
-      if (!st) bad.push(`${f}: never previewed in a browser`);
-      else if (st.sha !== sha) bad.push(`${f}: edited after the last preview`);
-      else if (!st.viewports.some((w) => w <= 480) || !st.viewports.some((w) => w >= 1024)) bad.push(`${f}: preview must cover a phone (≤480) AND a desktop (≥1024) width`);
-      else if (st.errors > 0) bad.push(`${f}: last preview still had ${st.errors} error(s)`);
-      else if (!st.shots) bad.push(`${f}: preview ran without screenshots — you must LOOK at them`);
+      const st = stamps[path.resolve(f)]; const sha = hash(fs.readFileSync(f));
+      const adjacent = path.resolve(f) + '.taste-proof.json';
+      try {
+        const proofFile = fs.existsSync(adjacent) ? adjacent : st?.proof?.file;
+        const proofSha = proofFile ? readProof(proofFile).sha : undefined;
+        const reason = previewFailure(st, sha, proofSha);
+        if (reason) bad.push(f + ': ' + reason);
+      } catch (e) { bad.push(f + ': invalid interaction proof: ' + e.message); }
     }
     try { const { execFileSync } = await import('node:child_process'); const dv = path.join(path.dirname(new URL(import.meta.url).pathname), 'diverge.mjs');
       for (const f of pages) { try { execFileSync(process.execPath, [dv, f, '--quiet'], { stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { if (e.status === 3) bad.push(`${f}: DERIVATIVE of a specimen (re-skin). ${String(e.stdout || '').trim().split('\n')[0]} — start over from a one-line concept; see references/15-originality.md`); } } } catch {}
