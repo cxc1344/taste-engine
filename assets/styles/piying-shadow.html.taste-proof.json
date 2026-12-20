@@ -1,0 +1,6 @@
+{
+  "label": "离幕一尺：影子变大、变虚、褪色，读数同步",
+  "action": { "type": "click", "selector": "#press-far" },
+  "before": "贴幕 · 影子清晰",
+  "expect": { "selector": "#shadow-read", "state": "text", "value": "一尺 · 影大而灰" }
+}

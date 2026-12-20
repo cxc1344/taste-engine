@@ -1,0 +1,801 @@
+{
+  "note": "forge.mjs maps an off-catalog request to its two nearest catalog worlds: request words → tags, tags ∩ style tags (×3) + character-bigram overlap with the style's own description. Extend both lists when you add a style. Single CJK characters (\"黑\", \"表\", \"店\") are WEAK evidence (×1, they hide inside unrelated compounds such as 黄黑 = hazard black); multi-character words and phrases are strong (×3). Extend both lists when you add a style.",
+  "words": {
+    "mechanical": [
+      "机械",
+      "齿轮",
+      "钟",
+      "表",
+      "发条",
+      "蒸汽",
+      "引擎",
+      "gear",
+      "clock",
+      "watch",
+      "steam",
+      "engine",
+      "mechan",
+      "cog",
+      "automaton",
+      "八音盒",
+      "music box",
+      "打字机",
+      "typewriter"
+    ],
+    "metal": [
+      "黄铜",
+      "铜",
+      "铁",
+      "钢",
+      "金属",
+      "铬",
+      "brass",
+      "copper",
+      "iron",
+      "steel",
+      "metal",
+      "chrome",
+      "rivet",
+      "铆钉",
+      "银",
+      "silver",
+      "汞"
+    ],
+    "vintage": [
+      "复古",
+      "维多利亚",
+      "古董",
+      "老式",
+      "怀旧",
+      "民国",
+      "vintage",
+      "victorian",
+      "antique",
+      "retro",
+      "1900",
+      "19世纪",
+      "百年"
+    ],
+    "luxury": [
+      "奢华",
+      "高端",
+      "珠宝",
+      "腕表",
+      "香水",
+      "luxury",
+      "jewel",
+      "perfume",
+      "boutique",
+      "精品"
+    ],
+    "shop": [
+      "店",
+      "铺",
+      "商店",
+      "工坊",
+      "shop",
+      "store",
+      "atelier",
+      "boutique",
+      "workshop"
+    ],
+    "print": [
+      "印刷",
+      "报纸",
+      "海报",
+      "版画",
+      "print",
+      "poster",
+      "newspaper",
+      "zine",
+      "letterpress",
+      "活字"
+    ],
+    "paper": [
+      "纸",
+      "手帐",
+      "剪纸",
+      "折纸",
+      "paper",
+      "origami",
+      "kraft",
+      "collage",
+      "拼贴"
+    ],
+    "ink": [
+      "墨",
+      "水墨",
+      "书法",
+      "ink",
+      "calligraphy",
+      "brush"
+    ],
+    "east": [
+      "中国",
+      "国风",
+      "东方",
+      "古风",
+      "日式",
+      "和风",
+      "chinese",
+      "japanese",
+      "oriental",
+      "汉",
+      "唐",
+      "宋"
+    ],
+    "theatre": [
+      "戏",
+      "剧",
+      "舞台",
+      "皮影",
+      "木偶",
+      "theatre",
+      "theater",
+      "stage",
+      "puppet",
+      "opera",
+      "戏曲"
+    ],
+    "light": [
+      "光",
+      "灯",
+      "玻璃",
+      "霓虹",
+      "发光",
+      "light",
+      "lamp",
+      "glass",
+      "neon",
+      "glow",
+      "window",
+      "花窗"
+    ],
+    "night": [
+      "夜",
+      "暗",
+      "黑",
+      "night",
+      "dark",
+      "noir",
+      "midnight"
+    ],
+    "tech": [
+      "科技",
+      "数据",
+      "终端",
+      "代码",
+      "开发",
+      "dashboard",
+      "terminal",
+      "code",
+      "dev",
+      "data",
+      "api",
+      "saas",
+      "ai",
+      "hud",
+      "schematic",
+      "示意图",
+      "界面"
+    ],
+    "play": [
+      "游戏",
+      "玩具",
+      "儿童",
+      "可爱",
+      "game",
+      "toy",
+      "kids",
+      "cute",
+      "arcade",
+      "fun"
+    ],
+    "nature": [
+      "自然",
+      "植物",
+      "海",
+      "山",
+      "森林",
+      "nature",
+      "plant",
+      "botanic",
+      "ocean",
+      "mountain",
+      "forest",
+      "garden"
+    ],
+    "craft": [
+      "手工",
+      "手作",
+      "工艺",
+      "匠",
+      "craft",
+      "handmade",
+      "artisan",
+      "maker",
+      "织",
+      "陶",
+      "瓷",
+      "皮革",
+      "leather"
+    ],
+    "textile": [
+      "布",
+      "织",
+      "纺",
+      "textile",
+      "weave",
+      "fabric",
+      "loom",
+      "thread"
+    ],
+    "ceramic": [
+      "瓷",
+      "陶",
+      "釉",
+      "ceramic",
+      "porcelain",
+      "glaze",
+      "pottery",
+      "kiln"
+    ],
+    "map": [
+      "地图",
+      "路线",
+      "徒步",
+      "map",
+      "route",
+      "trail",
+      "hike",
+      "terrain",
+      "地形",
+      "勘测",
+      "测绘",
+      "survey",
+      "topograph"
+    ],
+    "money": [
+      "钱",
+      "钞",
+      "银行",
+      "证券",
+      "邮票",
+      "money",
+      "bank",
+      "banknote",
+      "stamp",
+      "currency",
+      "bond",
+      "证书",
+      "certificate"
+    ],
+    "engraving": [
+      "雕刻",
+      "铜版",
+      "版画",
+      "engrav",
+      "etching",
+      "intaglio",
+      "woodcut",
+      "hatch"
+    ],
+    "pop": [
+      "波普",
+      "孟菲斯",
+      "潮",
+      "撞色",
+      "pop",
+      "memphis",
+      "80s",
+      "loud",
+      "bold",
+      "graphic"
+    ],
+    "music": [
+      "音乐",
+      "唱片",
+      "合成器",
+      "music",
+      "record",
+      "synth",
+      "audio",
+      "sound",
+      "vinyl",
+      "dj"
+    ],
+    "film": [
+      "电影",
+      "胶片",
+      "摄影",
+      "照片",
+      "film",
+      "photo",
+      "cinema",
+      "camera",
+      "darkroom"
+    ],
+    "architecture": [
+      "建筑",
+      "空间",
+      "教堂",
+      "architecture",
+      "building",
+      "cathedral",
+      "church",
+      "space"
+    ],
+    "type": [
+      "字体",
+      "排版",
+      "字",
+      "type",
+      "font",
+      "typography",
+      "lettering"
+    ],
+    "geometric": [
+      "几何",
+      "包豪斯",
+      "网格",
+      "瑞士",
+      "geometric",
+      "bauhaus",
+      "grid",
+      "swiss",
+      "modernist"
+    ],
+    "sculpture": [
+      "雕塑",
+      "装置",
+      "3d",
+      "sculpture",
+      "object",
+      "installation"
+    ],
+    "calm": [
+      "安静",
+      "克制",
+      "极简",
+      "温和",
+      "calm",
+      "quiet",
+      "minimal",
+      "gentle",
+      "zen"
+    ],
+    "loud": [
+      "炫技",
+      "强力",
+      "震撼",
+      "惊艳",
+      "wow",
+      "showpiece",
+      "maximal"
+    ],
+    "industrial": [
+      "工业",
+      "工厂",
+      "厂房",
+      "车间",
+      "流水线",
+      "传送带",
+      "物流",
+      "仓储",
+      "产线",
+      "机加工",
+      "重工",
+      "industrial",
+      "factory",
+      "conveyor",
+      "logistics",
+      "assembly",
+      "warehouse",
+      "machined",
+      "plant floor",
+      "hazard",
+      "警示"
+    ],
+    "scifi": [
+      "科幻",
+      "星球",
+      "外星",
+      "太空",
+      "宇宙",
+      "殖民",
+      "边境",
+      "拓荒",
+      "无人机",
+      "机甲",
+      "sci-fi",
+      "scifi",
+      "space",
+      "planet",
+      "frontier",
+      "colony",
+      "drone",
+      "mech",
+      "orbital"
+    ],
+    "liquid": [
+      "液态",
+      "流体",
+      "水银",
+      "汞",
+      "熔",
+      "融化",
+      "liquid",
+      "fluid",
+      "mercury",
+      "quicksilver",
+      "molten",
+      "melt",
+      "metaball"
+    ],
+    "mystery": [
+      "侦探",
+      "案卷",
+      "案件",
+      "线索",
+      "证物",
+      "悬疑",
+      "推理",
+      "detective",
+      "case file",
+      "casebook",
+      "clue",
+      "evidence",
+      "mystery",
+      "noir"
+    ]
+  },
+  "styles": {
+    "broadsheet-gazette": [
+      "print",
+      "paper",
+      "type",
+      "vintage"
+    ],
+    "neo-brutal-pop": [
+      "pop",
+      "loud",
+      "geometric",
+      "play"
+    ],
+    "mainframe-terminal": [
+      "tech",
+      "night",
+      "type",
+      "vintage",
+      "scifi"
+    ],
+    "riso-overprint": [
+      "print",
+      "pop",
+      "paper",
+      "loud"
+    ],
+    "washi-sumi": [
+      "east",
+      "paper",
+      "ink",
+      "calm"
+    ],
+    "maison-noir": [
+      "luxury",
+      "night",
+      "shop",
+      "type",
+      "mystery"
+    ],
+    "darkroom-filmstrip": [
+      "film",
+      "night",
+      "loud",
+      "light",
+      "mystery",
+      "liquid"
+    ],
+    "warm-editorial-calm": [
+      "calm",
+      "paper",
+      "type"
+    ],
+    "bauhaus-construct": [
+      "geometric",
+      "pop",
+      "type",
+      "architecture"
+    ],
+    "blueprint-draft": [
+      "tech",
+      "mechanical",
+      "architecture",
+      "night",
+      "industrial",
+      "scifi",
+      "map"
+    ],
+    "clay-toybox": [
+      "play",
+      "pop",
+      "sculpture"
+    ],
+    "liquid-glass-ios27": [
+      "tech",
+      "light",
+      "glass"
+    ],
+    "cockpit-dense": [
+      "tech",
+      "night",
+      "data",
+      "mechanical",
+      "industrial",
+      "scifi"
+    ],
+    "field-notes-botanical": [
+      "nature",
+      "paper",
+      "craft",
+      "vintage"
+    ],
+    "klein-monolith": [
+      "sculpture",
+      "loud",
+      "architecture"
+    ],
+    "ink-guofeng": [
+      "east",
+      "ink",
+      "nature",
+      "loud"
+    ],
+    "hardware-synth": [
+      "mechanical",
+      "music",
+      "play",
+      "metal",
+      "craft",
+      "industrial"
+    ],
+    "papercut-depth": [
+      "paper",
+      "craft",
+      "nature",
+      "calm"
+    ],
+    "arcade-crt": [
+      "play",
+      "night",
+      "tech",
+      "vintage"
+    ],
+    "kinetic-type-wall": [
+      "type",
+      "loud",
+      "night"
+    ],
+    "dunhuang-mural": [
+      "east",
+      "architecture",
+      "vintage",
+      "craft"
+    ],
+    "art-deco-gilded": [
+      "luxury",
+      "vintage",
+      "metal",
+      "night",
+      "geometric"
+    ],
+    "swiss-international": [
+      "geometric",
+      "type",
+      "print",
+      "calm"
+    ],
+    "hk-neon-night": [
+      "night",
+      "light",
+      "east",
+      "shop"
+    ],
+    "abyssal-bloom": [
+      "nature",
+      "light",
+      "night"
+    ],
+    "chrome-knot": [
+      "metal",
+      "sculpture",
+      "pop",
+      "loud",
+      "liquid"
+    ],
+    "contour-trail": [
+      "map",
+      "nature",
+      "data",
+      "scifi"
+    ],
+    "celadon-kiln": [
+      "ceramic",
+      "craft",
+      "east",
+      "calm"
+    ],
+    "loom-selvedge": [
+      "textile",
+      "craft",
+      "mechanical"
+    ],
+    "piying-shadow": [
+      "theatre",
+      "east",
+      "light",
+      "craft",
+      "night"
+    ],
+    "stained-lead-light": [
+      "light",
+      "glass",
+      "architecture",
+      "craft",
+      "vintage"
+    ],
+    "memphis-squiggle": [
+      "pop",
+      "loud",
+      "geometric",
+      "play"
+    ],
+    "scrapbook-collage": [
+      "paper",
+      "craft",
+      "film",
+      "play"
+    ],
+    "copperplate-engraving": [
+      "engraving",
+      "money",
+      "print",
+      "vintage",
+      "metal"
+    ],
+    "liquid-silver-victorian": [
+      "liquid",
+      "metal",
+      "vintage",
+      "mystery",
+      "night",
+      "light"
+    ],
+    "frontier-industrial": [
+      "industrial",
+      "scifi",
+      "tech",
+      "map",
+      "data",
+      "geometric"
+    ]
+  },
+  "invent_ingredients": {
+    "materials": [
+      "cut paper",
+      "wet ink",
+      "brushed steel",
+      "frosted acrylic",
+      "woven textile",
+      "neon tube",
+      "chalk on slate",
+      "film emulsion",
+      "terrazzo",
+      "thermal paper",
+      "stained glass",
+      "sand",
+      "dyed leather",
+      "engraved copper",
+      "enamel",
+      "wax seal"
+    ],
+    "motion": [
+      "stop-motion 8fps",
+      "viscous ease",
+      "mechanical ratchet (stepped)",
+      "elastic overshoot",
+      "pendulum swing",
+      "ink-bleed reveal",
+      "scroll-scrubbed morph",
+      "magnetic cursor pull",
+      "escapement tick",
+      "burin stroke"
+    ],
+    "unreasonable": [
+      "non-rectangular",
+      "content-inside-set-piece",
+      "unconventional-reading",
+      "scale-break",
+      "mechanism-as-interface"
+    ]
+  },
+  "phrases": {
+    "蒸汽朋克": [
+      "mechanical",
+      "metal",
+      "vintage",
+      "loud"
+    ],
+    "steampunk": [
+      "mechanical",
+      "metal",
+      "vintage",
+      "loud"
+    ],
+    "赛博朋克": [
+      "night",
+      "light",
+      "tech",
+      "loud"
+    ],
+    "cyberpunk": [
+      "night",
+      "light",
+      "tech",
+      "loud"
+    ],
+    "蒸汽波": [
+      "pop",
+      "night",
+      "light",
+      "vintage"
+    ],
+    "vaporwave": [
+      "pop",
+      "night",
+      "light",
+      "vintage"
+    ],
+    "侘寂": [
+      "calm",
+      "ceramic",
+      "east",
+      "craft"
+    ],
+    "wabi": [
+      "calm",
+      "ceramic",
+      "east",
+      "craft"
+    ],
+    "新艺术": [
+      "vintage",
+      "nature",
+      "luxury",
+      "light"
+    ],
+    "art nouveau": [
+      "vintage",
+      "nature",
+      "luxury",
+      "light"
+    ],
+    "极简": [
+      "calm",
+      "geometric",
+      "type"
+    ],
+    "复古未来": [
+      "vintage",
+      "tech",
+      "pop",
+      "metal"
+    ],
+    "retro-futur": [
+      "vintage",
+      "tech",
+      "pop",
+      "metal"
+    ]
+  }
+}

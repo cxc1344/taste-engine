@@ -16,3 +16,7 @@ Review a phone, tablet and desktop screenshot. Start zoomed out: within a second
 **Swap test:** imagine only changing the name, headline and colors to a different industry. If the design would then be equally believable, replace a structural choice using the subject-specific detail you identified. Another gradient, pill badge, or glass card does not count as a fix.
 
 Pick the most important visible issue, make one concrete revision, and re-render to judge the change. Good revisions remove a competing headline, reframe an illustration around its meaningful edge, move information next to the action it informs, or repace the next section. A clean lint report does not count as a visual revision. If you cannot view a screenshot, state which visual checks were not possible instead of claiming the piece is polished.
+
+## Write it down — the Taste Gate reads it
+
+`node scripts/critique.mjs page.html --review-template` creates `page.html.taste-review.md`. Answer each section from the screenshots critique wrote (phone, desktop and a 2× crop of the set piece): squint test, hierarchy, signature moment, detail at 2×, the unreasonable decision, **"Would a template builder have produced this?"**, and the iterations you made. "Yes", "maybe" or "partly" to the template question fails the gate: return to the subject-specific detail and break the template structurally (see `references/22-taste-forge.md`). The gate also requires a screenshot file name in the review, so you have to open them.

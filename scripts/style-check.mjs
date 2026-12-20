@@ -9,7 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const STYLES = JSON.parse(fs.readFileSync(path.join(root, 'data/styles.json'), 'utf-8')).styles;
+import { loadStyles } from './worlds.mjs';
+const STYLES = loadStyles({ invented: !process.argv.includes('--self') });   // --self checks the shipped catalog only
 const run = (st, src) => st.signatures.map((s) => ({ ...s, ok: new RegExp(s.test, 'i').test(src) }));
 const args = process.argv.slice(2);
 const flag = (f) => { const i = args.indexOf(f); return i > -1 ? args[i + 1] : null; };

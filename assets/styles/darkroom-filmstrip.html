@@ -17,7 +17,7 @@
   --spring:cubic-bezier(.34,1.38,.64,1); --recoil:cubic-bezier(.32,1.24,.56,1);
   --f-sans:"Geist","Inter",ui-sans-serif,system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
   --f-serif:"Instrument Serif","Noto Serif SC","Songti SC","STSong",Georgia,serif;
-  --f-mono:"Geist Mono",ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;
+  --f-mono:"Geist Mono",ui-monospace,"SF Mono","JetBrains Mono",Menlo,"Noto Sans SC",monospace;
   --bar-h:64px; --ruler-h:96px;
   --tilt:0;
 }
@@ -603,7 +603,7 @@ dialog.palette{z-index:80}
         <div class="tt c3 rv" style="--d:3" style="background:#17140f"><span class="lb">东方竖排 · 朱砂印</span><span class="vert" lang="zh"><b>手感</b><b>即炫技</b></span><span class="seal" aria-hidden="true">技</span></div>
         <div class="tt c4 rv" style="--d:3"><span class="lb">字符解码</span><span class="scr" id="scr" translate="no" data-t="DECODE_0x2A">DECODE_0x2A</span><span class="rt">hover</span></div>
         <div class="tt c3 rv" style="--d:4"><span class="lb">环形印章 · 28s</span>
-          <div class="stamp-wrap"><svg class="stamp" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="circ" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs><circle cx="100" cy="100" r="92" fill="none" stroke="rgb(255 255 255 / .22)"/><circle cx="100" cy="100" r="58" fill="none" stroke="rgb(255 255 255 / .12)"/><text font-family="Geist Mono,ui-monospace,monospace" font-size="12" fill="#c9c9d0"><textPath href="#circ" textLength="470" lengthAdjust="spacing">MOTION · MATERIAL · TASTE · FEEL · TIME · </textPath></text></svg><b aria-hidden="true">x</b></div>
+          <div class="stamp-wrap"><svg class="stamp" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="circ" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs><circle cx="100" cy="100" r="92" fill="none" stroke="rgb(255 255 255 / .22)"/><circle cx="100" cy="100" r="58" fill="none" stroke="rgb(255 255 255 / .12)"/><text font-family="Geist Mono,ui-monospace,'Noto Sans SC',monospace" font-size="12" fill="#c9c9d0"><textPath href="#circ" textLength="470" lengthAdjust="spacing">MOTION · MATERIAL · TASTE · FEEL · TIME · </textPath></text></svg><b aria-hidden="true">x</b></div>
         </div>
         <div class="tt c5 rv" style="--d:4"><span class="lb">光学焦深 · 虚实对焦</span><span class="focus" id="focus" translate="no">Focus</span><span class="rt">click to replay</span></div>
       </div>
@@ -952,7 +952,7 @@ HZ.addEventListener('change', () => { track.style.transform = ''; root.style.set
     W = Math.round(r.width); H = Math.round(r.height); R = W < 460 ? 92 : 120; svg.innerHTML = '';
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none');
     X = i => L + i / 11 * (W - L - R); Y = v => T + (1 - v / 20) * (H - T - B);
-    const mono = 'Geist Mono, ui-monospace, monospace', fs = W < 460 ? 10 : 11;
+    const mono = 'Geist Mono, ui-monospace, "Noto Sans SC",monospace', fs = W < 460 ? 10 : 11;
     [0, 5, 10, 15, 20].forEach(v => { el('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: 'rgba(255,255,255,.07)' }); const t = el('text', { x: L - 8, y: Y(v) + 4, 'text-anchor': 'end', fill: '#8c8c96', 'font-size': fs, 'font-family': mono }); t.textContent = v; });
     (W < 460 ? [0, 5, 11] : [0, 3, 6, 9, 11]).forEach(i => { const t = el('text', { x: X(i), y: H - 6, 'text-anchor': 'middle', fill: '#8c8c96', 'font-size': fs, 'font-family': mono }); t.textContent = 'v' + (i + 1); });
     const path = a => a.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
@@ -960,7 +960,7 @@ HZ.addEventListener('change', () => { track.style.transform = ''; root.style.set
       const p = el('path', { d: path(s.d), fill: 'none', stroke: s.c, 'stroke-width': s.w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'draw' });
       p.style.setProperty('--len', 1600); p.style.setProperty('--k', k); p.setAttribute('stroke-dasharray', 1600);
       const ly = Y(s.d[11]); el('circle', { cx: X(11), cy: ly, r: k === 2 ? 4 : 3, fill: s.c });
-      const t = el('text', { x: X(11) + 9, y: ly + 4, fill: k === 2 ? '#eab308' : '#a5a5ae', 'font-size': W < 460 ? 11 : 12, 'font-weight': k === 2 ? 600 : 400, 'font-family': 'Geist, ui-sans-serif, system-ui, sans-serif' }); t.textContent = s.n + ' ' + s.d[11].toFixed(1);
+      const t = el('text', { x: X(11) + 9, y: ly + 4, fill: k === 2 ? '#eab308' : '#a5a5ae', 'font-size': W < 460 ? 11 : 12, 'font-weight': k === 2 ? 600 : 400, 'font-family': 'Geist, ui-sans-serif, system-ui, "Noto Sans SC",sans-serif' }); t.textContent = s.n + ' ' + s.d[11].toFixed(1);
     });
     cross = el('line', { x1: 0, x2: 0, y1: T, y2: H - B, stroke: 'rgba(255,255,255,.35)', 'stroke-width': 1, opacity: 0 });
     dots = series.map(s => el('circle', { r: 4, fill: '#0b0b0d', stroke: s.c, 'stroke-width': 2, opacity: 0 }));

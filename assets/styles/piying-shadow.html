@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灯影社 · 白蛇断桥</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--soot:#140c09;--wood:#2b1710;--wood-hi:#5a3320;--linen:#f2c37c;--linen-edge:#7a3d16;--cinnabar:#c8402a;--jade:#2f7a5c;--indigo:#2c3b6e;--paper:#efe2c8;--muted:#c4ab88;--song:"Noto Serif SC","Songti SC",serif;--hei:"Noto Sans SC",system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--soot)}
+body{margin:0;color:var(--paper);font:400 16px/1.8 var(--hei);background:radial-gradient(120% 90% at 30% 40%,#24130c 0,var(--soot) 62%)}
+:where(button,input,[tabindex]):focus-visible{outline:2px solid var(--linen);outline-offset:3px}
+.theatre{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,24vw,380px);gap:clamp(20px,3vw,48px);padding:clamp(14px,2.4vw,34px);min-height:100svh;align-items:stretch}
+/* the lit linen screen inside a carved frame */
+.frame{position:relative;padding:clamp(10px,1.3vw,18px);background:linear-gradient(#3a2015,#21120c);border:1px solid #6b3d25;box-shadow:inset 0 0 0 3px #1a0d08,inset 0 0 0 4px #6a3b24,0 30px 60px -20px #000}
+.frame::before,.frame::after{content:"";position:absolute;left:50%;width:min(46%,420px);height:14px;translate:-50% 0;background:repeating-linear-gradient(90deg,#6a3b24 0 2px,transparent 2px 9px);opacity:.7}
+.frame::before{top:3px}.frame::after{bottom:3px}
+.screen{position:relative;height:100%;min-height:520px;overflow:hidden;isolation:isolate;background:
+  radial-gradient(70% 80% at var(--lx,46%) 44%,#ffe2a6 0,#f2bd70 30%,#d98c45 58%,var(--linen-edge) 100%)}
+.screen::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:multiply;opacity:.55;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .06' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .3 0 0 0 0 .12 0 0 0 -1.4 .9'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23l)'/%3E%3C/svg%3E"),
+  repeating-linear-gradient(0deg,rgb(90 40 10/.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgb(90 40 10/.06) 0 1px,transparent 1px 3px)}
+.flame{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(60% 70% at 46% 42%,rgb(255 236 190/.5),transparent 70%);opacity:.6;will-change:opacity}
+.stage{position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:none}
+.stage .rod{stroke:#2a1208;stroke-width:2.2;stroke-linecap:round;opacity:.82}
+.stage .hide{stroke:#2a1208;stroke-width:2.4;stroke-linejoin:round}
+.stage .rivet{fill:#2a1208}
+.stage [data-limb]{cursor:grab}
+.stage [data-limb]:active{cursor:grabbing}
+.knob{fill:transparent;stroke:none}
+.stage g:focus-visible .knob{stroke:#3a1708;stroke-width:2;stroke-dasharray:3 4}
+.stage .fold{fill:none;stroke:rgba(42,18,8,.55);stroke-width:1.4;stroke-linecap:round}
+.stage .sleeve{fill:rgba(255,244,222,.42);stroke:#2a1208;stroke-width:1.8}
+.willow{fill:rgba(46,128,92,.62);stroke:#2a1208;stroke-width:1.2}
+.bridge{fill:#2a1208}
+/* text projected on the screen */
+.scene{position:absolute;z-index:4;top:clamp(18px,3vw,42px);right:clamp(18px,3vw,46px);writing-mode:vertical-rl;margin:0;font:700 clamp(18px,1.6vw,24px)/1.5 var(--song);letter-spacing:.32em;color:#3a1708;opacity:.86}
+.scene small{display:block;margin-inline-start:.6em;font:400 13px/1.6 var(--hei);letter-spacing:.2em;color:#5b2a10}
+.libretto{margin:0;font:400 17px/1.8 var(--song);color:var(--linen);border-left:2px solid var(--cinnabar);padding-left:14px;text-wrap:pretty}
+/* playbill column */
+.bill{display:grid;grid-template-rows:auto auto auto 1fr auto auto;gap:20px;min-width:0}
+.troupe{display:flex;justify-content:space-between;align-items:center;font:500 12px/1.4 var(--hei);letter-spacing:.24em;color:var(--muted);border-bottom:1px solid #5a3320;padding-bottom:12px}
+.troupe b{color:var(--cinnabar);font-weight:800;letter-spacing:.1em}
+.title{display:flex;gap:18px;align-items:flex-start}
+h1{writing-mode:vertical-rl;margin:0;font:700 clamp(76px,7.4vw,118px)/1.12 var(--song);letter-spacing:.04em;color:var(--paper);text-shadow:0 0 30px rgb(242 160 80/.25)}
+h1 span{display:block}
+h1 span+span{color:var(--linen);margin-top:.5em}
+.title p span{display:block}
+.title p{writing-mode:vertical-rl;margin:0;font:400 15px/2 var(--song);letter-spacing:.3em;color:var(--muted)}
+.desk{display:grid;gap:16px;align-content:end}
+.desk h2{margin:0;font:800 13px/1.4 var(--hei);letter-spacing:.24em;color:var(--linen)}
+.pick{display:flex;gap:8px}
+.pick button{flex:1;min-height:44px;border:1px solid #6b3d25;background:transparent;color:var(--paper);font:500 15px/1 var(--song);letter-spacing:.2em;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--cinnabar);border-color:var(--cinnabar);color:#fff6e6}
+.distance{display:grid;gap:8px}
+.distance label{display:flex;justify-content:space-between;font:400 13px/1.4 var(--hei);color:var(--muted)}
+.distance output{color:var(--linen);font-weight:500}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--cinnabar);background:transparent}
+.snap{display:flex;gap:8px}
+.snap button{flex:1;min-height:44px;border:0;border-bottom:1px solid #6b3d25;background:none;color:var(--paper);font:400 14px var(--hei);cursor:pointer}
+.snap button:hover{color:var(--linen)}
+.hint{margin:0;font-size:13px;line-height:1.7;color:var(--muted)}
+.dates{margin:0;padding:0;list-style:none;border-top:1px solid #5a3320}
+.dates li{display:grid;grid-template-columns:5.5em 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid #3d2216;font-size:14px;color:var(--muted)}
+.dates li b{color:var(--paper);font:500 14px var(--song)}
+.foot{font-size:12px;color:#a38c6d;letter-spacing:.08em}
+@media(max-width:860px){
+  .theatre{grid-template-columns:minmax(0,1fr);padding:12px;gap:18px}
+  .screen{min-height:0;aspect-ratio:4/5}
+  .bill{grid-template-rows:none}
+  .title{order:-1;flex-direction:row-reverse;justify-content:flex-end}
+  h1{font-size:clamp(56px,15vw,80px)}
+  .theatre>.frame{order:0}
+  .bill{display:contents}
+  .troupe{order:-2}.title{order:-1}.libretto{order:1}.desk{order:2}.dates{order:3}.foot{order:4}
+}
+@media(max-width:420px){.scene{font-size:15px;top:14px;right:12px}.scene small{display:none}.libretto{font-size:15px}.dates li{grid-template-columns:4.6em 1fr auto;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.flame{opacity:.6}}
+</style>
+</head>
+<body>
+<main class="theatre">
+  <section class="frame" aria-label="灯影幕">
+    <div class="screen" id="screen" data-lamp-screen data-set-piece>
+      <svg class="stage" id="stage" viewBox="0 0 1000 680" preserveAspectRatio="xMidYMid slice" role="img" aria-label="皮影：白素贞与许仙在断桥">
+        <defs>
+          <filter id="throw" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur id="throw-blur" stdDeviation="0.4"/></filter>
+          <pattern id="punch" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fff"/><path d="M6 2.6 L9.4 6 L6 9.4 L2.6 6Z" fill="#000"/><circle cx="0" cy="0" r="1.2" fill="#000"/><circle cx="12" cy="12" r="1.2" fill="#000"/><circle cx="12" cy="0" r="1.2" fill="#000"/><circle cx="0" cy="12" r="1.2" fill="#000"/></pattern>
+          <pattern id="punch-wave" width="18" height="10" patternUnits="userSpaceOnUse"><rect width="18" height="10" fill="#fff"/><path d="M0 7 Q4.5 2 9 7 T18 7" fill="none" stroke="#000" stroke-width="1.4"/></pattern>
+          <mask id="leather-dots"><rect x="-200" y="-200" width="1400" height="1100" fill="url(#punch)"/></mask>
+          <mask id="leather-waves"><rect x="-200" y="-200" width="1400" height="1100" fill="url(#punch-wave)"/></mask>
+        </defs>
+        <!-- the bridge is a fixed leather scenery piece pinned to the screen -->
+        <g class="bridge" opacity=".9">
+          <path d="M-20 560 Q500 380 1020 560 L1020 590 Q500 410 -20 590 Z"/>
+          <path d="M150 548 V680 M330 494 V680 M500 474 V680 M670 494 V680 M850 548 V680" stroke="#2a1208" stroke-width="12"/>
+          <path d="M150 600 Q240 560 330 560 M330 560 Q415 540 500 540 M500 540 Q585 540 670 560 M670 560 Q760 560 850 600" fill="none" stroke="#2a1208" stroke-width="5"/>
+          <path d="M20 530 Q500 352 980 530" fill="none" stroke="#2a1208" stroke-width="4"/>
+          <path d="M20 530 Q500 352 980 530" fill="none" stroke="#2a1208" stroke-width="16" stroke-dasharray="3 26" transform="translate(0 6)"/>
+        </g>
+        <g id="willow" aria-hidden="true"></g>
+        <g id="figures" filter="url(#throw)"></g>
+      </svg>
+      <div class="flame" id="flame" aria-hidden="true"></div>
+      <p class="scene">第三折 · 断桥<small>雨后西湖　残雪未消</small></p>
+    </div>
+  </section>
+  <aside class="bill">
+    <div class="troupe"><span><b>灯影社</b>　陇东老腔</span><span>二〇二七 · 春</span></div>
+    <div class="title">
+      <h1><span>白蛇</span><span>断桥</span></h1>
+      <p><span>一盏油灯，一幅白布，</span><span>两张牛皮人。</span></p>
+    </div>
+    <p class="libretto" id="libretto">“你看那断桥上的残雪，可也是为人留着的？”</p>
+    <div class="desk">
+      <h2>操影</h2>
+      <div class="pick" role="group" aria-label="选择影人">
+        <button type="button" data-figure="bai" aria-pressed="true">白素贞</button>
+        <button type="button" data-figure="xu" aria-pressed="false">许仙</button>
+      </div>
+      <div class="distance">
+        <label for="gap"><span>离幕距离</span><output id="shadow-read" for="gap">贴幕 · 影子清晰</output></label>
+        <input id="gap" type="range" min="0" max="100" value="6" aria-describedby="gap-hint">
+      </div>
+      <div class="snap"><button type="button" id="press-near" data-distance="near">贴幕</button><button type="button" id="press-far" data-distance="far">离幕一尺</button></div>
+      <p class="hint" id="gap-hint">拖动影人的手或身杆；也可聚焦手杆，用方向键挪动。越贴近幕布，皮色越透、边越利；退后，影子变大变灰。</p>
+    </div>
+    <ul class="dates" aria-label="戏单">
+      <li><span>四月十二</span><b>游湖借伞</b><span>晚 七点</span></li>
+      <li><span>四月十九</span><b>端阳惊变</b><span>晚 七点</span></li>
+      <li><span>四月廿六</span><b>断桥相会</b><span>晚 七点</span></li>
+    </ul>
+    <p class="foot">示意演出信息 · 影人为程序绘制</p>
+  </aside>
+</main>
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const stage = document.getElementById('stage'), layer = document.getElementById('figures');
+  const blur = document.getElementById('throw-blur'), gap = document.getElementById('gap'), read = document.getElementById('shadow-read');
+  const flame = document.getElementById('flame'), screen = document.getElementById('screen');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent && parent.append(n); return n; };
+  // Dyed leather: translucent fills, dark carved outline, punched patterns let lamp light through.
+  const HIDE = { robe: 'rgba(196,52,36,.78)', jade: 'rgba(46,128,92,.74)', indigo: 'rgba(42,62,118,.72)', skin: 'rgba(238,200,150,.55)', black: 'rgba(40,18,8,.92)' };
+  const figures = {
+    bai: { x: 390, y: 470, face: 1, robe: HIDE.robe, trim: HIDE.jade, hand: { x: 520, y: 330 } },
+    xu: { x: 660, y: 480, face: -1, robe: HIDE.indigo, trim: HIDE.robe, hand: { x: 560, y: 360 } },
+  };
+  const L1 = 62, L2 = 58;
+  // two-bone IK: shoulder → elbow → hand, elbow bends away from the body like a rod puppet
+  function solve(sx, sy, tx, ty, face) {
+    let dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy);
+    const max = L1 + L2 - 1; if (d > max) { dx *= max / d; dy *= max / d; d = max; }
+    const a = Math.atan2(dy, dx), cos = (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d);
+    const b = Math.acos(Math.max(-1, Math.min(1, cos))) * -face;
+    const ex = sx + Math.cos(a + b) * L1, ey = sy + Math.sin(a + b) * L1;
+    return { ex, ey, hx: sx + dx, hy: sy + dy };
+  }
+  function build(id) {
+    const f = figures[id], g = el('g', { 'data-figure-body': id }, layer);
+    const s = f.face;
+    // rods first: they sit between lamp and screen, so their shadows are thin and dark
+    f.rodBody = el('line', { class: 'rod' }, g); f.rodHand = el('line', { class: 'rod' }, g);
+    const body = el('g', {}, g); f.body = body;
+    // skirt with punched waves, robe with punched dots
+    el('path', { class: 'hide', fill: f.robe, d: `M${-46 * s} 0 Q${-30 * s} -70 ${-14 * s} -128 L${22 * s} -128 Q${38 * s} -70 ${54 * s} 0 Z`, mask: 'url(#leather-waves)' }, body);
+    el('path', { class: 'hide', fill: f.trim, d: `M${-40 * s} -8 Q${4 * s} -30 ${48 * s} -8 L${50 * s} 2 L${-44 * s} 2 Z` }, body);
+    el('path', { class: 'hide', fill: f.robe, d: `M${-18 * s} -128 Q${-30 * s} -170 ${-8 * s} -206 L${26 * s} -206 Q${34 * s} -168 ${26 * s} -128 Z`, mask: 'url(#leather-dots)' }, body);
+    el('path', { class: 'hide', fill: f.trim, d: `M${-8 * s} -206 L${26 * s} -206 L${30 * s} -196 L${-12 * s} -196 Z` }, body);
+    // head in profile: carved, the eye is a cut-out so light shows through
+    const head = el('g', { transform: `translate(${10 * s} -212)` }, body);
+    el('path', { class: 'hide', fill: HIDE.skin, d: `M${-10 * s} 0 C${-14 * s} -22 ${-6 * s} -40 ${10 * s} -42 C${22 * s} -42 ${26 * s} -30 ${24 * s} -22 L${30 * s} -16 L${24 * s} -12 C${22 * s} -4 ${16 * s} 0 ${8 * s} 2 Z` }, head);
+    el('path', { fill: '#ffe9b8', d: `M${12 * s} -26 l${7 * s} 2 l${-7 * s} 2 Z` }, head);
+    el('path', { class: 'hide', fill: HIDE.black, d: id === 'bai'
+      ? `M${-14 * s} -14 C${-22 * s} -40 ${-4 * s} -60 ${16 * s} -54 C${4 * s} -50 ${-2 * s} -36 ${-2 * s} -20 Z M${4 * s} -54 l${-6 * s} -22 l${10 * s} 14 l${4 * s} -18 l${2 * s} 22 Z`
+      : `M${-12 * s} -12 C${-18 * s} -36 ${-6 * s} -52 ${18 * s} -48 L${22 * s} -40 C${6 * s} -42 ${0} -30 ${-2 * s} -18 Z M${-10 * s} -40 L${-26 * s} -46 L${-24 * s} -38 Z` }, head);
+    // carved folds: the cutter's knife lines, not painted shading
+    for (const d of [`M${-4 * s} -120 Q${2 * s} -60 ${-16 * s} -6`, `M${16 * s} -120 Q${22 * s} -60 ${30 * s} -6`, `M${-6 * s} -196 Q${4 * s} -160 ${2 * s} -132`]) el('path', { class: 'fold', d }, body);
+    if (id === 'bai') { // flower crown with hanging beads
+      const crown = el('g', { transform: `translate(${10 * s} -212)` }, body);
+      for (let i = 0; i < 5; i++) { const a = -2.4 + i * .42; el('circle', { class: 'hide', fill: HIDE.jade, r: 4.2, cx: (Math.cos(a) * 30 + 4) * s, cy: Math.sin(a) * 30 - 38 }, crown); }
+      for (let i = 0; i < 4; i++) el('path', { fill: 'none', stroke: '#2a1208', 'stroke-width': 1.2, d: `M${(-14 + i * 5) * s} -30 v${14 + i * 3}` }, crown), el('circle', { fill: HIDE.robe, stroke: '#2a1208', r: 2.3, cx: (-14 + i * 5) * s, cy: -14 + i * 3 }, crown);
+    } else { // scholar's cap with two ribbons
+      const cap = el('g', { transform: `translate(${10 * s} -212)` }, body);
+      el('path', { class: 'hide', fill: HIDE.black, d: `M${-14 * s} -40 L${18 * s} -44 L${20 * s} -58 L${-10 * s} -56 Z` }, cap);
+      el('path', { class: 'sleeve', d: `M${-12 * s} -50 C${-34 * s} -46 ${-40 * s} -26 ${-52 * s} -12 L${-46 * s} -10 C${-34 * s} -24 ${-28 * s} -40 ${-12 * s} -44 Z` }, cap);
+    }
+    // back arm (static, hangs behind the robe)
+    el('path', { class: 'hide', fill: f.robe, d: `M${-10 * s} -190 Q${-36 * s} -150 ${-30 * s} -108 L${-18 * s} -108 Q${-22 * s} -150 ${4 * s} -186 Z`, opacity: '.85' }, body);
+    // jointed front arm: upper, fore, hand — each a separate leather piece riveted at the joint
+    f.upper = el('path', { class: 'hide', fill: f.robe }, g);
+    f.fore = el('path', { class: 'hide', fill: f.trim }, g);
+    f.palm = el('path', { class: 'hide', fill: HIDE.skin }, g);
+    f.sleeve = el('path', { class: 'sleeve' }, g);
+    f.r1 = el('circle', { class: 'rivet', r: 3.2 }, g); f.r2 = el('circle', { class: 'rivet', r: 3 }, g);
+    // the handle the puppeteer holds: draggable, focusable
+    const grip = el('g', { tabindex: '0', role: 'button', 'data-limb': id, 'aria-label': (id === 'bai' ? '白素贞' : '许仙') + '的手杆，方向键移动' }, g);
+    f.knob = el('circle', { class: 'knob', r: 26, 'pointer-events': 'all' }, grip); f.grip = grip;
+    f.g = g;
+  }
+  const limb = (x1, y1, x2, y2, w1, w2) => { const a = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(a), ny = Math.cos(a);
+    return `M${x1 + nx * w1} ${y1 + ny * w1} L${x2 + nx * w2} ${y2 + ny * w2} Q${x2 + Math.cos(a) * w2 * 1.6} ${y2 + Math.sin(a) * w2 * 1.6} ${x2 - nx * w2} ${y2 - ny * w2} L${x1 - nx * w1} ${y1 - ny * w1} Z`; };
+  function pose(id) {
+    const f = figures[id], s = f.face;
+    f.body.setAttribute('transform', `translate(${f.x} ${f.y})`);
+    const sx = f.x + 14 * s, sy = f.y - 188;
+    const { ex, ey, hx, hy } = solve(sx, sy, f.hand.x, f.hand.y, s);
+    f.hand.x = hx; f.hand.y = hy;
+    f.upper.setAttribute('d', limb(sx, sy, ex, ey, 11, 8));
+    f.fore.setAttribute('d', limb(ex, ey, hx, hy, 8, 6));
+    const a = Math.atan2(hy - ey, hx - ex);
+    f.palm.setAttribute('d', `M${hx} ${hy} l${Math.cos(a - .5) * 20} ${Math.sin(a - .5) * 20} l${Math.cos(a + .3) * 8} ${Math.sin(a + .3) * 8} l${Math.cos(a + .9) * 14} ${Math.sin(a + .9) * 14} Z`);
+    // water sleeve: hangs from the wrist and trails the hand's last movement
+    const sw = Math.sign(hx - ex) || s;
+    f.sleeve.setAttribute('d', `M${hx - 4} ${hy - 6} C${hx + sw * 26} ${hy + 30} ${hx + sw * 6} ${hy + 70} ${hx + sw * 30} ${hy + 104} L${hx + sw * 12} ${hy + 108} C${hx - sw * 10} ${hy + 70} ${hx + sw * 2} ${hy + 34} ${hx - 10} ${hy + 4} Z`);
+    f.r1.setAttribute('cx', sx); f.r1.setAttribute('cy', sy); f.r2.setAttribute('cx', ex); f.r2.setAttribute('cy', ey);
+    // rods run from the joint down past the screen edge, tilted toward the puppeteer
+    for (const [rod, x, y] of [[f.rodHand, hx, hy], [f.rodBody, f.x + 8 * s, f.y - 150]]) { rod.setAttribute('x1', x); rod.setAttribute('y1', y); rod.setAttribute('x2', x + (x - 500) * .18); rod.setAttribute('y2', 700); }
+    f.knob.setAttribute('cx', hx); f.knob.setAttribute('cy', hy + 4);
+  }
+  // willow scenery: a fixed leather cut pinned top-left, tendrils of punched leaves
+  const willow = document.getElementById('willow');
+  for (let k = 0; k < 6; k++) {
+    const x0 = 30 + k * 34, len = 150 + (k * 53) % 120, bend = 18 + k * 6;
+    el('path', { d: `M${x0} -10 Q${x0 + bend} ${len * .5} ${x0 + bend * .4} ${len}`, fill: 'none', stroke: '#2a1208', 'stroke-width': 1.6 }, willow);
+    for (let i = 1; i < 9; i++) { const t = i / 9, x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * (x0 + bend) + t * t * (x0 + bend * .4), y = (1 - t) * (1 - t) * -10 + 2 * (1 - t) * t * len * .5 + t * t * len;
+      el('ellipse', { class: 'willow', cx: x + (i % 2 ? 6 : -6), cy: y, rx: 3.2, ry: 10, transform: `rotate(${i % 2 ? -28 : 28} ${x + (i % 2 ? 6 : -6)} ${y})` }, willow); }
+  }
+  build('bai'); build('xu'); pose('bai'); pose('xu');
+
+  // pointer: drag a hand (IK) or the body (slides along the bridge)
+  let active = 'bai', drag = null;
+  const pt = (e) => { const p = stage.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(stage.getScreenCTM().inverse()); };
+  stage.addEventListener('pointerdown', (e) => {
+    const grip = e.target.closest('[data-limb]'), bodyG = e.target.closest('[data-figure-body]');
+    if (!grip && !bodyG) return;
+    const id = grip ? grip.dataset.limb : bodyG.dataset.figureBody; choose(id);
+    const p = pt(e); drag = { id, mode: grip ? 'hand' : 'body', dx: figures[id].x - p.x, hx: figures[id].hand.x - figures[id].x };
+    stage.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag) return; const f = figures[drag.id], p = pt(e);
+    if (drag.mode === 'hand') { f.hand.x = p.x; f.hand.y = p.y; }
+    else { const nx = Math.max(140, Math.min(860, p.x + drag.dx)); f.hand.x += nx - f.x; f.x = nx; }
+    pose(drag.id);
+  });
+  const end = () => { drag = null; }; stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+  stage.addEventListener('keydown', (e) => {
+    const grip = e.target.closest('[data-limb]'); if (!grip) return;
+    const d = { ArrowLeft: [-14, 0], ArrowRight: [14, 0], ArrowUp: [0, -14], ArrowDown: [0, 14] }[e.key]; if (!d) return;
+    const f = figures[grip.dataset.limb]; f.hand.x += d[0]; f.hand.y += d[1]; pose(grip.dataset.limb); e.preventDefault();
+  });
+  const pickButtons = [...document.querySelectorAll('[data-figure]')];
+  function choose(id) { active = id; for (const b of pickButtons) b.setAttribute('aria-pressed', String(b.dataset.figure === id)); layer.append(figures[id].g); }
+  for (const b of pickButtons) b.addEventListener('click', () => { choose(b.dataset.figure); figures[b.dataset.figure].grip.focus({ preventScroll: true }); });
+
+  // distance from the screen: the physics of a shadow puppet. Near = sharp, saturated, actual size; far = soft, grey, magnified.
+  function distance(v) {
+    const t = v / 100;
+    blur.setAttribute('stdDeviation', (0.4 + t * 9).toFixed(2));
+    const k = 1 + t * 0.28;
+    layer.setAttribute('transform', `translate(500 470) scale(${k.toFixed(3)}) translate(-500 -470)`);
+    layer.style.filter = `url(#throw) saturate(${(1 - t * .9).toFixed(2)})`;
+    layer.style.opacity = (1 - t * .32).toFixed(2);
+    read.textContent = t < .12 ? '贴幕 · 影子清晰' : t < .55 ? '半尺 · 边缘发虚' : '一尺 · 影大而灰';
+  }
+  gap.addEventListener('input', () => distance(+gap.value));
+  document.getElementById('press-near').addEventListener('click', () => { gap.value = 0; distance(0); });
+  document.getElementById('press-far').addEventListener('click', () => { gap.value = 100; distance(100); });
+  distance(+gap.value);
+
+  // oil-lamp flicker: low-frequency noise on one overlay's opacity only; frozen under reduced motion and offscreen
+  let raf = 0, visible = true;
+  const n = (t) => Math.sin(t * 1.7) * .5 + Math.sin(t * 4.3 + 1) * .3 + Math.sin(t * 11.1) * .2;
+  function flick(now) {
+    const t = now / 1000, v = n(t);
+    flame.style.opacity = (0.58 + v * 0.14).toFixed(3);
+    screen.style.setProperty('--lx', (46 + v * 1.6).toFixed(2) + '%');
+    raf = requestAnimationFrame(flick);
+  }
+  const run = () => { cancelAnimationFrame(raf); raf = 0; if (!reduce.matches && visible && !document.hidden) raf = requestAnimationFrame(flick); };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(screen);
+  document.addEventListener('visibilitychange', run); reduce.addEventListener('change', run); run();
+})();
+</script>
+</body>
+</html>

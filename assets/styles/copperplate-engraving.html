@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>钱塘观潮纪念券 · 雕版试印</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{color-scheme:light;--desk:#e4dccb;--rag:#f5efe1;--intaglio:#1e3a32;--intaglio-2:#3d5a50;--seal:#8f2d20;--ink:#1d2421;--muted:#53584f;--roman:"Playfair Display","Noto Serif SC",serif;--song:"Noto Serif SC","Songti SC",serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font:300 16px/1.8 var(--song)}
+:where(button,input):focus-visible{outline:2px solid var(--seal);outline-offset:4px}
+.bench{padding:clamp(16px,3vw,44px) clamp(14px,4vw,64px) 56px;display:grid;gap:22px}
+.slip{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;font:400 12px/1.4 var(--roman);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.slip b{font:700 13px var(--song);letter-spacing:.3em;color:var(--seal)}
+/* the note: rag paper, plate mark, guilloche frame, engraved vignette */
+.note{position:relative;width:min(100%,1320px);margin-inline:auto;aspect-ratio:2.08;rotate:-1.2deg;background:var(--rag);color:var(--intaglio);
+  box-shadow:0 1px 1px rgb(60 50 30/.25),0 24px 40px -22px rgb(60 50 30/.45);display:grid;grid-template-columns:27% 1fr 23%;grid-template-rows:15% 1fr 15%;padding:2.4%}
+.note::before{content:"";position:absolute;inset:1.1%;border:1px solid rgb(30 58 50/.18);box-shadow:inset 0 0 0 4px rgb(30 58 50/.04);pointer-events:none}
+.frame{position:absolute;inset:1.6%;width:96.8%;height:96.8%;pointer-events:none;overflow:visible}
+.frame path{fill:none;stroke:var(--intaglio);stroke-width:.55;vector-effect:non-scaling-stroke}
+.frame .rose path{stroke-width:.45}
+.head{grid-column:1/4;grid-row:1;display:flex;justify-content:space-between;align-items:center;padding:0 8%;position:relative;z-index:1}
+.head .bank{font:700 clamp(16px,2vw,30px)/1 var(--song);letter-spacing:.5em}
+.serial{font:400 clamp(12px,1.2vw,16px)/1 var(--roman);letter-spacing:.16em;color:var(--seal)}
+.vignette{grid-column:2;grid-row:2;position:relative;margin:0 2%;border:1px solid var(--intaglio);overflow:hidden;background:var(--rag);cursor:crosshair}
+.vignette canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.loupe{position:absolute;width:150px;height:150px;border-radius:50%;border:2px solid var(--intaglio);box-shadow:0 8px 22px rgb(30 40 30/.35),inset 0 0 0 5px rgb(245 239 225/.6);pointer-events:none;opacity:0;translate:-50% -50%;background:var(--rag);overflow:hidden}
+.loupe canvas{position:absolute;left:0;top:0;width:auto;height:auto}
+.vignette:hover .loupe.on{opacity:1}
+.left{grid-column:1;grid-row:2;display:grid;place-items:center;position:relative}
+/* taste-ignore: no-gradient-text-slop — the numeral is filled with engraved parallel lines (repeating hairlines), not a colour gradient */
+.left .numeral{font:900 clamp(90px,14vw,230px)/.78 var(--roman);color:var(--intaglio);-webkit-text-stroke:1px var(--intaglio);color:transparent;background:repeating-linear-gradient(0deg,var(--intaglio) 0 1.2px,transparent 1.2px 3.4px);-webkit-background-clip:text;background-clip:text}
+.left .yuan{font:700 clamp(30px,3.6vw,58px)/1 var(--song);letter-spacing:.2em;margin-top:6%}
+.right{grid-column:3;grid-row:2;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6%;position:relative;text-align:center}
+.right .title{writing-mode:vertical-rl;font:700 clamp(22px,2.6vw,42px)/1.3 var(--song);letter-spacing:.32em;margin:0}
+.seal{width:clamp(44px,4.6vw,72px);aspect-ratio:1;border:2px solid var(--seal);color:var(--seal);display:grid;place-items:center;font:700 clamp(13px,1.2vw,18px)/1.1 var(--song);rotate:6deg;opacity:.9}
+.foot{grid-column:1/4;grid-row:3;display:flex;justify-content:space-between;align-items:center;padding:0 8%;position:relative;z-index:1}
+.foot .en{font:italic 400 clamp(15px,1.4vw,20px)/1 var(--roman);letter-spacing:.06em}
+.micro{font:400 6.5px/1 var(--roman);letter-spacing:.06em;white-space:nowrap;overflow:hidden;max-width:38%;opacity:.8}
+/* the press: controls sit right under the plate they change */
+.press{width:min(100%,1320px);margin-inline:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px 28px;align-items:center;border-top:1px solid #b9ae98;padding-top:16px}
+.press button{min-height:48px;padding:0 22px;border:1px solid var(--intaglio);background:var(--intaglio);color:var(--rag);font:700 15px var(--song);letter-spacing:.2em;cursor:pointer}
+.press button:hover{background:var(--intaglio-2)}
+.pressure{display:grid;gap:2px}
+.pressure label{display:flex;justify-content:space-between;font-size:15px;color:var(--muted)}
+.pressure output,.count{font:400 15px var(--roman);color:var(--ink)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--intaglio)}
+.steps{width:min(100%,1320px);margin:26px auto 0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2.1fr);gap:8px 56px;counter-reset:s;align-items:start}
+.steps h2{grid-row:1/4;margin:0;font:700 clamp(28px,2.6vw,40px)/1.25 var(--song);letter-spacing:.06em;color:var(--intaglio);text-wrap:balance}
+.steps p{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:0 18px;align-items:baseline}
+.steps p{margin:0;padding-top:12px;border-top:2px solid var(--intaglio);font-size:15px;line-height:1.85;color:var(--muted);text-wrap:pretty}
+.steps b{display:block;font:700 20px/1.4 var(--song);color:var(--ink)}
+.steps b::before{counter-increment:s;content:counter(s,upper-roman) "　";font:700 16px var(--roman);color:var(--seal)}
+.fine{width:min(100%,1320px);margin:4px auto 0;font-size:12px;color:var(--muted)}
+@media(max-width:860px){
+  .note{aspect-ratio:auto;rotate:-.6deg;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;padding:20px 16px;gap:12px}
+  .frame{display:none}
+  .note::before{inset:6px;border:3px double rgb(30 58 50/.45)}
+  .head{grid-column:1/3;grid-row:1;padding:0 4px;flex-wrap:wrap;gap:6px}
+  .vignette{grid-column:1/3;grid-row:2;aspect-ratio:1.2;margin:0}
+  .left{grid-column:1;grid-row:3;place-items:start}.left .numeral{font-size:132px}.left .yuan{font-size:30px}
+  .right{grid-column:2;grid-row:3;flex-direction:row;justify-content:flex-end}.right .title{font-size:22px}
+  .foot{grid-column:1/3;grid-row:4;padding:0 4px}.micro{display:none}
+  .press{grid-template-columns:1fr auto}.press .pressure{grid-column:1/3;grid-row:2}
+  .steps{grid-template-columns:minmax(0,1fr);gap:18px}.steps h2{grid-row:auto}.steps p{grid-template-columns:3.6em minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.loupe{transition:none}}
+</style>
+</head>
+<body>
+<main class="bench">
+  <header class="slip"><b>雕版试印</b><span>Engraver’s proof · plate 3 of 3 · 示意作品</span></header>
+  <section class="note" id="note" data-guilloche data-set-piece aria-label="钱塘观潮纪念券试印样张">
+    <svg class="frame" id="frame" aria-hidden="true"></svg>
+    <div class="head"><span class="bank">钱塘观潮纪念券</span><span class="serial" id="serial">Nº 0427 · A</span></div>
+    <div class="left"><div><div class="numeral">1</div><div class="yuan">壹圆</div></div></div>
+    <figure class="vignette" id="vignette" data-burin>
+      <canvas id="plate" role="img" aria-label="铜版线刻：六和塔与江潮，全部由雕刻线组成"></canvas>
+      <div class="loupe" id="loupe" aria-hidden="true"><canvas id="lens"></canvas></div>
+    </figure>
+    <div class="right"><p class="title">六和塔下</p><div class="seal" aria-hidden="true">试<br>印</div></div>
+    <div class="foot"><span class="en">One Yuan · The Qiantang Bore</span><span class="micro" aria-hidden="true" id="micro"></span></div>
+  </section>
+  <div class="press">
+    <button type="button" id="pull">再印一张</button>
+    <div class="pressure"><label for="ink"><span>压印力 · 线有多粗</span><output id="ink-read" for="ink">中压</output></label><input id="ink" type="range" min="40" max="130" value="85"></div>
+    <output class="count" id="proof-state" aria-live="polite">第 1 印</output>
+  </div>
+  <div class="steps">
+    <h2>一张券，<br>三道工序。</h2>
+    <p><b>雕</b>雕刻刀在铜版上推出 V 形槽。刀走得深，槽就宽，印出来的线就粗——深浅全靠线的宽度，不靠灰色。</p>
+    <p><b>墨</b>整版抹墨，再用布和手掌把表面擦净，只有槽里留墨。所以线有微微的凸起，指尖摸得到。</p>
+    <p><b>压</b>湿过的棉纸压进槽里把墨吸出来，四周留下一圈版痕。每印一张，都和上一张有一点不同。</p>
+  </div>
+  <p class="fine">样张为程序生成的示意作品，并非流通货币。把指针移到画面上，可以用放大镜看雕刻线。</p>
+</main>
+<script>
+(() => {
+  const plate = document.getElementById('plate'), vig = document.getElementById('vignette'), lens = document.getElementById('lens'), loupe = document.getElementById('loupe');
+  const ink = document.getElementById('ink'), inkRead = document.getElementById('ink-read'), state = document.getElementById('proof-state');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const INK = '#1e3a32';
+  /* ── guilloche: hypotrochoid rosettes and phase-shifted wave bands, all one hairline ── */
+  const frame = document.getElementById('frame');
+  function rosette(cx, cy, R, r, d, turns, sx = 1) { let p = ''; for (let i = 0; i <= 720 * turns; i++) { const t = i / 720 * Math.PI * 2; const x = (R - r) * Math.cos(t) + d * Math.cos((R - r) / r * t), y = (R - r) * Math.sin(t) - d * Math.sin((R - r) / r * t); p += (i ? 'L' : 'M') + (cx + x * sx).toFixed(1) + ' ' + (cy + y).toFixed(1); } return `<path d="${p}"/>`; }
+  function band(x0, y0, x1, y1, lines, amp, waves) { let out = ''; const len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+    for (let k = 0; k < lines; k++) { let p = ''; const ph = k / lines * Math.PI; for (let i = 0; i <= 240; i++) { const s = i / 240, w = Math.sin(s * waves * Math.PI * 2 + ph) * amp * Math.sin(ph + .3); const x = x0 + ux * len * s - uy * w, y = y0 + uy * len * s + ux * w; p += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } out += `<path d="${p}"/>`; } return out; }
+  function drawFrame() {
+    const W = frame.clientWidth, H = frame.clientHeight; if (!W || !H) return;
+    frame.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const m = 12, a = Math.max(4, H * .014), rr = Math.min(H * .2, W * .085), cy = H / 2, cxL = W * .135, cxR = W * .868;
+    frame.innerHTML = band(m * 2, m, W - m * 2, m, 7, a, Math.round(W / 22)) + band(m * 2, H - m, W - m * 2, H - m, 7, a, Math.round(W / 22)) + band(m, m * 2, m, H - m * 2, 6, a * .9, Math.round(H / 22)) + band(W - m, m * 2, W - m, H - m * 2, 6, a * .9, Math.round(H / 22))
+      + (W > 600 ? `<g class="rose">${rosette(cxL, cy, rr, rr / 4, rr * .37, 1)}${rosette(cxL, cy, rr * .76, rr * .152, rr * .33, 1)}${rosette(cxR, cy, rr * .92, rr * .23, rr * .33, 1)}${rosette(cxR, cy, rr * .63, rr * .12, rr * .28, 1)}</g>` : '');
+  }
+  new ResizeObserver(drawFrame).observe(frame); drawFrame();
+  document.getElementById('micro').textContent = 'QIANTANG·TIDAL·BORE·COMMEMORATIVE·PROOF·'.repeat(6);
+
+  /* ── the engraving: every tone is a line WIDTH, never a grey ── */
+  let s = 3; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // pagoda: seven tiers, light from the left
+  function pagoda(x, y, w, h) {
+    const cx = w * .62, base = h * .64, tierH = h * .07, tiers = 7;
+    for (let i = 0; i < tiers; i++) {
+      const top = base - (i + 1) * tierH, bw = w * (.12 - i * .009), rw = bw * 1.55;
+      const roofY = top + tierH * .18;
+      // upturned roof: a curved band; underside darker
+      const dx = Math.abs(x - cx), lift = (dx / rw) ** 2 * tierH * .32;
+      if (dx < rw && y > roofY - tierH * .14 - lift && y < roofY + tierH * .14 - lift * .6) return { t: .92, a: .55, k: 'roof' };
+      if (dx < bw && y >= roofY + tierH * .14 && y < top + tierH) { const side = (x - cx) / bw; const t = side < -.3 ? .3 : side < .3 ? .55 : .86; const win = Math.abs(side) < .18 && (y - roofY) / tierH > .42 && (y - roofY) / tierH < .8; return { t: win ? .98 : t, a: Math.PI / 2, k: 'body' }; }
+    }
+    const spire = base - tiers * tierH; if (Math.abs(x - cx) < w * .006 && y > spire - h * .07 && y < spire) return { t: .9, a: Math.PI / 2, k: 'body' };
+    return null;
+  }
+  function tone(x, y, w, h) {
+    const sea = h * .7, hill = h * (.66 + .05 * Math.sin(x / w * 5.2 + 1)) - (x > w * .46 && x < w * .8 ? h * .06 * Math.sin((x / w - .46) / .34 * Math.PI) : 0);
+    const p = pagoda(x, y, w, h); if (p) return p;
+    if (y < hill && y < sea) { const cloud = Math.sin(x / w * 7 + y / h * 3) * .5 + Math.sin(x / w * 13 - y / h * 9) * .3; return { t: clamp(.08 + (1 - y / h) * .62 - Math.max(0, cloud) * .5, 0, 1), a: 0, k: 'sky' }; }
+    if (y < sea) { const t = .62 + .12 * Math.sin(x / w * 40 + y / h * 6) + (x / w) * .3; return { t: clamp(t, 0, 1), a: -.62, k: 'hill' }; }
+    // the bore: a white crest rolling right-to-left, darker troughs behind it
+    const crest = sea + h * .06 + Math.sin(x / w * 9) * h * .012, dy = y - crest;
+    if (Math.abs(dy) < h * .012) return { t: .02, a: .05, k: 'foam' };
+    const wave = Math.sin(x / w * 26 + y / h * 60) * .5 + .5;
+    return { t: clamp((dy < 0 ? .34 : .5 + (y - crest) / (h - crest) * .32) + wave * .22, 0, 1), a: .05 + Math.sin(x / w * 6) * .06, k: 'sea' };
+  }
+  // collect burin strokes: for each angle family, parallel lines; a stroke starts and ends where the tone vanishes
+  function engrave(w, h) {
+    const strokes = [], SP = Math.max(3.1, w / 200), STEP = 1.4;
+    const families = [['sky', 0], ['hill', -.62], ['sea', .05], ['foam', .05], ['roof', .55], ['body', Math.PI / 2]];
+    for (const [kind, ang] of families) {
+      const ca = Math.cos(ang), sa = Math.sin(ang), diag = Math.hypot(w, h), sp = kind === 'body' ? SP * .8 : kind === 'sky' ? SP * 1.15 : SP;
+      for (let d = -diag; d < diag; d += sp) {
+        let cur = null;
+        for (let t = -diag; t <= diag; t += STEP) {
+          const x = w / 2 + ca * t - sa * d, y = h / 2 + sa * t + ca * d;
+          const inside = x >= 0 && y >= 0 && x <= w && y <= h; const T = inside ? tone(x, y, w, h) : null;
+          const on = T && T.k === kind && T.t > .07;
+          if (on) { const lw = sp * .82 * Math.pow(T.t, 1.12) * (.92 + rnd() * .16); (cur ||= { pts: [], a: ang }).pts.push(x, y, lw); }
+          if ((!on || t + STEP > diag) && cur) { if (cur.pts.length > 6) strokes.push(cur); cur = null; }
+        }
+      }
+    }
+    return { strokes, sp: SP, ang: families };
+  }
+  function strokePath(st, k, ctx) {
+    const p = st.pts, nx = -Math.sin(st.a) * .5 * k, ny = Math.cos(st.a) * .5 * k; ctx.beginPath();
+    for (let i = 0; i < p.length; i += 3) ctx.lineTo(p[i] + nx * p[i + 2], p[i + 1] + ny * p[i + 2]);
+    for (let i = p.length - 3; i >= 0; i -= 3) ctx.lineTo(p[i] - nx * p[i + 2], p[i + 1] - ny * p[i + 2]);
+    ctx.closePath(); ctx.fill();
+  }
+  let cache = null, pressure = +ink.value / 100, pulled = 1, anim = 0;
+  function render(limit = Infinity) {
+    const r = vig.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width), h = Math.round(r.height);
+    if (!w || !h) return;
+    if (!cache || cache.w !== w || cache.h !== h) cache = { w, h, ...engrave(w, h) };
+    plate.width = w * dpr; plate.height = h * dpr; const c = plate.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = '#f5efe1'; c.fillRect(0, 0, w, h); c.fillStyle = INK;
+    const n = Math.min(limit, cache.strokes.length);
+    for (let i = 0; i < n; i++) strokePath(cache.strokes[i], pressure, c);
+    if (limit >= cache.strokes.length) paintLens();
+  }
+  function paintLens() { const k = 3, w = cache.w, h = cache.h; lens.width = w * k; lens.height = h * k; lens.style.width = w * k + 'px'; lens.style.height = h * k + 'px';
+    const c = lens.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = '#f5efe1'; c.fillRect(0, 0, w, h); c.fillStyle = INK; for (const st of cache.strokes) strokePath(st, pressure, c); }
+  // burin reveal: strokes are cut in the order the engraver would — sky, hill, sea, roofs, tower
+  function pull() {
+    cancelAnimationFrame(anim); pulled++; state.textContent = `第 ${pulled} 印`;
+    document.getElementById('serial').textContent = `Nº ${String(426 + pulled).padStart(4, '0')} · A`;
+    if (reduce.matches) { render(); return; }
+    const total = cache.strokes.length, t0 = performance.now(), dur = 1700;
+    const tick = (now) => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); render(Math.floor(total * e)); if (p < 1) anim = requestAnimationFrame(tick); };
+    anim = requestAnimationFrame(tick);
+  }
+  document.getElementById('pull').addEventListener('click', pull);
+  ink.addEventListener('input', () => { pressure = +ink.value / 100; inkRead.textContent = pressure < .65 ? '轻压 · 线细而浅' : pressure < 1.05 ? '中压' : '重压 · 线粗而黑'; render(); });
+  // loupe: 3× view of the same strokes under the pointer
+  vig.addEventListener('pointermove', (e) => { const r = vig.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; loupe.classList.add('on'); loupe.style.left = x + 'px'; loupe.style.top = y + 'px'; lens.style.left = (75 - x * 3) + 'px'; lens.style.top = (75 - y * 3) + 'px'; });
+  vig.addEventListener('pointerleave', () => loupe.classList.remove('on'));
+  new ResizeObserver(() => { cache = null; render(); }).observe(vig);
+  reduce.addEventListener('change', () => { cancelAnimationFrame(anim); render(); });
+})();
+</script>
+</body>
+</html>

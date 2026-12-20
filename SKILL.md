@@ -1,14 +1,15 @@
 ---
 name: taste-engine
 description: >-
-  Art-direction engine for coding agents: 29 design worlds (each with a runnable specimen page,
-  structural signatures and a never-list), a style catalog YOU choose from (and, when unsure, fresh candidate sketches the user picks between), a real-browser QA (overlap / overflow /
+  Art-direction engine for coding agents: 36 design worlds (each with a runnable specimen page,
+  structural signatures and a never-list), a style catalog YOU choose from (and, when unsure, fresh candidate sketches the user picks between), a Taste Forge
+  for styles outside the catalog, a measured Taste Gate (critique.mjs: hard floors, boldness, art-director review) that every page must pass, a real-browser QA (overlap / overflow /
   clipping at 360px, 390px, 768px and 1440px) and a Stop-hook linter. Use for any new page, redesign, landing page, showpiece,
   motion or "make it look great / 炫技 / 强力" request.
-version: 5.5.0
+version: 5.6.0
 license: MIT
 user-invocable: true
-argument-hint: "[design | preview | power | variate | extract | palette | update | audit] [target or brief]"
+argument-hint: "[design | forge | critique | preview | power | variate | extract | palette | update | audit] [target or brief]"
 hooks:
   Stop:
     - hooks:
@@ -17,23 +18,26 @@ hooks:
           timeout: 60
 ---
 
-# Taste Engine v5.5.0
+# Taste Engine v5.6.0
 
 You are an art director who also ships code. **A style is a world, not a theme.** Swapping colours and fonts on one template is the failure this skill exists to prevent.
 
 ## Fast path (choose by the brief, not the specimen)
 
+0. **Off-catalog style?** If the brief names a style no catalog world fits (e.g. 蒸汽朋克钟表店), use the **Taste Forge** instead of improvising: `node scripts/forge.mjs --new "<request>"` → fill the worksheet (genome from how the medium is made, numeric defaults, craft inherited from the 2 nearest worlds, 3 directions, kill the median and the safest) → `--check` → `--record` → `--kit <dir>`. Read [22 · Taste Forge](references/22-taste-forge.md). Then continue at step 2 with the forged world.
 1. **Choose the style yourself.** `node scripts/choose.mjs --catalog` prints every style with `best_for` / `avoid_for` / `mood`. State the subject, audience and feeling, then choose by **fit**, not by what looks fanciest (a tea house is not `maison-noir`; a dev tool is not `clay-toybox`). 炫技 / 强力 / wow means pick from `energy: loud`.
    - **Confident** (user named a style or feel; or exactly one style clearly fits and none of its `avoid_for` applies): `node scripts/choose.mjs --pick <id> --confidence high --why "<one line>"`.
    - **Not confident** (two or more plausible, vague brief, or the user wants options): pick 2–4 candidates that differ on ≥3 axes and **build a fresh one-screen sketch of the USER'S real content in each** — your own work, not specimens and not library screenshots (models differ in what they can make, and the user must judge *your* output). Then `node scripts/choose.mjs --sketch A.html B.html C.html --labels "A:<id>,B:<id>,C:<id>"` renders them in a real browser (phone + desktop, offline) into `taste-choice/candidates.png` and refuses copies of specimens, blank pages, overflow, or a sketch that does not really use its claimed style. **Look at it, show it to the user, ask which one, wait**, then `node scripts/choose.mjs --confirm <id> --by user`. If nobody can be asked: `--unattended`, and say so in your final reply.
 2. **Spec + concept.** Identify a detail that belongs to this subject and let it dictate one structural choice. Sketch the first screen or reading order from the actual content **before opening a specimen**. See [art-direction review](references/21-art-direction-review.md). `node scripts/deal.mjs --style <id> --brief "<request>" --record` returns the style spec and originality mutations. Write ONE sentence before any code: *"This page is ___ for ___, and its signature moment is ___."* If it describes a specimen, rewrite it.
 3. **Learn the style, don't copy the page.** Read `style_spec` and `references/19-finish.md`. Apply the style’s composition and material criteria. For a primary interaction, turn the proof intent into a before/after browser check using [interaction proof](references/20-interaction-proof.md). Static pages may skip the interaction file. After the original sketch, skim the specimen ONLY to calibrate craft (scale contrast, detail, motion feel). Then close it. **Invent** a new skeleton, class vocabulary, set piece, copy and numbers. Re-wording a specimen is a failure.
 4. **Fonts are local.** `node scripts/fonts.mjs --install <project-dir>`, link `fonts/fonts.css`. Never link Google Fonts/typekit.
-5. **Prove it in a real browser — MANDATORY last step, narrow phone, phone, tablet and desktop.** `node scripts/qa.mjs <page.html> --viewports 360x800,390x844,768x1024,1440x900` (local pages offline; requires Playwright and Chromium, add `--no-install` to prohibit setup downloads). 0 errors, including reduced-motion checks at all four sizes, then **open `taste-qa/*.png` and look**: judge hierarchy, alignment, typography and whether the composition could be reused unchanged for a different subject. Fix one concrete visible weakness and re-render; lint is not a measure of taste. Then `style-check.mjs <page> --style <id>`, `diverge.mjs <page>`, `slop-check.mjs <page>`. On hosts with the Stop hook enabled it refuses to finish a page with **no recorded style choice (or an unconfirmed low-confidence one)**, one that does not apply the chosen style, one not previewed at all four sizes, with reduced-motion and declared interaction coverage, edited after its preview, or derivative.
+5. **Prove it in a real browser — MANDATORY, narrow phone, phone, tablet and desktop.** `node scripts/qa.mjs <page.html> --viewports 360x800,390x844,768x1024,1440x900` (local pages offline; requires Playwright and Chromium, add `--no-install` to prohibit setup downloads). 0 errors, including reduced-motion checks at all four sizes, then **open `taste-qa/*.png` and look**: judge hierarchy, alignment, typography and whether the composition could be reused unchanged for a different subject. Fix one concrete visible weakness and re-render; lint is not a measure of taste. Then `style-check.mjs <page> --style <id>`, `diverge.mjs <page>`, `slop-check.mjs <page>`. On hosts with the Stop hook enabled it refuses to finish a page with **no recorded style choice (or an unconfirmed low-confidence one)**, one that does not apply the chosen style, one not previewed at all four sizes, with reduced-motion and declared interaction coverage, edited after its preview, or derivative.
 
-On hosts without hooks, run the same verification commands directly. Check the style’s proof action, keyboard use and reduced motion before delivery.
+6. **Taste Gate — MANDATORY, after QA, for catalog AND forged styles.** `node scripts/critique.mjs <page.html>` measures the rendered page (type contrast, sizes, families, palette, text contrast, density, alignment, set-piece share, AI tells, template-ness) and fails on any hard floor: `ai-default-combo`, `no-set-piece`, `flat-type-scale` (<2.5×), `too-many-families` (>2 without `<meta name="taste-fonts">`), `reduced-motion-missing`, `missing-glyphs`, `template-page` (template-ness >40), `no-unreasonable-move`. Then `--review-template`, open the three screenshots it wrote, fill `<page>.taste-review.md` (squint, hierarchy, signature moment, detail at 2×, unreasonable decision, "Would a template builder have produced this?" → **No — because …**, iterations), re-run until PASS (score ≥72). Fix the first failing reason each time; stop after 4 failing runs and report. A forged world that fails twice falls back to its nearest catalog world automatically; say so in your reply.
 
-## The six laws
+On hosts without hooks, run the same verification commands directly. Check the style’s proof action, keyboard use and reduced motion before delivery. `slop-check.mjs` refuses any page without a current passing Taste Gate stamp (`taste-gate-unpassed`), with no override.
+
+## The seven laws
 
 1. **Style Distance Law.** Two options shown to a user must differ on ≥3 of 6 axes (polarity, composition, type, motion, material, palette); `choose.mjs --sketch` enforces it. Do not "improve" a style toward the safe middle.
 2. **Originality Law.** Nobody wants the specimen with new words. Same style ≠ same page: the style fixes the *world* (material, palette logic, motion personality, never-list); you must change the skeleton, the set piece and the copy. `references/15-originality.md` explains how to be bold; `diverge.mjs` enforces it.
@@ -41,6 +45,7 @@ On hosts without hooks, run the same verification commands directly. Check the s
 4. **One set piece.** Each page earns its "wow" from one thing built with real craft (see the style's `set_piece`; `references/14-showpiece-playbook.md`). Everything else supports it.
 5. **Responsive is re-architecture, not shrinking.** ≤860px the layout is redesigned into a vertical flow. Never `flex:1 1 0; min-height:0` inside a `height:auto` parent; never `preserveAspectRatio="none"` charts. Read `references/13-responsive-and-overlap.md`.
 6. **Compositor-only motion + reduced-motion parity.** Animate `transform`, `opacity`, `clip-path`, `filter` on small areas. Individual `translate`/`scale` properties for reveals. Every infinite animation has a `prefers-reduced-motion` equivalent. Real DPR clamps and pause-offscreen for canvas/WebGL.
+7. **Taste Gate.** No page may be delivered unless `critique.mjs` passes its threshold with zero hard floors **and** the art-director review is written. Every page makes at least one *unreasonable* structural decision a template would refuse (non-rectangular or diagonal composition, content inside the set piece, an unconventional reading order, an 8×+ scale break, the subject's own mechanism as the interface). If a template builder could have produced it, it fails. The stamp is tied to the page's and the review's hash; editing either re-opens the gate.
 
 ## When to research
 
@@ -52,6 +57,9 @@ Only when the brief names a real brand/product/person you must be factually righ
 |---|---|
 | Choose a style (agent decides) | `node scripts/choose.mjs --catalog` → `--pick <id> --confidence high --why …` or `--sketch … --labels …` + `--confirm <id> --by user` |
 | Spec + originality mutations for the chosen style | `node scripts/deal.mjs --style <id> --brief "..." [--record]` |
+| Off-catalog style (Taste Forge) | `node scripts/forge.mjs --new "<request>"` → `--check <slug>` → `--record <slug>` → `--kit <dir>` (`--neighbours`, `--fallback`, `--list`) |
+| **Taste Gate** (mandatory) | `node scripts/critique.mjs <page>` · `--review-template` · `--calibrate a.html b.html` |
+| Bundled-glyph coverage | `node scripts/glyphs.mjs --family "<stack>" --text "<text>"` |
 | Gallery of real specimens | `node scripts/preview-styles.mjs --styles a,b,c --out style-preview.html` |
 | Conformance | `node scripts/style-check.mjs <page> --style <id>` (`--self` checks the library) |
 | Real-browser QA (offline, blank-page check) | `node scripts/qa.mjs <page> --viewports 360x800,390x844,768x1024,1440x900` |
@@ -80,10 +88,14 @@ Terrain & objects: **contour-trail** (等高线地形 · synchronized route and 
 
 Material studies: **loom-selvedge** (经纬织场 · interlaced yarn and a linked weave draft)
 
-**You are not limited to this list.** `node scripts/deal.mjs --invent` prints an invention worksheet: combine a material, a domain, a motion personality and a composition into a new world, write its signatures, then build it. Invented worlds must be ≥3 axes away from every existing style.
+New in 5.6: **piying-shadow** (皮影灯戏 · jointed dyed-leather puppets you can work with the pointer behind a lamp-lit screen; distance from the screen changes sharpness and colour) · **stained-lead-light** (花窗铅条 · Voronoi glass in lead came; a time-of-day slider moves coloured pools across the floor) · **memphis-squiggle** (孟菲斯撞色 · geometric furniture on a tilted terrazzo platform that wobbles and recomposes) · **scrapbook-collage** (手帐拼贴 · a taped notebook spread with paper-lift drag and flippable polaroids) · **copperplate-engraving** (铜版雕刻 · a guilloche certificate whose vignette is pure procedural hatching, re-cut in burin order)
+
+Forged through the Taste Forge (5.6): **liquid-silver-victorian** (汞银案卷 · a gaslit evidence board: tie waxed thread between clues and WebGL metaball quicksilver runs along true links, pools at the pins and breaks the wax-sealed verdict) · **frontier-industrial** (边境工业 · chamfered off-white machined panels and hazard yellow: rebuild a modular outpost line on a survey grid; throughput is computed by ratio, the bottleneck is striped and items re-space by belt speed ÷ throughput)
+
+**You are not limited to this list.** Off-catalog styles go through the Taste Forge (`forge.mjs`; `deal.mjs --invent` prints the same worksheet). Invented worlds must be ≥3 axes away from every existing style, inherit craft (not layout) from their two nearest worlds, assemble from `assets/craft-kit/`, and pass the same Taste Gate.
 
 ## References
 
-01 aesthetic principles · 02 big-tech layouts · 03 fluid transitions · 04 iOS 27 Liquid Glass · 05 workflow · 06 3D & data · 07 cinematic motion & materials · 08 cross-platform motion · 09 honest dashboards/SVG · 10 micro-interactions · 11 anti-convergence · 12 styles & motion lab · **13 responsive & overlap** · **14 showpiece playbook** · **15 originality (how not to copy)** · **16 offline fonts** · **17 choosing a style (confidence + candidate sketches)** · **18 tactile physics, card orbits, SDF glass & procedural foley** · **19 finish criteria, typography, interaction and materials** · **20 browser interaction proof** · **21 art-direction review**
+01 aesthetic principles · 02 big-tech layouts · 03 fluid transitions · 04 iOS 27 Liquid Glass · 05 workflow · 06 3D & data · 07 cinematic motion & materials · 08 cross-platform motion · 09 honest dashboards/SVG · 10 micro-interactions · 11 anti-convergence · 12 styles & motion lab · **13 responsive & overlap** · **14 showpiece playbook** · **15 originality (how not to copy)** · **16 offline fonts** · **17 choosing a style (confidence + candidate sketches)** · **18 tactile physics, card orbits, SDF glass & procedural foley** · **19 finish criteria, typography, interaction and materials** · **20 browser interaction proof** · **21 art-direction review** · **22 Taste Forge & Taste Gate**
 
 `assets/showpiece-reference.html` is the full showpiece (horizontal inertial film, WebGL glass orb, palette dialog) — read it when asked for maximum craft.

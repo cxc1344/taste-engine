@@ -1,0 +1,6 @@
+{
+  "label": "再印一张：雕刻线按刀序重新压出，印次前进",
+  "action": { "type": "click", "selector": "#pull" },
+  "before": "第 1 印",
+  "expect": { "selector": "#proof-state", "state": "text", "value": "第 2 印" }
+}

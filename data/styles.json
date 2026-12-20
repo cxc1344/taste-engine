@@ -1,6 +1,6 @@
 {
- "version": "5.5.0",
- "count": 29,
+ "version": "5.6.0",
+ "count": 36,
  "styles": [
   {
    "id": "broadsheet-gazette",
@@ -2140,6 +2140,534 @@
     "composition": "让布幅和组织工位共用一条竖织边，让左侧馆签紧贴其下的读线顺序；远看先辨认布样和大标题，不要做卡片排列",
     "material": "用同一个经纬判断生成近景织物与组织图；底层纱留接触阴影，光沿纤维走，梭动作后保持材料静止",
     "proof": "只切换织法不换色，平纹呈棋盘、斜纹出现连续斜向浮长、缎纹只在稀疏交点打断经线；键盘逐项切换并确认减弱动效仍同步"
+   }
+  },
+  {
+   "id": "piying-shadow",
+   "archetype": "piying-shadow",
+   "name": "皮影灯戏",
+   "en": "Piying Shadow Theatre",
+   "category": "东方",
+   "polarity": "dark",
+   "bg": "#140C09",
+   "surface": "#F2C37C",
+   "surfaceInk": "#3A1708",
+   "ink": "#EFE2C8",
+   "muted": "#C4AB88",
+   "accent": "#C8402A",
+   "border": "#6B3D25",
+   "radius": "0px",
+   "displayFont": "Noto Serif SC, Songti SC, serif",
+   "bodyFont": "Noto Sans SC, system-ui, sans-serif",
+   "navTopology": "没有导航条：戏班名与年份是一条刻在木框外的细戏签，戏单就是页面的索引",
+   "heroAnatomy": "第一屏几乎全给一块被油灯照亮的白布幕：牛皮影人、桥与柳都钉在幕上；右侧是竖排的两列大戏名和操影台",
+   "gridGrammar": "木框里的幕是唯一的舞台，文字只住在幕外的戏单栏；竖排标题按列读，戏单按日期一行一场",
+   "motion": "只有灯焰在低频跳动；影人只在被操纵时动，松手即停；离幕距离改变的是模糊、放大与褪色，不是位移动画",
+   "artType": "竖排宋体大戏名（两列）+ 黑体小字戏单；幕上的折名用竖排宋体，像投在布上的影子",
+   "vibe": "暖、旧、手艺、可以亲手玩",
+   "world": "陇东一个灯影社的一出折子戏：一盏油灯、一幅白布、两张染色牛皮人",
+   "material": "半透明染色牛皮：透光的朱、靛、绿，雕镂的菱格与水波纹让灯光漏过去；关节铆钉、细竹签",
+   "set_piece": "可以用指针拖动、键盘挪动的关节影人（两段臂反向运动学），以及会改变影子清晰度与颜色的“离幕距离”",
+   "voice": "戏班口吻，短句，先说怎么演，再说什么时候演",
+   "fingerprint": {
+    "polarity": "dark",
+    "composition": "lit-screen-stage",
+    "type": "vertical-playbill-song",
+    "motion": "rod-puppetry",
+    "material": "dyed-translucent-hide",
+    "palette": "lamp-amber-cinnabar"
+   },
+   "signatures": [
+    {
+     "id": "screen",
+     "label": "油灯照亮的布幕",
+     "test": "data-lamp-screen"
+    },
+    {
+     "id": "ik",
+     "label": "关节影人的两段臂求解",
+     "test": "function solve\\([\\s\\S]*Math\\.acos\\("
+    },
+    {
+     "id": "punch",
+     "label": "牛皮雕镂透光",
+     "test": "leather-(?:dots|waves)"
+    },
+    {
+     "id": "throw",
+     "label": "离幕距离改变影子",
+     "test": "throw-blur"
+    }
+   ],
+   "never": [
+    "影人做成不透明的剪影黑块",
+    "幕上用渐变卡片或圆角面板",
+    "自动播放的整段动画（影人只在被操纵时动）",
+    "横排通栏导航条"
+   ],
+   "mobile": "戏名两列竖排在最上，紧接一块 4:5 的布幕；操影按钮与距离滑杆放在幕下第一屏可及处，戏单在后",
+   "specimen": "assets/styles/piying-shadow.html",
+   "energy": "loud",
+   "best_for": "非遗与传统戏曲、民间工艺展、儿童互动读物、节庆活动页、剧团与演出票务",
+   "avoid_for": "企业后台、数据报表、需要冷静中性语气的金融或医疗页面",
+   "mood": "油灯下的布幕，暖、旧、带一点烟火气",
+   "finish": {
+    "composition": "让布幕在远看时占据大半个首屏，竖排戏名与幕的边框共用一条对齐线；文字只放在幕外或像折名一样投在幕上",
+    "material": "影人是半透明的染色皮：朱、靛、绿各自透光，雕镂处漏出灯色；轮廓深褐、关节铆钉清楚；离幕越远越模糊越灰越大",
+    "proof": "点“离幕一尺”后影子变大变虚变灰、读数变成“一尺 · 影大而灰”；键盘聚焦手杆可用方向键挪动；减弱动效时灯焰不跳但影人仍可操纵"
+   }
+  },
+  {
+   "id": "stained-lead-light",
+   "archetype": "stained-lead-light",
+   "name": "花窗铅条",
+   "en": "Stained Lead Light",
+   "category": "光与材质",
+   "polarity": "dark",
+   "bg": "#1D1A18",
+   "surface": "#2B2623",
+   "ink": "#ECE3D3",
+   "muted": "#B3A796",
+   "accent": "#E3A83B",
+   "border": "#4A423B",
+   "radius": "0px",
+   "displayFont": "Noto Serif SC, Cormorant Garamond, serif",
+   "bodyFont": "Noto Serif SC, Songti SC, serif",
+   "navTopology": "没有导航：一行刻在石上的档案编号，其他一切都在石墙和铭文里",
+   "heroAnatomy": "整屏是幽暗的石砌中殿：双尖拱和一只玫瑰窗嵌在墙里，彩色光斑落在前景石地上；铭文、档案与时刻控件刻在右侧石面",
+   "gridGrammar": "窗与地面上的光斑构成一条从墙到观者的纵深轴；文字是一块石刻铭文栏，不用卡片",
+   "motion": "没有自动运动；只有拨动时刻时，玻璃亮度、光柱和地上的光斑一起随太阳角度改变",
+   "artType": "宋体大字标题配斜体衬线英文副题；档案用小号宋体与斜体条目名",
+   "vibe": "肃静、发光、手工的精确",
+   "world": "一座朝东礼拜堂花窗的修复档案：两扇尖拱、一只玫瑰窗、二百多片手吹玻璃",
+   "material": "手吹圆筒玻璃（厚薄不匀、拉纹、气泡）、H 形铅条与焊点、横向铁撑条；石墙与石地只反射透过玻璃的光",
+   "set_piece": "由维诺图切分、铅条扣住的花窗，时刻滑杆驱动太阳高度：玻璃亮度、光柱与投在地上的彩色光斑一起变化",
+   "voice": "修复师的档案语气：材料、朝向、做法，平实而具体",
+   "fingerprint": {
+    "polarity": "dark",
+    "composition": "lancet-arch-nave",
+    "type": "lapidary-cormorant",
+    "motion": "sun-arc-scrub",
+    "material": "lead-came-glass",
+    "palette": "cathedral-jewel"
+   },
+   "signatures": [
+    {
+     "id": "came",
+     "label": "铅条花窗画布",
+     "test": "data-lead-came"
+    },
+    {
+     "id": "cells",
+     "label": "维诺图切片",
+     "test": "function voronoi\\("
+    },
+    {
+     "id": "saddle",
+     "label": "铁撑条",
+     "test": "saddle"
+    },
+    {
+     "id": "sun",
+     "label": "太阳角度模型",
+     "test": "function sun\\(min\\)"
+    }
+   ],
+   "never": [
+    "彩虹渐变冒充彩色玻璃",
+    "玻璃卡片或毛玻璃面板",
+    "自动轮播的时间动画",
+    "没有铅条的平涂色块"
+   ],
+   "mobile": "标题一行在上，窗与地面占 74svh，时刻滑杆紧贴在下方第一屏内；档案与铭文随后",
+   "specimen": "assets/styles/stained-lead-light.html",
+   "energy": "loud",
+   "best_for": "建筑与文保档案、博物馆展陈、光与色彩主题、宗教或历史建筑导览、玻璃与手工艺品牌",
+   "avoid_for": "高密度后台、需要明亮白底的电商、与光线无关的快速表单",
+   "mood": "幽暗石殿里的一扇亮窗，安静但饱和",
+   "finish": {
+    "composition": "窗与地上的光斑必须在远看时连成一条纵深线；铭文栏与窗之间留出足够的石面暗区",
+    "material": "每片玻璃有厚薄梯度、拉纹和气泡；铅条有暗面和一道钝的高光，交点有焊点；光斑由同一张玻璃图模糊、投影而来，不另画",
+    "proof": "把时刻拖到 18:00：东窗失去直射，地上光斑消失、读数变成“18:00 · 东窗背光，只剩漫射”；方向键逐 15 分钟移动并同步太阳弧线"
+   }
+  },
+  {
+   "id": "memphis-squiggle",
+   "archetype": "memphis-squiggle",
+   "name": "孟菲斯撞色",
+   "en": "Memphis Squiggle",
+   "category": "潮流",
+   "polarity": "chromatic",
+   "bg": "#FFF3E6",
+   "surface": "#FFB3CB",
+   "surfaceInk": "#141218",
+   "ink": "#141218",
+   "muted": "#4B4350",
+   "accent": "#2443E6",
+   "border": "#141218",
+   "radius": "0px",
+   "displayFont": "Archivo Black, Noto Sans SC, sans-serif",
+   "bodyFont": "Jost, Noto Sans SC, sans-serif",
+   "navTopology": "一条柠檬黄的展签横条，只有展名和城市；没有菜单",
+   "heroAnatomy": "一块倾斜 7° 的展台横穿粉色水磨石地面，四件几何家具站在台上随机构成；巨大的中文标题压在左下，说明卡歪贴在右上",
+   "gridGrammar": "没有网格：物件按真实尺寸散落在倾斜的展台上，彼此不碰；文字块各自带不同的倾角",
+   "motion": "果冻弹簧：点一下物件，它绕底部摇晃、压扁再弹回；重新构成时所有物件弹到新位置后静止",
+   "artType": "Archivo Black 与黑体粗字的超大标题（带柠檬色错位阴影）+ Jost 小字；标签是黑底白字的小条",
+   "vibe": "吵、好玩、故意不讲理",
+   "world": "一场 1981 年米兰家具展的当代复刻：撞色、层压板、几何积木和“细菌纹”",
+   "material": "塑料层压板贴面（细菌纹、网格、圆点）、水磨石、粗黑描边、平涂原色与粉彩",
+   "set_piece": "可点击摇晃、可一键重新构成的几何家具展台：弹簧物理驱动位置、旋转与压扁",
+   "voice": "展签口吻，带一点调侃：每件东西都“不该这样”",
+   "fingerprint": {
+    "polarity": "chromatic",
+    "composition": "tilted-object-field",
+    "type": "memphis-geometric-black",
+    "motion": "jelly-wobble",
+    "material": "laminate-terrazzo",
+    "palette": "memphis-pastel-primary"
+   },
+   "signatures": [
+    {
+     "id": "field",
+     "label": "倾斜物件展台",
+     "test": "data-object-field"
+    },
+    {
+     "id": "wobble",
+     "label": "可摇晃的物件",
+     "test": "data-wobble"
+    },
+    {
+     "id": "bacterio",
+     "label": "细菌纹层压板",
+     "test": "id=\"bacterio\""
+    },
+    {
+     "id": "jelly",
+     "label": "压扁弹簧",
+     "test": "vsq"
+    }
+   ],
+   "never": [
+    "整齐的三栏卡片",
+    "柔和渐变或玻璃拟态",
+    "一切都水平对齐",
+    "表情符号当图标"
+   ],
+   "mobile": "标题倾斜在上，展台变成一块 560px 的竖向台面，物件重新随机排开；说明卡与“重新构成”按钮在台面之下、拇指可及",
+   "specimen": "assets/styles/memphis-squiggle.html",
+   "energy": "loud",
+   "best_for": "设计展与家具品牌、潮流活动、创意工作室、儿童与青年文化项目、促销快闪",
+   "avoid_for": "严肃金融、医疗、法律与需要冷静可信感的 B2B 页面",
+   "mood": "一屋子撞色的玩具家具，故意不讲理",
+   "finish": {
+    "composition": "物件必须站在倾斜展台上、彼此不碰、不压住标题与说明卡；大标题与展台的倾角相同，形成一个整体斜轴",
+    "material": "每件物件都由平涂原色、粗黑描边与一种层压板花纹组成；水磨石点和彩屑只在背景，不进入文字区",
+    "proof": "点“重新构成”后物件弹到新位置、编号变成“构成 02 / 06”；点物件时说明卡切换、物件摇晃；减弱动效时直接落位不摇晃"
+   }
+  },
+  {
+   "id": "scrapbook-collage",
+   "archetype": "scrapbook-collage",
+   "name": "手帐拼贴",
+   "en": "Scrapbook Collage",
+   "category": "手作",
+   "polarity": "light",
+   "bg": "#D8CBB8",
+   "surface": "#FBF6EC",
+   "surfaceInk": "#2A2420",
+   "ink": "#2A2420",
+   "muted": "#574D44",
+   "accent": "#D9482B",
+   "border": "#CBBFAE",
+   "radius": "6px",
+   "displayFont": "Caveat, Noto Serif SC, cursive",
+   "bodyFont": "Noto Serif SC, Songti SC, serif",
+   "navTopology": "没有导航：一行手写的旅程名和一行打字机小字日期，像本子封面的贴纸",
+   "heroAnatomy": "整屏是一本摊开的点阵手帐跨页：拍立得、车票、邮票、便签、枫叶与手绘路线被纸胶带贴在两页上，中缝有阴影",
+   "gridGrammar": "点阵纸是唯一的网格；物件以自己的倾角压在点阵上，可以互相叠压；文字就写在物件本身",
+   "motion": "纸的物理：拿起时影子变深、微微放大，拖动时随速度倾斜，放下后弹回静止；照片可以翻面",
+   "artType": "Caveat 手写英文 + 宋体中文短句 + IBM Plex Mono 打字机小字票面",
+   "vibe": "私人、温柔、可以动手摆",
+   "world": "一本京都七日旅行手帐的第三天：伏见稻荷、岚山竹林、一杯太苦的抹茶",
+   "material": "点阵笔记纸、半透明纸胶带（撕口锯齿）、拍立得相纸、齿孔邮票、撕下的横线便签、压干的枫叶",
+   "set_piece": "可拖动的拼贴跨页：每件纸品有抬起、倾斜、落下的纸张物理，拍立得按回车翻到背面读手写字",
+   "voice": "手帐口吻，第一人称的短句和备忘",
+   "fingerprint": {
+    "polarity": "light",
+    "composition": "taped-spread",
+    "type": "hand-typewriter-mix",
+    "motion": "paper-lift-drag",
+    "material": "washi-tape-torn-paper",
+    "palette": "journal-tape-pastel"
+   },
+   "signatures": [
+    {
+     "id": "spread",
+     "label": "手帐跨页",
+     "test": "data-collage"
+    },
+    {
+     "id": "tape",
+     "label": "纸胶带",
+     "test": "class=\"tape t-"
+    },
+    {
+     "id": "torn",
+     "label": "撕边便签",
+     "test": "data-torn"
+    },
+    {
+     "id": "lift",
+     "label": "纸张抬起物理",
+     "test": "liftT"
+    }
+   ],
+   "never": [
+    "整齐的卡片网格",
+    "圆角阴影卡片冒充纸片",
+    "手写字体用于大段正文",
+    "emoji 贴纸"
+   ],
+   "mobile": "跨页改为上下两页，物件按页重新摆放；拖动区域不阻断页面滚动之外的触摸，提示文字在跨页下方",
+   "specimen": "assets/styles/scrapbook-collage.html",
+   "energy": "loud",
+   "best_for": "旅行与生活方式、个人作品集、婚礼与纪念页、手作品牌、读书或观展笔记",
+   "avoid_for": "后台工具、需要严谨数据的页面、视障用户为主的纯文字服务",
+   "mood": "一页摊开的手帐，私人、温柔、有点乱",
+   "finish": {
+    "composition": "跨页在远看时是一个完整的物件；每页一个主照片，其他纸品围着它叠压，留出点阵空白呼吸",
+    "material": "每件纸品有自己的纸色、厚度阴影与边缘：撕口、齿孔、胶带锯齿；影子只在拿起时变深",
+    "proof": "聚焦伏见稻荷的照片按回车，aria-pressed 变 true、背面手写出现；方向键挪动物件并更新“已经挪过”计数；减弱动效时没有弹簧，状态直接落定"
+   }
+  },
+  {
+   "id": "copperplate-engraving",
+   "archetype": "copperplate-engraving",
+   "name": "铜版雕刻",
+   "en": "Copperplate Engraving",
+   "category": "印刷",
+   "polarity": "light",
+   "bg": "#E4DCCB",
+   "surface": "#F5EFE1",
+   "surfaceInk": "#1E3A32",
+   "ink": "#1D2421",
+   "muted": "#53584F",
+   "accent": "#8F2D20",
+   "border": "#1E3A32",
+   "radius": "0px",
+   "displayFont": "Playfair Display, Noto Serif SC, serif",
+   "bodyFont": "Noto Serif SC, Songti SC, serif",
+   "navTopology": "一张试印签条：左边“雕版试印”，右边版次说明",
+   "heroAnatomy": "整屏是一张微微倾斜的纪念券样张：扭索纹边框、两朵玫瑰花饰、超大面额数字、中央一幅全由雕刻线组成的六和塔与江潮",
+   "gridGrammar": "券面是唯一的版面：左面额、中画心、右竖排题名，上下是券名与微缩文字；说明在券外按工序三列",
+   "motion": "刀序揭示：再印一张时，雕刻线按天空、山、潮、塔的顺序被“刻”出来；其余时间完全静止",
+   "artType": "Playfair Display 雕刻罗马体与斜体 + 宋体粗字券名；面额数字用线纹填充",
+   "vibe": "精密、庄重、可以凑近看",
+   "world": "一张钱塘观潮纪念券的雕版试印样张",
+   "material": "铜版凹版线刻：明暗只靠线宽，不靠灰；棉纸版痕、扭索纹、微缩文字、朱色签章",
+   "set_piece": "程序生成的线刻画心（每条线随色调变宽变窄）、按刀序重新压印的揭示动画、跟随指针的 3× 放大镜和压印力滑杆",
+   "voice": "雕版工坊的工序说明，讲刀、墨、压",
+   "fingerprint": {
+    "polarity": "light",
+    "composition": "guilloche-certificate",
+    "type": "engraved-roman-caps",
+    "motion": "burin-reveal",
+    "material": "intaglio-hatching",
+    "palette": "banknote-green-ivory"
+   },
+   "signatures": [
+    {
+     "id": "guilloche",
+     "label": "扭索纹券面",
+     "test": "data-guilloche"
+    },
+    {
+     "id": "rosette",
+     "label": "玫瑰花饰曲线",
+     "test": "function rosette\\("
+    },
+    {
+     "id": "burin",
+     "label": "刀序揭示画心",
+     "test": "data-burin"
+    },
+    {
+     "id": "engrave",
+     "label": "线宽表现色调",
+     "test": "function engrave\\("
+    }
+   ],
+   "never": [
+    "用灰度图片或渐变冒充雕刻",
+    "照片加滤镜",
+    "圆角卡片和投影面板",
+    "伪造真实流通货币或真实发行机构"
+   ],
+   "mobile": "券面改为竖版：券名与编号、整宽画心、面额与竖排题名、英文券名；“再印一张”与压印力紧接券面之下",
+   "specimen": "assets/styles/copperplate-engraving.html",
+   "energy": "calm",
+   "best_for": "纪念品与收藏、证书与邀请函、金融或历史主题的叙事页、博物馆与印刷工艺、高端包装",
+   "avoid_for": "需要真实货币或票据效力的页面、快节奏电商、深色夜间主题",
+   "mood": "一张刚压出来的样张，墨线还带着凸起",
+   "finish": {
+    "composition": "券面在首屏完整可见，画心是最大的视觉；面额数字和画心形成明显的尺度跳跃，文字都贴在券面的版式格里",
+    "material": "所有色调都由雕刻线的宽窄产生，线距恒定；扭索纹是一根细线反复相位错开；签章与编号用第二种墨",
+    "proof": "点“再印一张”后画心按刀序重新刻出、印次变成“第 2 印”、编号前进；压印力滑杆改变线宽；减弱动效时直接出现完整画面"
+   }
+  },
+  {
+   "id": "liquid-silver-victorian",
+   "archetype": "liquid-silver-victorian",
+   "name": "汞银案卷",
+   "en": "Quicksilver Casebook",
+   "category": "光与材质",
+   "polarity": "dark",
+   "bg": "#111214",
+   "surface": "#DDD5C4",
+   "surfaceInk": "#1D1B19",
+   "ink": "#E8E4DA",
+   "muted": "#A7A399",
+   "accent": "#8F1F24",
+   "border": "#8E949A",
+   "radius": "0px",
+   "displayFont": "Noto Serif SC, Fraunces, serif",
+   "bodyFont": "Noto Serif SC, Songti SC, serif",
+   "navTopology": "没有导航：左上一行打字机卷宗编号（警署 · 卷次），其余都是案卷本身",
+   "heroAnatomy": "左侧是卷宗：超大宋体案名、斜体寓言格言、真线计数与火漆封存的判词；右侧整块是钉在黑呢上的证物板，一盏煤气灯、街区线刻、哥特铁栅与洒落的汞珠",
+   "gridGrammar": "没有网格：线索纸条按发生地钉在城区图上，彼此由下垂的蜡线相连；卷宗栏只按阅读顺序排",
+   "motion": "汞珠沿蜡线以黏滞缓动流过去，在钉头聚成一汪并带表面张力回弹；假线上的珠子缩回、线落下；没有任何空闲循环",
+   "artType": "Noto Serif SC 900 超大案名 + Fraunces 斜体寓言与英文 + IBM Plex Mono 打字机标签",
+   "vibe": "阴冷、精密、带一点童话的残忍",
+   "world": "一座靠液态银驱动的维多利亚童话工业城，雾夜里警署侦探的证物板",
+   "material": "汞：高表面张力、不沾呢面与纸，聚成镜面圆珠、相碰即融合；单盏煤气灯的硬高光与雾中光晕；打字纸条、黄铜图钉、蜡线、火漆",
+   "set_piece": "WebGL 元球汞银：真线上银珠顺线流动并在钉头聚池，镜面法线只反射一盏煤气灯；假线上银珠缩回；三条真线接通后火漆裂开、判词揭晓",
+   "voice": "老侦探的案卷口吻，夹一句城里的寓言",
+   "fingerprint": {
+    "polarity": "dark",
+    "composition": "pinned-evidence-web",
+    "type": "fable-italic-typescript",
+    "motion": "mercury-bead-run",
+    "material": "quicksilver-beads-baize",
+    "palette": "soot-pewter-oxblood-wax"
+   },
+   "signatures": [
+    {
+     "id": "metaball",
+     "label": "汞珠融合场",
+     "test": "data-quicksilver[\\s\\S]*metaball"
+    },
+    {
+     "id": "thread",
+     "label": "蜡线连线索",
+     "test": "data-thread|function tie\\("
+    },
+    {
+     "id": "seal",
+     "label": "火漆封印判决",
+     "test": "data-wax-seal"
+    },
+    {
+     "id": "gas",
+     "label": "单盏煤气灯反射",
+     "test": "gasLamp|u_lamp"
+    }
+   ],
+   "never": [
+    "彩虹渐变或铬色渐变冒充银",
+    "霓虹或全息界面发光",
+    "圆角投影卡片",
+    "照搬任何游戏的名称、标志、角色、字体或界面",
+    "棕褐滤镜和做旧纸贴图",
+    "没有原因的常驻流体动画"
+   ],
+   "mobile": "≤860px 改为竖排：卷宗编号、案名与格言在上，证物板改为竖向链条（纸条交错左右、44px 以上点按区），计数、提示与火漆判词紧接板下；拖拽与先后点两张纸条都能系线",
+   "specimen": "assets/styles/liquid-silver-victorian.html",
+   "energy": "loud",
+   "best_for": "悬疑与推理叙事、解谜互动、侦探或犯罪题材的作品页、奇幻工业世界观设定、密室逃脱与剧本杀宣传",
+   "avoid_for": "需要明亮友好的消费品、儿童产品、长篇正文阅读、数据仪表盘",
+   "mood": "雾夜里一滴不肯沾纸的汞，正顺着线滚向说谎的人",
+   "finish": {
+    "composition": "证物板占首屏六成以上；案名与板上的纸条形成 8× 以上的尺度跳跃；纸条按地点钉放并由下垂的蜡线连接，判词封在火漆之下，构成先读案名、再玩线索、最后拆封的顺序",
+    "material": "汞是元球场加镜面法线：只反射一盏煤气灯（硬白高光 + 菲涅尔亮边 + 暗地平带），相碰即融合；呢面、雾与灯光衰减按分辨率缓存一次；纸条是平贴的打字纸，没有投影",
+    "proof": "在已拈起「银渠水位」时点「手套」，银珠顺线流过去，计数从 0 / 3 变 1 / 3；再连两条真线后火漆裂开、判词出现；减弱动效时池子直接填满、没有流动"
+   }
+  },
+  {
+   "id": "frontier-industrial",
+   "archetype": "frontier-industrial",
+   "name": "边境工业",
+   "en": "Frontier Industrial",
+   "category": "工业",
+   "polarity": "light",
+   "bg": "#E7E6E1",
+   "surface": "#F4F3EF",
+   "surfaceInk": "#16181A",
+   "ink": "#16181A",
+   "muted": "#55595C",
+   "accent": "#F2C200",
+   "border": "#C9C8C2",
+   "radius": "0px",
+   "displayFont": "Chakra Petch, Noto Sans SC, sans-serif",
+   "bodyFont": "Noto Sans SC, sans-serif",
+   "navTopology": "没有导航：一行丝印铭牌（前哨编号 · 地块网格坐标），下面是规划台本身",
+   "heroAnatomy": "左栏是切角铭板：产线名、超大产出数字、瓶颈读数与三个切角按键；右侧整块是勘测网格地块，矿脉、禁建陡坎、模块位与传送带，物料按计算出的吞吐量流动",
+   "gridGrammar": "12 m 勘测格（4 格一粗线，带 E/N 坐标）就是版面；模块按格放在传送带路径上，速率标签贴在带旁",
+   "motion": "物料以恒定带速沿带移动、间距 = 带速 ÷ 吞吐量；模块落位时短促的 expo 定位；暂停键与减弱动效时物料静止在原位",
+   "artType": "Chakra Petch 切角技术体（超大产出数字与模块名）+ Geist Mono 丝印标签 + Noto Sans SC",
+   "vibe": "干净、精确、可操作的拓荒工业",
+   "world": "边境星球前哨站的模块化工厂产线规划台",
+   "material": "CNC 切角复合板（米白哑光、1px 机加接缝、倒角亮边）、警示黄黑反光涂层只用在瓶颈、丝印等宽标签、勘测点阵与网格",
+   "set_piece": "可重新布置的模块化产线：点模块位换钻机等级 / 熔炉 / 组装机、切换传送带型号，按真实比例计算每段吞吐量，瓶颈加警示条，物料按带速 ÷ 吞吐量重新排开，巨大产出数字随之改变",
+   "voice": "工程规划单：编号、额定值、单位，不说形容词",
+   "fingerprint": {
+    "polarity": "light",
+    "composition": "surveyed-outpost-grid",
+    "type": "chamfered-tech-caps",
+    "motion": "conveyor-cadence",
+    "material": "machined-composite-panel",
+    "palette": "hazard-yellow-offwhite"
+   },
+   "signatures": [
+    {
+     "id": "grid",
+     "label": "勘测网格",
+     "test": "data-survey-grid"
+    },
+    {
+     "id": "belt",
+     "label": "按吞吐量排布物料",
+     "test": "spacing\\s*=|function throughput\\("
+    },
+    {
+     "id": "chamfer",
+     "label": "切角面板",
+     "test": "--chamfer|polygon\\(\\s*var\\(--c"
+    },
+    {
+     "id": "hazard",
+     "label": "瓶颈警示条",
+     "test": "data-bottleneck"
+    }
+   ],
+   "never": [
+    "黑底霓虹赛博朋克光效",
+    "玻璃拟态模糊面板",
+    "圆角胶囊按钮与柔和投影卡片",
+    "照搬任何游戏的名称、标志、角色、阵营、字体或界面",
+    "不来自模型的装饰性假数字",
+    "满屏当装饰的警示条"
+   ],
+   "mobile": "≤860px 铭牌、产线名与产出数字在上，勘测地块改为竖向蛇形传送带，模块位紧贴带旁（44px 以上），瓶颈读数与带型切换紧接地块之下",
+   "specimen": "assets/styles/frontier-industrial.html",
+   "energy": "loud",
+   "best_for": "工业与制造软件、物流与供应链工具、模拟经营或科幻游戏的设定页、硬件产品规格与产能说明、工程类数据讲解",
+   "avoid_for": "柔和的生活方式品牌、手作与传统文化、夜间氛围或情绪叙事、长篇文学阅读",
+   "mood": "高原上一条刚刚理顺的产线，瓶颈被黄黑条标了出来",
+   "finish": {
+    "composition": "勘测地块占首屏六成以上；超大产出数字与正文形成 8× 以上的尺度跳跃；控件就是地块上的模块位，读数与带型切换贴在产出数字旁边",
+    "material": "每块面板都是 CNC 切角（clip-path，倒角 10–14px）、哑光米白配 1px 接缝与亮边；警示黄黑只出现在当前瓶颈；所有数字由模块额定值与带型按比例算出，物料间距 = 带速 ÷ 吞吐量；地块底图按尺寸缓存",
+    "proof": "点「传送带 I 型 → II 型」，产出数字从 10 变 15，瓶颈从 A 段移到钻机；换模块位里的模块后各段速率与物料间距随之改变；暂停或减弱动效时物料静止、数值照常更新"
    }
   }
  ]

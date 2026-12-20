@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汞银案 · 银渠城警署卷七</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--soot:#111214;--baize:#191b1c;--pewter:#8e949a;--chalk:#e8e4da;--muted:#a7a399;--linen:#ddd5c4;--linen-ink:#1d1b19;--manila:#cdbb94;--wax:#8f1f24;
+  --fable:"Fraunces","Noto Serif SC",serif;--typed:"IBM Plex Mono","Noto Serif SC",monospace;--song:"Noto Serif SC","Songti SC",serif;--viscous:cubic-bezier(.65,.05,.36,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--soot)}
+body{margin:0;background:var(--soot);color:var(--chalk);font:400 16px/1.8 var(--song);line-break:strict}
+:where(button):focus-visible{outline:2px dashed var(--chalk);outline-offset:4px}
+.casebook{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);grid-template-rows:auto 1fr;min-height:100svh;background:var(--soot)}
+.dossier-head{grid-column:1;padding:clamp(28px,4vw,56px) clamp(22px,3.4vw,52px) 0;display:grid;gap:10px;align-content:start}
+.dossier-foot{grid-column:1;padding:20px clamp(22px,3.4vw,52px) clamp(28px,4vw,48px);display:grid;gap:16px;align-content:start}
+.docket{margin:0;font:400 11px/1.5 var(--typed);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+h1{margin:0;font:900 clamp(96px,10vw,152px)/1 var(--song);letter-spacing:.02em;color:var(--chalk)}
+h1 i{display:block;margin-top:.2em;font:italic 400 28px/1.15 var(--fable);letter-spacing:0;color:var(--pewter)}
+.moral{margin:6px 0 0;font:italic 400 20px/1.5 var(--fable);color:var(--chalk);max-width:22em;text-wrap:balance}
+.moral span{display:block;font:400 13px/1.6 var(--typed);color:var(--muted);margin-top:4px;letter-spacing:.04em}
+.tally{display:flex;align-items:baseline;gap:14px;border-top:1px solid #34373a;padding-top:14px}
+.tally output{font:400 44px/1 var(--fable);color:var(--chalk);font-variant-numeric:lining-nums}
+.tally span{font-size:16px;color:var(--muted)}
+.hint{margin:0;min-height:3.4em;font:italic 400 13px/1.7 var(--typed);color:var(--muted)}
+.how{margin:0;max-width:30em;color:var(--muted);text-wrap:pretty}
+.envelope{position:relative;background:var(--manila);color:var(--linen-ink);padding:18px 20px 18px 92px;min-height:104px}
+.envelope p{margin:0}.envelope .verdict-label{font:400 11px/1.5 var(--typed);letter-spacing:.16em;text-transform:uppercase}
+.envelope .verdict{font:400 16px/1.75 var(--song)}
+.envelope[data-open="false"] .verdict{filter:blur(4px);opacity:.55;user-select:none}
+.envelope .verdict{transition:filter .9s var(--viscous),opacity .9s var(--viscous)}
+.seal{position:absolute;left:18px;top:20px;width:60px;height:60px}
+.seal g{transition:translate .9s var(--viscous),rotate .9s var(--viscous);transform-box:fill-box;transform-origin:center}
+.envelope[data-open="true"] .seal .half-l{translate:-8px 10px;rotate:-14deg}
+.envelope[data-open="true"] .seal .half-r{translate:8px 12px;rotate:12deg}
+.reseal{justify-self:start;min-height:44px;padding:0 18px;border:1px solid var(--pewter);background:transparent;color:var(--chalk);font:400 13px/1 var(--typed);letter-spacing:.08em;cursor:pointer}
+.reseal:hover{background:#1e2022}
+/* the board */
+.board{grid-column:2;grid-row:1/3;position:relative;min-height:100svh;overflow:hidden;background:var(--baize);touch-action:pan-y}
+.board canvas,.board svg.threads{position:absolute;inset:0;width:100%;height:100%;display:block}
+.board svg.threads{pointer-events:none}
+.board #quick{pointer-events:none;z-index:1}
+.threads path{fill:none;stroke:#cfc6b4;stroke-width:1.3;stroke-linecap:round;opacity:.72}
+.threads path.true{stroke:#e7e2d6;opacity:.9}
+.threads path.false{transition:opacity .9s var(--viscous) 1.1s,translate .9s var(--viscous) 1.1s}
+.threads path.false.gone{opacity:0;translate:0 8px}
+.threads path.live{stroke-dasharray:4 5;opacity:.9}
+.slip{position:absolute;z-index:2;width:232px;backface-visibility:hidden;outline:1px solid transparent;padding:14px 14px 10px;border:0;margin:0;text-align:left;background:var(--linen);color:var(--linen-ink);font:inherit;cursor:grab;display:grid;gap:2px;touch-action:none;rotate:var(--tilt,0deg)}
+.slip::before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3ecdc,#8b8f93 55%,#2b2d30);}
+.slip .tag{font:400 11px/1.4 var(--typed);letter-spacing:.12em;text-transform:uppercase;color:#4b4741}
+.slip b{font:600 16px/1.45 var(--song);text-wrap:balance}
+.slip i{font:italic 400 13px/1.4 var(--fable);color:#4b4741}
+.slip[aria-pressed="true"]{outline:1.5px dashed var(--chalk);outline-offset:6px}
+.slip.liar b{text-decoration:underline 2px var(--wax);text-underline-offset:4px}
+@media (max-width:860px){
+  .casebook{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .dossier-head{padding:22px 20px 14px}
+  h1 i{font-size:20px}
+  .moral{font-size:16px}
+  .board{grid-column:1;grid-row:auto;min-height:0;height:840px}
+  .slip{width:156px;padding:12px 11px 8px}
+  .slip b{font-size:13px}
+  .slip i{display:none}
+  .dossier-foot{padding:18px 20px 40px}
+}
+@media (min-width:521px) and (max-width:860px){.slip{width:210px}.slip b{font-size:15px}.slip i{display:block}}
+@media (prefers-reduced-motion:reduce){.envelope .verdict,.seal g,.threads path.false{transition:none}}
+</style>
+</head>
+<body>
+<main class="casebook">
+  <header class="dossier-head">
+    <p class="docket">Casebook · 银渠城警署 · 卷七</p>
+    <h1>汞银案<i>The Quicksilver Case</i></h1>
+    <p class="moral">“银子总会流向说谎的人。”<span>An old saying of the sluice wards.</span></p>
+  </header>
+
+  <section class="board" id="board" data-set-piece aria-label="证物板：六条线索钉在黑色呢面上，蜡线相连，液态银沿真线流动">
+    <canvas id="baize" aria-hidden="true"></canvas>
+    <svg class="threads" id="threads" aria-hidden="true"></svg>
+    <button class="slip" id="pin-gauge" data-clue="gauge" aria-pressed="true"><span class="tag">Nº1 · Sluice gauge</span><b>银渠水位，午夜降了 4 分</b><i>the gauge fell four lines</i></button>
+    <button class="slip" id="pin-ticket" data-clue="ticket" aria-pressed="false"><span class="tag">Nº2 · Pawn ticket 0417</span><b>当票：银匙一把，3 先令</b><i>one silver spoon, pawned</i></button>
+    <button class="slip" id="pin-ledger" data-clue="ledger" aria-pressed="false"><span class="tag">Nº3 · Lamp ledger</span><b>灯匠账簿：23:10 熄第 9 盏</b><i>lamp nine out at 23:10</i></button>
+    <button class="slip" id="pin-glove" data-clue="glove" aria-pressed="false"><span class="tag">Nº4 · Glove</span><b>9 号灯下拾得一只手套</b><i>beaded with silver inside</i></button>
+    <button class="slip" id="pin-letter" data-clue="letter" aria-pressed="false"><span class="tag">Nº5 · Letter</span><b>无署名信，火漆未拆</b><i>unsigned, never opened</i></button>
+    <button class="slip" id="pin-bell" data-clue="bell" aria-pressed="false"><span class="tag">Nº6 · Clock tower</span><b>钟楼停在 23:12</b><i>stopped by the frost</i></button>
+    <canvas id="quick" data-quicksilver aria-hidden="true"></canvas>
+  </section>
+
+  <section class="dossier-foot">
+    <div class="tally"><output id="links" aria-live="polite">0 / 3</output><span>条真线已接通</span></div>
+    <p class="hint" id="hint" aria-live="polite">已拈起「银渠水位」。再选一条线索，把蜡线系过去；或从一张纸条拖到另一张。</p>
+    <p class="how">汞不沾呢面，只沿上过蜡的线走。两条线索真有关联，银珠会顺线流过去，在钉子下聚成一汪；没有关联，它就缩成珠子滚回来。</p>
+    <div class="envelope" id="envelope" data-wax-seal data-open="false">
+      <svg class="seal" id="seal" viewBox="0 0 60 60" aria-hidden="true"></svg>
+      <p class="verdict-label">Verdict · 判词（火漆封存）</p>
+      <p class="verdict" id="verdict">三条真线接通之前，判词不能拆封。</p>
+    </div>
+    <button class="reseal" id="reseal" type="button">重新封卷 · Reseal</button>
+  </section>
+</main>
+<script>
+(() => {
+  const board = document.getElementById('board'), baize = document.getElementById('baize'), quick = document.getElementById('quick'), svg = document.getElementById('threads');
+  const linksOut = document.getElementById('links'), hint = document.getElementById('hint'), env = document.getElementById('envelope'), verdict = document.getElementById('verdict');
+  const slips = [...board.querySelectorAll('.slip')], byId = Object.fromEntries(slips.map((s) => [s.dataset.clue, s]));
+  const mq = matchMedia('(prefers-reduced-motion: reduce)'), reduced = () => mq.matches;
+  const NAME = { gauge: '银渠水位', ticket: '当票', ledger: '灯匠账簿', glove: '手套', letter: '无署名信', bell: '钟楼' };
+  // the case: three threads explain each other; the letter and the bell are red herrings
+  const TRUE = ['gauge|glove', 'glove|ledger', 'ledger|ticket'];
+  const key = (a, b) => [a, b].sort().join('|');
+  const isTrue = (a, b) => TRUE.map((k) => k.split('|').sort().join('|')).includes(key(a, b));
+  const LAND = { gauge: [.2, .11], ticket: [.74, .13], ledger: [.8, .47], glove: [.43, .38], letter: [.6, .7], bell: [.17, .61], spill: [.34, .85] };
+  const PORT = { gauge: [.3, .04], ticket: [.7, .18], glove: [.3, .33], ledger: [.7, .49], bell: [.3, .64], letter: [.7, .78], spill: [.46, .925] };
+  const TILT = { gauge: -2.2, ticket: 1.4, ledger: -1, glove: 2.6, letter: -1.8, bell: 1.1 };
+
+  /* craft-kit primitives, inlined so the specimen stays one file: seeded rng, value noise, fbm */
+  const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const h2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const sm = (t) => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
+  const noise2 = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = sm(x - xi), yf = sm(y - yi); return lerp(lerp(h2(xi, yi), h2(xi + 1, yi), xf), lerp(h2(xi, yi + 1), h2(xi + 1, yi + 1), xf), yf); };
+  const fbm = (x, y) => { let v = 0, a = .5, f = 1; for (let i = 0; i < 4; i++) { v += a * noise2(x * f, y * f); f *= 2.03; a *= .5; } return v / .9375; };
+  // viscous easing = cubic-bezier(.65,.05,.36,1), solved by bisection
+  const viscous = (x) => { const bz = (t, p1, p2) => 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3; let lo = 0, hi = 1; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; (bz(m, .65, .36) < x ? lo = m : hi = m); } return bz((lo + hi) / 2, .05, 1); };
+
+  /* ── state */
+  let W = 0, H = 0, P = LAND, pins = {}, gasLamp = [0, 0];
+  let selected = 'gauge', threads = [], beads = [], solved = false;
+  const pool = { gauge: { r: 9, v: 0, to: 9 } };
+  const setPool = (id, to) => { pool[id] = pool[id] || { r: 0, v: 0, to: 0 }; pool[id].to = Math.max(pool[id].to, to); if (reduced()) pool[id].r = pool[id].to; };
+
+  /* ── geometry: a waxed thread sags between two pins */
+  const ctrl = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + d * .16 + 10]; };
+  const at = (a, b, t) => { const c = ctrl(a, b), u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; };
+  const pathD = (a, b) => { const c = ctrl(a, b); return `M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${c[0].toFixed(1)} ${c[1].toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`; };
+
+  function layout() {
+    const r = board.getBoundingClientRect(); W = r.width; H = r.height;
+    P = W / H < .8 ? PORT : LAND;
+    for (const s of slips) {
+      const id = s.dataset.clue, [u, v] = P[id], w = s.offsetWidth;
+      const x = Math.min(W - w / 2 - 12, Math.max(w / 2 + 12, u * W)), y = v * H + 14;
+      pins[id] = [x, y]; s.style.left = (x - w / 2) + 'px'; s.style.top = (y + 6) + 'px'; s.style.setProperty('--tilt', TILT[id] + 'deg');
+    }
+    pins.spill = [P.spill[0] * W, P.spill[1] * H];
+    gasLamp = [W * (P === LAND ? .9 : .86), P === LAND ? 64 : 40];
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    for (const t of threads) t.el.setAttribute('d', pathD(pins[t.a], pins[t.b]));
+    paintBaize(); sizeQuick(); draw();
+  }
+
+  /* ── the baize: soot felt, one gas lamp, low fog, a cast-iron railing; painted once per size */
+  const baizeCache = new Map();
+  function paintBaize() {
+    const dpr = Math.min(1.5, devicePixelRatio || 1);
+    baize.width = Math.round(W * dpr); baize.height = Math.round(H * dpr);
+    const g = baize.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const k = Math.round(W) + 'x' + Math.round(H);
+    if (!baizeCache.has(k)) {
+      const cw = Math.ceil(W / 3), ch = Math.ceil(H / 3), c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      const x = c.getContext('2d'), img = x.createImageData(cw, ch), d = img.data, R = rng(7);
+      for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+        const fog = fbm(i / 90, j / 34) * Math.pow(j / ch, 2.2);                     // fog lies low in the street
+        const grain = (R() - .5) * 7;
+        const lx = i * 3 - gasLamp[0], ly = j * 3 - gasLamp[1], fall = Math.exp(-(lx * lx + ly * ly) / (2 * 430 * 430));  // one point source
+        const p = (j * cw + i) * 4, base = 17 + grain + fall * 30 + fog * 34;
+        d[p] = base + fall * 14; d[p + 1] = base + fall * 8 + fog * 3; d[p + 2] = base + fog * 7; d[p + 3] = 255;
+      }
+      x.putImageData(img, 0, 0); baizeCache.set(k, c);
+    }
+    g.imageSmoothingEnabled = true; g.drawImage(baizeCache.get(k), 0, 0, W, H);
+    // the ward plan the clues are pinned onto: the sluice canal, streets and lamp posts, engraved in pewter hairline
+    g.save(); g.strokeStyle = 'rgba(160,166,172,.2)'; g.lineWidth = 1; const R2 = rng(3);
+    const canal = (o) => { g.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40, x = t * W, y = H * (.2 + .5 * t) + Math.sin(t * 5.2 + 1) * H * .06 + o; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); };
+    canal(-9); canal(9); g.setLineDash([2, 5]); canal(0); g.setLineDash([]);
+    for (let i = 0; i < 7; i++) { const x0 = R2() * W, a = -1.1 + R2() * .5; g.beginPath(); g.moveTo(x0 - Math.cos(a) * H, -Math.sin(a) * H); g.lineTo(x0 + Math.cos(a) * H, H + Math.sin(a) * H * .2); g.stroke(); }
+    g.fillStyle = 'rgba(167,163,153,.5)'; g.font = '400 11px "IBM Plex Mono", monospace';
+    g.save(); g.translate(W * .08, H * (.24) + Math.sin(.4 + 1) * H * .06 - 16); g.rotate(.42); g.fillText('S L U I C E   N O .  2', 0, 0); g.restore();
+    for (let i = 1; i <= 9; i++) { const t = i / 10, x = t * W, y = H * (.2 + .5 * t) + Math.sin(t * 5.2 + 1) * H * .06 - 24; g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.stroke(); if (i === 9 || i === 4) g.fillText('LAMP ' + i, x + 7, y - 4); }
+    g.restore();
+    // the lamp: iron bracket from the right edge, a hexagonal lantern, a halo scattered in fog
+    const [lx, ly] = gasLamp;
+    const halo = g.createRadialGradient(lx, ly + 10, 4, lx, ly + 10, 170); halo.addColorStop(0, 'rgba(255,214,150,.42)'); halo.addColorStop(.25, 'rgba(255,196,128,.12)'); halo.addColorStop(1, 'rgba(255,196,128,0)');
+    g.fillStyle = halo; g.beginPath(); g.arc(lx, ly + 10, 170, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#050506'; g.fillStyle = '#050506'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(W, ly - 30); g.lineTo(lx + 8, ly - 30); g.stroke();
+    g.lineWidth = 2; g.beginPath(); g.moveTo(W - 6, ly - 30); g.bezierCurveTo(W - 10, ly + 8, lx + 50, ly + 6, lx + 40, ly - 14); g.arc(lx + 32, ly - 14, 8, 0, Math.PI * 1.5, true); g.stroke();
+    g.beginPath(); g.moveTo(lx - 12, ly - 22); g.lineTo(lx + 12, ly - 22); g.lineTo(lx + 16, ly + 24); g.lineTo(lx - 16, ly + 24); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,224,170,.92)'; g.beginPath(); g.moveTo(lx - 8, ly - 16); g.lineTo(lx + 8, ly - 16); g.lineTo(lx + 11, ly + 18); g.lineTo(lx - 11, ly + 18); g.closePath(); g.fill();
+    g.fillStyle = '#050506'; g.fillRect(lx - 1, ly - 18, 2, 38); g.beginPath(); g.moveTo(lx - 18, ly - 22); g.lineTo(lx, ly - 40); g.lineTo(lx + 18, ly - 22); g.fill();
+    // cast-iron railing along the bottom: spear finials, two rails, quatrefoils
+    const base = H - 10, top = H - 58, step = 24; g.fillStyle = '#060607'; g.strokeStyle = '#060607';
+    g.fillRect(0, base - 4, W, 5); g.fillRect(0, top + 12, W, 3);
+    for (let x = 6, n = 0; x < W; x += step, n++) {
+      g.fillRect(x - 1.5, top, 3, base - top);
+      g.beginPath(); g.moveTo(x, top - 16); g.lineTo(x + 5, top - 3); g.lineTo(x, top + 1); g.lineTo(x - 5, top - 3); g.closePath(); g.fill();
+      if (n % 3 === 1) { g.lineWidth = 1.6; const cx = x + step / 2, cy = top + 32; for (const [dx, dy] of [[0, -5], [5, 0], [0, 5], [-5, 0]]) { g.beginPath(); g.arc(cx + dx, cy + dy, 4.4, 0, Math.PI * 2); g.stroke(); } }
+    }
+    // an engraved stopper flask lying where the drop was spilt
+    const [sx, sy] = pins.spill; g.save(); g.translate(sx - 64, sy - 4); g.rotate(-.18);
+    g.strokeStyle = 'rgba(200,204,208,.55)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(0, 0, 26, 15, 0, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(24, -5); g.lineTo(44, -4); g.moveTo(24, 5); g.lineTo(44, 4); g.stroke(); g.strokeRect(44, -6, 8, 12);
+    for (let i = -20; i < 22; i += 3.2) { g.globalAlpha = .28; g.beginPath(); g.moveTo(i, -Math.sqrt(Math.max(0, 1 - (i / 26) ** 2)) * 14); g.lineTo(i + 4, Math.sqrt(Math.max(0, 1 - (i / 26) ** 2)) * 14); g.stroke(); }
+    g.restore(); g.globalAlpha = 1;
+  }
+
+  /* ── quicksilver: a metaball field (beads + wetted thread capsules), shaded as a mirror of the one gas lamp */
+  let gl = null, prog = null, U = {}, qs = 1;
+  const FRAG = `precision highp float;
+uniform vec3 u_b[40]; uniform int u_nb; uniform vec4 u_g[32]; uniform int u_ng; uniform float u_s; uniform vec2 u_res; uniform vec2 u_lamp;
+float seg(vec2 p, vec4 s){ vec2 a=s.xy,b=s.zw,pa=p-a,ba=b-a; float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-3),0.,1.); vec2 d=pa-ba*h; return dot(d,d); }
+float field(vec2 p){ float f=0.; for(int i=0;i<40;i++){ if(i>=u_nb) break; vec3 b=u_b[i]; vec2 d=p-b.xy; f+=b.z*b.z/(dot(d,d)+.6); }
+  for(int i=0;i<32;i++){ if(i>=u_ng) break; f+=4.6/(seg(p,u_g[i])+.6); } return f; }
+float dome(float f){ return sqrt(clamp(1.-1./max(f,1.),0.,1.)); }
+void main(){
+  vec2 p=vec2(gl_FragCoord.x, u_res.y-gl_FragCoord.y)/u_s;          // CSS px, y down
+  float f=field(p);
+  float sh=smoothstep(.55,1.25,field(p+vec2(4.,-6.)))*.5;              // contact shadow, away from the lamp
+  if(f<.5){ gl_FragColor=vec4(0.,0.,0.,sh); return; }
+  float h=dome(f), hx=dome(field(p+vec2(1.,0.))), hy=dome(field(p+vec2(0.,1.)));
+  vec3 n=normalize(vec3((h-hx)*7.,(h-hy)*7.,1.));
+  vec3 r=vec3(2.*n.z*n.x,2.*n.z*n.y,2.*n.z*n.z-1.);
+  vec3 L=normalize(vec3((u_lamp-p)/520.,.9));
+  float upw=smoothstep(-.7,.85,-r.y);                                   // mirror: fog-lit sky above, dark baize below
+  vec3 room=mix(vec3(.09,.095,.1),vec3(.84,.85,.87),upw*.82+.18*r.z);
+  room-=vec3(.16)*smoothstep(.0,.25,r.y)*smoothstep(.6,.25,r.y);         // the dark horizon band every mirror bead carries
+  float s=max(dot(r,L),0.);
+  vec3 col=room+pow(s,240.)*vec3(1.,.9,.7)*2.6+pow(s,16.)*vec3(.32,.28,.22)+pow(1.-n.z,2.4)*vec3(.62,.65,.68);
+  col*= .72+.28*smoothstep(1.,3.,f);
+  float a=smoothstep(.93,1.08,f);
+  gl_FragColor=vec4(col*a,a+(1.-a)*sh);
+}`;
+  function initGL() {
+    try { gl = quick.getContext('webgl', { premultipliedAlpha: true, antialias: false }); } catch { gl = null; }
+    if (!gl) return;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; return; }
+    gl.useProgram(prog); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    for (const n of ['u_b', 'u_nb', 'u_g', 'u_ng', 'u_s', 'u_res', 'u_lamp']) U[n] = gl.getUniformLocation(prog, n);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  }
+  function sizeQuick() {
+    const dpr = Math.min(1.5, devicePixelRatio || 1); qs = Math.min(dpr, Math.sqrt(1.3e6 / Math.max(1, W * H)));   // DPR clamp + pixel budget
+    quick.width = Math.round(W * qs); quick.height = Math.round(H * qs);
+  }
+  const SPILL = [[0, 0, 15], [17, 4, 9], [-19, 6, 7], [31, -6, 5], [-34, -3, 4], [8, 15, 6], [46, 8, 3.5]];
+  function gather() {
+    const balls = [], segs = [];
+    const [sx, sy] = pins.spill; for (const [dx, dy, r] of SPILL) balls.push(sx + dx, sy + dy, r);
+    for (const [id, p] of Object.entries(pool)) if (p.r > .5) { const [x, y] = pins[id]; balls.push(x, y - p.r * .45, p.r, x + p.r * .8, y - p.r * .1, p.r * .42); /* the pool sits on the pin head, above the paper */ }
+    for (const t of threads) if (t.wet > 0) { const A = pins[t.a], B = pins[t.b], N = 8; let prev = at(A, B, 0); for (let i = 1; i <= N; i++) { const q = at(A, B, Math.min(t.wet, i / N)); segs.push(prev[0], prev[1], q[0], q[1]); prev = q; if (i / N >= t.wet) break; } }
+    for (const b of beads) { const A = pins[b.a], B = pins[b.b], q = at(A, B, b.t), q2 = at(A, B, Math.max(0, b.t - .035 * Math.sign(b.dir))); balls.push(q[0], q[1], 7, q2[0], q2[1], 4.4); }
+    return { balls: balls.slice(0, 120), segs: segs.slice(0, 128) };
+  }
+  function draw() {
+    if (!W) return; const { balls, segs } = gather();
+    if (gl) {
+      gl.viewport(0, 0, quick.width, quick.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      const bb = new Float32Array(120); bb.set(balls); const gg = new Float32Array(128); gg.set(segs);
+      gl.uniform3fv(U.u_b, bb); gl.uniform1i(U.u_nb, balls.length / 3); gl.uniform4fv(U.u_g, gg); gl.uniform1i(U.u_ng, segs.length / 4);
+      gl.uniform1f(U.u_s, qs); gl.uniform2f(U.u_res, quick.width, quick.height); gl.uniform2f(U.u_lamp, gasLamp[0], gasLamp[1]);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    } else {                                                     // 2D fallback: the same beads as shaded discs
+      const c = quick.getContext('2d'); c.setTransform(qs, 0, 0, qs, 0, 0); c.clearRect(0, 0, W, H);
+      c.strokeStyle = '#c9ccd0'; c.lineWidth = 3.4; c.lineCap = 'round'; for (let i = 0; i < segs.length; i += 4) { c.beginPath(); c.moveTo(segs[i], segs[i + 1]); c.lineTo(segs[i + 2], segs[i + 3]); c.stroke(); }
+      for (let i = 0; i < balls.length; i += 3) { const [x, y, r] = balls.slice(i, i + 3), gr = c.createRadialGradient(x + r * .35, y - r * .4, r * .1, x, y, r); gr.addColorStop(0, '#fff'); gr.addColorStop(.25, '#9da3a8'); gr.addColorStop(.8, '#2c2f33'); gr.addColorStop(1, '#cfd3d6'); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+    }
+  }
+
+  /* ── motion: runs only while a bead is travelling or a pool is settling, and only while on screen */
+  let raf = 0, last = 0, onScreen = true;
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) kick(); }).observe(board);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+  const busy = () => beads.length || threads.some((t) => t.wet > 0 && t.wet < 1 && t.ok) || Object.values(pool).some((p) => Math.abs(p.r - p.to) > .05 || Math.abs(p.v) > .05);
+  function kick() { if (reduced()) { settleNow(); draw(); return; } if (!raf && onScreen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    for (const b of beads.slice()) {
+      b.k = Math.min(1, (now - (b.start ??= now)) / (b.dur * 1000)); const e = viscous(b.k);   // wall-clock, so a slow GPU never slows the evidence
+      b.t = b.dir > 0 ? e : b.peak * (b.k < .5 ? viscous(b.k * 2) : 1 - viscous((b.k - .5) * 2));
+      const th = threads.find((t) => t.id === b.thread); if (th && b.dir > 0) th.wet = Math.max(th.wet, b.t);
+      if (b.k >= 1) { beads.splice(beads.indexOf(b), 1); b.done && b.done(); }
+    }
+    for (const p of Object.values(pool)) { const f = -150 * (p.r - p.to) - 9 * p.v; p.v += f * dt; p.r += p.v * dt; }   // surface-tension wobble, under-damped
+    draw();
+    raf = !document.hidden && onScreen && busy() ? requestAnimationFrame(frame) : 0;
+  }
+  function settleNow() { for (const b of beads.splice(0)) b.done && b.done(); for (const t of threads) if (t.ok) t.wet = 1; for (const p of Object.values(pool)) { p.r = p.to; p.v = 0; } }
+
+  /* ── tie a waxed thread between two clues */
+  function say(t) { hint.textContent = t; }
+  function select(id) { selected = id; for (const s of slips) s.setAttribute('aria-pressed', String(s.dataset.clue === id)); }
+  function tie(a, b) {
+    if (solved || a === b) return; const id = key(a, b);
+    if (threads.some((t) => t.id === id)) { say(`「${NAME[a]}」和「${NAME[b]}」之间已经系过线了。`); select(b); return; }
+    const ok = isTrue(a, b), el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    el.setAttribute('d', pathD(pins[a], pins[b])); el.setAttribute('data-thread', id); el.classList.add(ok ? 'true' : 'false'); svg.appendChild(el);
+    const th = { id, a, b, ok, wet: 0, el }; threads.push(th);
+    const len = Math.hypot(pins[b][0] - pins[a][0], pins[b][1] - pins[a][1]);
+    setPool(a, 6);
+    if (ok) {
+      beads.push({ thread: id, a, b, t: 0, k: 0, dir: 1, dur: Math.min(1.7, Math.max(.8, len / 260)), done: () => { th.wet = 1; setPool(b, (pool[b]?.to || 0) + 6); count(); } });
+      say(`银珠顺着蜡线从「${NAME[a]}」流到「${NAME[b]}」：这两条线索互相说明。`);
+    } else {
+      beads.push({ thread: id, a, b, t: 0, k: 0, dir: -1, peak: .32, dur: 1.5, done: () => { threads.splice(threads.indexOf(th), 1); el.remove(); } });
+      requestAnimationFrame(() => el.classList.add('gone'));
+      if (reduced()) { threads.splice(threads.indexOf(th), 1); el.remove(); }
+      say(`汞不沾这根线：「${NAME[a]}」与「${NAME[b]}」并不相干，银珠缩回去了。`);
+    }
+    select(b); kick();
+    if (reduced()) count();
+  }
+  function count() {
+    const n = threads.filter((t) => t.ok && t.wet >= 1).length; linksOut.textContent = `${n} / 3`;
+    if (n === 3 && !solved) {
+      solved = true; setPool('ledger', 26); byId.ledger.classList.add('liar'); env.dataset.open = 'true';
+      verdict.textContent = '说谎的是灯匠。他 23:10 熄了第 9 盏灯，趁黑从银渠舀走 4 分汞银，用手套兜着带走，第二天把熔铸的银匙当了 3 先令。';
+      say('三条真线接通，银都聚到了灯匠的账簿下。火漆已裂开。'); kick();
+    }
+  }
+  function reset() {
+    for (const t of threads) t.el.remove(); threads = []; beads = []; solved = false;
+    for (const k of Object.keys(pool)) delete pool[k]; pool.gauge = { r: 9, v: 0, to: 9 };
+    byId.ledger.classList.remove('liar'); env.dataset.open = 'false'; verdict.textContent = '三条真线接通之前，判词不能拆封。';
+    linksOut.textContent = '0 / 3'; select('gauge'); say('案卷已重新封好。已拈起「银渠水位」，再选一条线索。'); draw();
+  }
+
+  /* ── input: drag from one slip to another, or press two slips in turn (keyboard + touch) */
+  const live = document.createElementNS('http://www.w3.org/2000/svg', 'path'); live.classList.add('live'); live.style.display = 'none'; svg.appendChild(live);
+  let drag = null, swallow = false;
+  board.addEventListener('pointerdown', (e) => {
+    const s = e.target.closest('.slip'); if (!s || solved) return;
+    drag = { from: s.dataset.clue, x: e.clientX, y: e.clientY, moved: false, id: e.pointerId };
+  });
+  board.addEventListener('pointermove', (e) => {
+    if (!drag) return; const r = board.getBoundingClientRect();
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) { drag.moved = true; board.setPointerCapture(drag.id); }   // capture only once it is a drag, so a plain press stays a click
+    if (drag.moved) { live.style.display = ''; live.setAttribute('d', pathD(pins[drag.from], [e.clientX - r.left, e.clientY - r.top])); }
+  });
+  const endDrag = (e) => {
+    if (!drag) return; live.style.display = 'none';
+    if (drag.moved) { const hit = document.elementsFromPoint(e.clientX, e.clientY).find((n) => n.classList && n.classList.contains('slip')); if (hit && hit.dataset.clue !== drag.from) tie(drag.from, hit.dataset.clue); swallow = true; }
+    drag = null;
+  };
+  board.addEventListener('pointerup', endDrag); board.addEventListener('pointercancel', () => { drag = null; live.style.display = 'none'; });
+  for (const s of slips) s.addEventListener('click', () => {
+    if (swallow) { swallow = false; return; }
+    const id = s.dataset.clue;
+    if (!selected) { select(id); say(`已拈起「${NAME[id]}」。再选一条线索。`); }
+    else if (selected === id) { select(null); say('放下了。选一张纸条重新开始。'); }
+    else tie(selected, id);
+  });
+  board.addEventListener('keydown', (e) => { if (e.key === 'Escape') { select(null); say('放下了。选一张纸条重新开始。'); } });
+  document.getElementById('reseal').addEventListener('click', reset);
+  mq.addEventListener('change', () => { if (reduced()) { cancelAnimationFrame(raf); raf = 0; settleNow(); draw(); } });
+
+  /* ── the wax seal: an irregular poured disc, pressed with the ward's signet, that splits in two when opened */
+  (() => {
+    const R = rng(11), pts = []; for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = 25 + R() * 3.5 - (i % 5 === 0 ? 2.5 : 0); pts.push([30 + Math.cos(a) * r, 30 + Math.sin(a) * r]); }
+    const d = 'M' + pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z';
+    document.getElementById('seal').innerHTML = `<defs><clipPath id="cl"><polygon points="0,0 33,0 27,26 34,60 0,60"/></clipPath><clipPath id="cr"><polygon points="33,0 60,0 60,60 34,60 27,26"/></clipPath></defs>` +
+      ['l', 'r'].map((s) => `<g class="half-${s}" clip-path="url(#c${s})"><path d="${d}" fill="#8f1f24"/><circle cx="30" cy="30" r="15" fill="none" stroke="#5e1216" stroke-width="2"/><circle cx="30" cy="30" r="12" fill="none" stroke="#b3474b" stroke-width=".8"/><text x="30" y="36" text-anchor="middle" font-size="16" font-family="Noto Serif SC" font-weight="900" fill="#5e1216">汞</text></g>`).join('');
+  })();
+
+  initGL();
+  new ResizeObserver(() => layout()).observe(board);
+  document.fonts?.ready.then(layout); layout();
+})();
+</script>
+</body>
+</html>

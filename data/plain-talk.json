@@ -1,6 +1,6 @@
 {
-  "version": "5.5.0",
-  "note": "84 条中英大白话 → 高级审美 / 大厂排版 / 丝滑动效 / iOS 27 液态玻璃 / 物理交互与零素材拟音 / 响应式与炫技映射库",
+  "version": "5.6.0",
+  "note": "92 条中英大白话 → 高级审美 / 大厂排版 / 丝滑动效 / iOS 27 液态玻璃 / 物理交互与零素材拟音 / 响应式与炫技映射库",
   "entries": [
     {
       "id": "ai-slop-look",
@@ -1770,6 +1770,184 @@
         "celadon-kiln"
       ],
       "load_ref": "references/19-finish.md"
+    },
+    {
+      "id": "piying-shadow",
+      "term": "皮影灯戏",
+      "en": "Piying Shadow Theatre",
+      "triggers": [
+        "皮影",
+        "皮影戏",
+        "Piying",
+        "shadow puppet",
+        "灯影戏",
+        "影人"
+      ],
+      "say": "一块油灯照亮的白布幕占满首屏，染色牛皮影人分件铆接、雕镂透光；指针拖动手杆（两段臂反向运动学），离幕距离控制影子的清晰、放大与褪色",
+      "trap": "避免不透明黑剪影、幕上贴卡片、自动播放整段动画",
+      "pairs": [
+        "piying-shadow"
+      ],
+      "load_ref": "references/19-finish.md"
+    },
+    {
+      "id": "stained-lead-light",
+      "term": "花窗铅条",
+      "en": "Stained Lead Light",
+      "triggers": [
+        "花窗",
+        "彩色玻璃",
+        "教堂玻璃",
+        "stained glass",
+        "lead light",
+        "玫瑰窗"
+      ],
+      "say": "维诺图切出的手吹玻璃被铅条扣住，带铁撑条；时刻滑杆改变太阳高度，玻璃亮度与地上的彩色光斑同步移动",
+      "trap": "避免彩虹渐变冒充玻璃、毛玻璃卡片、没有铅条的平涂色块",
+      "pairs": [
+        "stained-lead-light"
+      ],
+      "load_ref": "references/19-finish.md"
+    },
+    {
+      "id": "memphis-squiggle",
+      "term": "孟菲斯撞色",
+      "en": "Memphis Squiggle",
+      "triggers": [
+        "孟菲斯",
+        "Memphis",
+        "80年代撞色",
+        "波普家具",
+        "squiggle",
+        "细菌纹"
+      ],
+      "say": "倾斜展台上的几何家具按种子随机构成、互不相碰；点一下果冻弹簧摇晃，重新构成后静止；层压板花纹、水磨石、粗黑描边",
+      "trap": "避免整齐三栏卡片、柔和渐变、所有元素水平对齐",
+      "pairs": [
+        "memphis-squiggle"
+      ],
+      "load_ref": "references/19-finish.md"
+    },
+    {
+      "id": "scrapbook-collage",
+      "term": "手帐拼贴",
+      "en": "Scrapbook Collage",
+      "triggers": [
+        "手帐",
+        "拼贴",
+        "剪贴簿",
+        "scrapbook",
+        "collage",
+        "纸胶带",
+        "旅行手帐"
+      ],
+      "say": "一本摊开的点阵手帐跨页：拍立得、票根、齿孔邮票与撕边便签被纸胶带贴住，拖动时纸张抬起、随速度倾斜、落下回弹，照片可翻面读背面手写",
+      "trap": "避免圆角阴影卡片冒充纸片、手写体大段正文、emoji 贴纸",
+      "pairs": [
+        "scrapbook-collage"
+      ],
+      "load_ref": "references/19-finish.md"
+    },
+    {
+      "id": "copperplate-engraving",
+      "term": "铜版雕刻",
+      "en": "Copperplate Engraving",
+      "triggers": [
+        "铜版",
+        "雕刻版画",
+        "钞票风",
+        "证书",
+        "engraving",
+        "guilloche",
+        "扭索纹"
+      ],
+      "say": "扭索纹券面 + 中央画心全部由雕刻线组成，色调只靠线宽；再印一张时按刀序重新刻出，3× 放大镜可以看线",
+      "trap": "避免灰度图或渐变冒充雕刻、照片滤镜、伪造真实货币",
+      "pairs": [
+        "copperplate-engraving"
+      ],
+      "load_ref": "references/19-finish.md"
+    },
+    {
+      "id": "liquid-silver-victorian",
+      "term": "汞银案卷",
+      "en": "Quicksilver Casebook",
+      "triggers": [
+        "液态银",
+        "水银",
+        "汞",
+        "维多利亚",
+        "侦探",
+        "案卷",
+        "煤气灯",
+        "雾都",
+        "证物板",
+        "liquid silver",
+        "quicksilver",
+        "mercury",
+        "detective",
+        "victorian"
+      ],
+      "say": "一块雾夜里的侦探证物板：线索纸条钉在黑呢上，用蜡线把相关的两条系起来，液态银（WebGL 元球）就顺着线流过去、在钉头聚成镜面汞池；假线上的银珠会缩回；三条真线接通后火漆裂开、判词揭晓",
+      "trap": "避免彩虹/铬色渐变冒充银、霓虹全息界面、圆角投影卡片、照搬游戏素材",
+      "pairs": [
+        "liquid-silver-victorian"
+      ],
+      "load_ref": "references/19-finish.md"
+    },
+    {
+      "id": "frontier-industrial",
+      "term": "边境工业",
+      "en": "Frontier Industrial",
+      "triggers": [
+        "工业科幻",
+        "边境",
+        "星球",
+        "前哨",
+        "工厂",
+        "产线",
+        "传送带",
+        "物流",
+        "警示黄",
+        "黄黑",
+        "切角",
+        "勘测",
+        "factory",
+        "conveyor",
+        "industrial sci-fi",
+        "frontier",
+        "outpost"
+      ],
+      "say": "米白切角机加面板 + 警示黄黑：一块勘测网格上的模块化产线，点模块位换钻机/熔炉/组装机、切换带型，按真实比例算出每段吞吐量，瓶颈标黄黑条，物料按带速 ÷ 吞吐量重新排开，超大产出数字随之变化",
+      "trap": "避免黑底霓虹赛博朋克、玻璃拟态、圆角胶囊按钮、不来自模型的假数字、照搬游戏素材",
+      "pairs": [
+        "frontier-industrial"
+      ],
+      "load_ref": "references/19-finish.md"
+    },
+    {
+      "id": "taste-forge",
+      "term": "风格锻造 / 审美闸门 (Taste Forge & Taste Gate)",
+      "en": "Taste Forge & Taste Gate",
+      "triggers": [
+        "目录里没有的风格",
+        "自定义风格",
+        "没有这个风格",
+        "蒸汽朋克",
+        "赛博朋克",
+        "风格不够高级",
+        "太土了",
+        "像模板",
+        "审美不够",
+        "make it less generic",
+        "off-catalog style"
+      ],
+      "say": "目录外的风格走 forge.mjs：从媒介的制作工艺拆出风格基因与数字默认值，继承两个最近世界的工艺（不继承版式），写三个方向、杀掉中庸和最保守的；所有页面交付前必须通过 critique.mjs 的硬底线与评审记录",
+      "trap": "不要凭形容词发明风格；不要跳过 critique.mjs；模板化（导航条+居中主视觉+三栏卡片）直接判不通过",
+      "pairs": [
+        "ai-slop-look"
+      ],
+      "load_ref": "references/22-taste-forge.md"
     }
   ]
 }

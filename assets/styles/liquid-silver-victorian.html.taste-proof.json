@@ -1,0 +1,6 @@
+{
+  "label": "系上真线：银珠沿蜡线从「银渠水位」流到「手套」，真线计数前进",
+  "action": { "type": "click", "selector": "#pin-glove" },
+  "before": "0 / 3",
+  "expect": { "selector": "#links", "state": "text", "value": "1 / 3" }
+}
