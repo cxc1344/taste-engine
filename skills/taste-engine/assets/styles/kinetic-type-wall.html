@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
 /* STYLE: kinetic-type-wall — no images at all: the page is a wall of giant letters that lean away from the pointer (magnetic repulsion + stretch), marquee rows that speed up and skew with your scroll velocity, and a live type tester. Black, off-white, one acid-lime. Type IS the illustration. */
-:root{--bk:#0b0b0a;--wh:#f2f1ea;--lime:#d7ff3d;--mut:#8b8a82;--f:"Archivo Black","Archivo",sans-serif;--f2:"Archivo","Noto Sans SC",sans-serif;--ser:"Instrument Serif","Noto Serif SC",serif;--mono:"Space Mono",monospace}
+:root{--bk:#0b0b0a;--wh:#f2f1ea;--lime:#d7ff3d;--mut:#8b8a82;--f:"Archivo Black","Archivo","Noto Sans SC",sans-serif;--f2:"Archivo","Noto Sans SC",sans-serif;--ser:"Instrument Serif","Noto Serif SC",serif;--mono:"Space Mono","Noto Sans SC",monospace}
 *{box-sizing:border-box;margin:0}
 html{background:var(--bk);color:var(--wh)}
 body{font:500 16px/1.5 var(--f2);min-height:100svh;overflow-x:hidden}
@@ -72,7 +72,7 @@ footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;paddin
   <div class="run" data-dir="-1"><span>Grotesk</span><span class="o">Grotesk</span><span class="s">with a pulse</span><span class="l">Grotesk</span><span>Grotesk</span><span class="o">Grotesk</span><span class="s">with a pulse</span><span class="l">Grotesk</span></div>
   <div class="run" data-dir="1"><span class="o">汉字也可以</span><span>HANZI TOO</span><span class="l">汉字也可以</span><span class="o">HANZI TOO</span><span>汉字也可以</span><span class="l">HANZI TOO</span><span class="o">汉字也可以</span><span>HANZI TOO</span></div>
 </div>
-<section class="tester"><div class="tools" role="group" aria-label="字体"><button type="button" data-f="var(--f)" aria-pressed="true">Black</button><button type="button" data-f="'Archivo',sans-serif">Regular</button><button type="button" data-f="var(--ser)">Serif Italic</button><button type="button" data-f="var(--mono)">Mono</button><label>SIZE <input id="sz" type="range" min="40" max="260" value="160" aria-label="字号"></label></div>
+<section class="tester"><div class="tools" role="group" aria-label="字体"><button type="button" data-f="var(--f)" aria-pressed="true">Black</button><button type="button" data-f="'Archivo','Noto Sans SC',sans-serif">Regular</button><button type="button" data-f="var(--ser)">Serif Italic</button><button type="button" data-f="var(--mono)">Mono</button><label>SIZE <input id="sz" type="range" min="40" max="260" value="160" aria-label="字号"></label></div>
   <div id="try" contenteditable="true" spellcheck="false" role="textbox" aria-label="输入试试">Quick wit, loud shapes.</div></section>
 <div class="glyphs" id="gl" aria-hidden="true"></div>
 <section class="cta"><h2>Get the<br>trial set</h2><a href="#top">Download 14-day trial ↓</a></section>

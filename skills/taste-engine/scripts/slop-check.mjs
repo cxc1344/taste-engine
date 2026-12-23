@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 
-const VERSION = '5.5.0';
+const VERSION = '5.6.0';
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const opt = (f) => { const i = args.indexOf(f); return i !== -1 ? args[i + 1] : null; };
@@ -256,6 +256,16 @@ if (!files.length) { console.error('No UI files (html/css/jsx/tsx/vue/svelte/ast
 
 const all = []; let combinedCss = '';
 for (const file of files) { const { findings, css } = analyze(file, fs.readFileSync(file, 'utf-8')); all.push(...findings); combinedCss += css + '\n'; }
+// Taste Gate (v5.6): every full HTML page you deliver needs a current, passing critique.mjs stamp + art-director review.
+// No flag or env var skips it. Only the skill's own calibration specimens (assets/) are exempt.
+const SKILL_ASSETS = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', 'assets') + path.sep;
+const { gateFailure } = await import('./critique.mjs');
+for (const file of files) {
+  if (!/\.html?$/i.test(file) || path.resolve(file).startsWith(SKILL_ASSETS)) continue;
+  const txt = fs.readFileSync(file, 'utf-8'); if (!/<html[\s>]/i.test(txt)) continue;
+  const why = gateFailure(file);
+  if (why) all.push({ file, line: 1, tier: 'FLOOR', severity: 'ERROR', id: 'taste-gate-unpassed', message: 'Taste Gate: ' + why + '. Run node <skill-root>/scripts/critique.mjs ' + file + ', fix every failing FLOOR, write the art-director review, re-run until PASS.' });
+}
 const errors = all.filter((f) => f.severity === 'ERROR').length, warns = all.filter((f) => f.severity === 'WARN').length, infos = all.length - errors - warns;
 const pts = score(all);
 
@@ -291,7 +301,14 @@ if (isHook) {
           for (const f of pages) { try { execFileSync(process.execPath, [sc, f, '--style', ch.style], { stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { if (e.status === 1) bad.push(`${f}: does not apply the chosen style "${ch.style}" (${String(e.stderr || e.stdout || '').trim().split('\n').pop()})`); } } } catch {}
       }
     }
-    if (bad.length) { process.stderr.write('[taste-engine] Preview Gate — finish by previewing in a real browser on phone + desktop:\n  node <skill-root>/scripts/qa.mjs <page.html> --viewports 360x800,390x844,768x1024,1440x900\n  then open taste-qa/*.png, fix anything ugly or overlapping, re-run until 0 errors.\n' + bad.map((b) => '  - ' + b).join('\n') + '\n'); process.exit(2); }
+    if (bad.length) { process.stderr.write('[taste-engine] Preview Gate — finish by previewing in a real browser on phone + desktop:\n  node <skill-root>/scripts/qa.mjs <page.html> --viewports 360x800,390x844,768x1024,1440x900\n  then open taste-qa/*.png, fix anything ugly or overlapping, re-run until 0 errors.\n  then: node <skill-root>/scripts/critique.mjs <page.html> (Taste Gate) + write <page>.taste-review.md, re-run until PASS.\n' + bad.map((b) => '  - ' + b).join('\n') + '\n'); process.exit(2); }
+  }
+  // Taste Gate: measured art direction + written review, stamped by critique.mjs against the page's hash.
+  // Deliberately outside the preview-gate env switches: there is no way to skip it.
+  const tastePages = files.filter((f) => /\.html?$/i.test(f) && !/(^|[\\/])(assets|demo|taste-qa|node_modules|references)[\\/]/.test(f) && /<html[\s>]/i.test(fs.readFileSync(f, 'utf-8')));
+  if (tastePages.length) {
+    const { gateFailure } = await import('./critique.mjs'); const failing = tastePages.map((f) => [f, gateFailure(f)]).filter(([, w]) => w);
+    if (failing.length) { process.stderr.write('[taste-engine] TASTE GATE — a page may not be delivered until critique.mjs passes AND the art-director review is written:\n' + failing.map(([f, w]) => `  - ${f}: ${w}`).join('\n') + '\n  node <skill-root>/scripts/critique.mjs <page.html>   (hard floors: ai-default-combo, no-set-piece, flat-type-scale, too-many-families, reduced-motion-missing, missing-glyphs, template-page, no-unreasonable-move)\n  node <skill-root>/scripts/critique.mjs <page.html> --review-template   then fill it after LOOKING at the screenshots\n'); process.exit(2); }
   }
   process.exit(0);
 }

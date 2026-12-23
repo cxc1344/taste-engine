@@ -1,0 +1,32 @@
+/* Taste Engine craft kit · tokens.css — numeric defaults so nothing is a judgment call.
+   Pick ONE scale (data-scale on <html>: fifth | fourth | third). Use the steps, never ad-hoc px. */
+:root{
+  /* type scale: --t-2 … --t6, body = --t0 */
+  --ratio:1.5; --t0:16px;
+  --t-2:calc(var(--t0)/var(--ratio)/var(--ratio)); --t-1:calc(var(--t0)/var(--ratio));
+  --t1:calc(var(--t0)*var(--ratio)); --t2:calc(var(--t1)*var(--ratio)); --t3:calc(var(--t2)*var(--ratio));
+  --t4:calc(var(--t3)*var(--ratio)); --t5:calc(var(--t4)*var(--ratio)); --t6:calc(var(--t5)*var(--ratio));
+  --display:clamp(var(--t4),11vw,var(--t6));       /* ≥6× body on desktop: the Taste Gate floor is 2.5× */
+  --label:11px; --label-track:.08em;
+  --lh-body:1.65; --lh-body-zh:1.8; --lh-display:.92; --lh-display-zh:1.08;
+  --measure:62ch; --measure-zh:34em;
+  /* spacing: 8-pt with a 4 half-step */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:72px; --s9:112px; --s10:168px;
+  --gutter:clamp(16px,5vw,72px);
+  /* easing set (names match forge.mjs) */
+  --ease-out-quart:cubic-bezier(.25,1,.5,1); --ease-out-expo:cubic-bezier(.16,1,.3,1);
+  --ease-in-out-quint:cubic-bezier(.83,0,.17,1); --spring-soft:cubic-bezier(.34,1.36,.64,1);
+  --spring-firm:cubic-bezier(.5,1.8,.5,.8); --viscous:cubic-bezier(.65,.05,.36,1);
+  --ratchet:steps(6,jump-end); --stop-motion:steps(1,end);
+  --d-micro:160ms; --d-enter:420ms; --d-settle:700ms;
+  /* palette slots: 1 paper, 1 ink, 1 accent (≤8% of area), ≤1 support. Fill these, add nothing else. */
+  --paper:#f3ede2; --ink:#1d1a17; --muted:#5f574e; --accent:#b2342a; --support:#2d4a5a;
+}
+:root[data-scale=fourth]{--ratio:1.333} :root[data-scale=third]{--ratio:1.2}
+.ck-measure{max-width:var(--measure)} :lang(zh) .ck-measure,.ck-measure:lang(zh){max-width:var(--measure-zh)}
+.ck-label{font-size:var(--label);letter-spacing:var(--label-track);text-transform:uppercase}
+.ck-display{font-size:var(--display);line-height:var(--lh-display);letter-spacing:-.03em;text-wrap:balance}
+.ck-display:lang(zh){line-height:var(--lh-display-zh);letter-spacing:0}
+.ck-prose{font-size:var(--t0);line-height:var(--lh-body);text-wrap:pretty}
+.ck-prose:lang(zh){line-height:var(--lh-body-zh);line-break:strict}
+@media (prefers-reduced-motion:reduce){:root{--d-micro:0ms;--d-enter:0ms;--d-settle:0ms}}

@@ -1,0 +1,281 @@
+{
+ "schema": "taste-forge/1",
+ "request": "蒸汽朋克钟表店",
+ "slug": "brass-escapement",
+ "step_1_genome": {
+  "_how": "Describe how the REAL medium is MADE. Every design rule below must follow from a process fact, not an adjective.",
+  "medium": "An 1890s clockmaker’s shop window: a skeletonised brass movement (mainspring barrel, wheel train, escapement, balance) behind bevelled glass, with engraved price tags tied to the bridges",
+  "process_steps": [
+   "Plates are sawn and pierced from brass sheet, then each wheel is cut tooth by tooth on a wheel-cutting engine",
+   "The train is laid out by ratio: a wheel’s tooth count fixes its speed relative to its neighbour",
+   "The crown winds the mainspring; the escapement releases the stored energy one tooth at a time",
+   "Surfaces are finished with perlage (overlapping circular graining) and screws are flame-blued"
+  ],
+  "tools": [
+   "wheel-cutting engine and dividing plate",
+   "jeweller’s loupe and mainspring winder",
+   "bluing tray over a spirit lamp"
+  ],
+  "material_physics": [
+   "Brushed brass throws a warm specular streak across its graining, darker in the recesses",
+   "Flame-blued steel is a thin-film blue that flips to violet at grazing angles",
+   "Ruby jewel bearings transmit deep red; the escapement locks then releases, so motion is stepped, never smooth"
+  ],
+  "era_constraints": [
+   "No screens or banners: information is engraved on plates or written on tied paper tags",
+   "Only brass, blued steel, ruby, ivory enamel and soot exist in the window"
+  ],
+  "axes": {
+   "polarity": "dark",
+   "composition": "wheel-train-orbit",
+   "type": "dial-enamel-serif",
+   "motion": "escapement-tick",
+   "material": "perlage-brass-movement",
+   "palette": "brass-ruby-blued-steel"
+  },
+  "material_rules": [
+   "Wheels are generated from tooth counts because the real train is designed by ratio — a wheel with twice the teeth turns at half the speed",
+   "Every surface is brass, blued steel, ruby or enamel because the movement is made of nothing else: no cards, no gradients, no glass panels",
+   "Prices hang on tied paper tags from the bridges because an 1890s shop priced objects with tags, not banners",
+   "Motion arrives in ticks with a tiny overshoot because the escapement locks and releases one tooth at a time"
+  ],
+  "motion_personality": {
+   "easing": "spring-firm",
+   "rule": "Nothing moves until wound because a stopped movement is honest; winding stores energy, the train advances in 1/5-second ticks and stops dead when the spring runs down. Reduced motion: the hands jump to the final position."
+  },
+  "never": [
+   "gear emoji or icon-font cogs",
+   "brown-to-gold gradient backgrounds",
+   "rounded product cards in a 3-column grid",
+   "continuously smooth-spinning gears (real trains tick)",
+   "fake Victorian script for body copy"
+  ]
+ },
+ "step_2_numbers": {
+  "_how": "Use these defaults unchanged unless the genome contradicts one; write the reason if you change one.",
+  "type_scale_ratio": 1.5,
+  "body_px": 16,
+  "body_px_zh": 16,
+  "scale_px": [
+   7,
+   11,
+   16,
+   24,
+   36,
+   54,
+   81,
+   122,
+   182
+  ],
+  "display_px": {
+   "desktop": "clamp(81px, 11vw, 182px)",
+   "phone": "66–99px"
+  },
+  "min_display_to_body": 6,
+  "label_px": 11,
+  "label_tracking": "0.08em",
+  "line_height": {
+   "body": 1.65,
+   "body_zh": 1.8,
+   "display": 0.92,
+   "display_zh": 1.08
+  },
+  "measure": {
+   "latin": "62ch",
+   "zh": "34em"
+  },
+  "spacing_base_px": 8,
+  "spacing_scale_px": [
+   4,
+   8,
+   12,
+   16,
+   24,
+   32,
+   48,
+   72,
+   112,
+   168
+  ],
+  "palette": {
+   "paper": 1,
+   "ink": 1,
+   "accent": 1,
+   "support_max": 1,
+   "accent_area_max": 0.08,
+   "contrast_min": {
+    "body": 4.5,
+    "large": 3
+   }
+  },
+  "families_max": 2,
+  "cjk_companion": "Noto Serif SC or Noto Sans SC (Noto Sans TC for traditional)",
+  "radius": "0 unless the material is soft (no rounded cards)",
+  "set_piece_share_min": {
+   "desktop_first_screen": 0.3,
+   "phone_first_screen": 0.35
+  },
+  "motion": {
+   "enter_ms": 420,
+   "micro_ms": 160,
+   "settle_ms": 700,
+   "easing_set": {
+    "ease-out-quart": "cubic-bezier(.25,1,.5,1)",
+    "ease-out-expo": "cubic-bezier(.16,1,.3,1)",
+    "ease-in-out-quint": "cubic-bezier(.83,0,.17,1)",
+    "spring-soft": "cubic-bezier(.34,1.36,.64,1)",
+    "spring-firm": "cubic-bezier(.5,1.8,.5,.8)",
+    "viscous": "cubic-bezier(.65,.05,.36,1)",
+    "ratchet": "steps(6,jump-end)",
+    "stop-motion": "steps(1,end)"
+   },
+   "infinite_loops_max": 1,
+   "reduced_motion": "same final state, zero travel"
+  },
+  "breakpoints_px": [
+   860,
+   420
+  ],
+  "tap_min_px": 44,
+  "overrides": []
+ },
+ "step_3_inherit": {
+  "_how": "Inherit CRAFT (curves, primitives, mechanics, responsive plan, proof). NEVER inherit LAYOUT: the forbidden_layout list is off-limits.",
+  "craft_from": [
+   "hardware-synth",
+   "art-deco-gilded"
+  ],
+  "craft": [
+   {
+    "from": "hardware-synth",
+    "easings": [
+     "cubic-bezier(.3,1.6,.5,1)"
+    ],
+    "durations_ms": [],
+    "techniques": [
+     "pause work when offscreen / hidden",
+     "reduced-motion parity: same end state, no travel",
+     "pointer capture so drags survive leaving the element",
+     "rAF loop that stops when settled",
+     "procedural Web Audio foley",
+     "native toggles with aria-pressed/radio state"
+    ],
+    "set_piece_mechanics": "真能转的旋钮 + WebAudio 序列器 + 示波器（LCD 显示真实波形）",
+    "material_primitives": "注塑塑料 + 丝印 + 橡胶按键 + 绿色 LCD",
+    "finish_material": "外壳、凹槽、发光屏分三层塑料质感",
+    "responsive_plan": "LCD 提到最上；旋钮 2×2 放大；序列器 8×2",
+    "proof_pattern": "以触控、方向键和连续拖动测试，读数、波形与开关状态一致"
+   },
+   {
+    "from": "art-deco-gilded",
+    "easings": [
+     "cubic-bezier(.65,0,.15,1)"
+    ],
+    "durations_ms": [
+     1200,
+     1400,
+     2200,
+     2400
+    ],
+    "techniques": [
+     "pause work when offscreen / hidden",
+     "reduced-motion parity: same end state, no travel",
+     "rAF loop that stops when settled",
+     "procedural Web Audio foley",
+     "clip-path reveals (compositor-friendly)",
+     "native toggles with aria-pressed/radio state"
+    ],
+    "set_piece_mechanics": "SVG 日芒扇面：33 根鎏金扇骨 + 三道半圆光环，从中心依次 rotate 展开，像打开一面漆屏",
+    "material_primitives": "墨绿漆 + 鎏金细线 + 阶梯切角（clip-path）+ 一束扫过的光",
+    "finish_material": "亮金只留在边缘和节点，深漆底承担留白",
+    "responsive_plan": "顶栏只留徽标与一个入口；扇面放大到 220vw 居中；三联改为单列且中间场次置顶",
+    "proof_pattern": "小屏检查左右边距相等，扇面展开后仍有完整标题"
+   }
+  ],
+  "forbidden_layout": [
+   "faceplate",
+   "超大 Archivo Black 机型名 + 四个真能转的旋钮 + 实时示波器",
+   "整页是一块面板：标题区 → 旋钮 + LCD → 16 步序列 → 参数",
+   "symmetric-stepped",
+   "底部中央的鎏金日芒扇面一根根展开 + 阶梯切角门框内的标题，一束光扫过一次",
+   "严格左右对称：顶栏两翼夹中央菱形徽标 → 阶梯门框首屏 → 中高两低的三联节目单"
+  ]
+ },
+ "step_4_directions": {
+  "_how": "Write 3 genuinely different directions. Each needs one UNREASONABLE structural decision (non-rectangular | content-inside-set-piece | unconventional-reading | scale-break | mechanism-as-interface), a subject-specific detail, daring 1–5 and craft_risk 1–5 (can you build it to specimen quality? ≤3 = yes). keep = the MOST daring direction with craft_risk ≤3; kill the median AND the safest.",
+  "directions": [
+   {
+    "key": "A",
+    "name": "Window display",
+    "structure": "nav bar, hero photo of a pocket watch, three product cards, story, footer",
+    "unreasonable": "scale-break",
+    "subject_detail": "a big watch photo",
+    "daring": 1,
+    "craft_risk": 1
+   },
+   {
+    "key": "B",
+    "name": "Catalogue dial",
+    "structure": "one giant enamel dial; products sit at the hour marks; scrolling turns the hands to each",
+    "unreasonable": "non-rectangular",
+    "subject_detail": "the twelve hour marks as a menu",
+    "daring": 3,
+    "craft_risk": 2
+   },
+   {
+    "key": "C",
+    "name": "The movement is the shop",
+    "structure": "the page is a skeleton movement read along the power flow: crown → barrel → centre → third → fourth → escape → balance; each wheel carries one engraved piece",
+    "unreasonable": "mechanism-as-interface",
+    "subject_detail": "tooth ratios: winding the crown really drives every wheel at its own speed",
+    "daring": 5,
+    "craft_risk": 3
+   }
+  ],
+  "keep": "C",
+  "kill": [
+   "A",
+   "B"
+  ],
+  "why": "C makes the movement itself the interface and is still buildable with gearPath + spring from the craft kit; B is the median, A the template."
+ },
+ "step_5_world": {
+  "name": "黄铜擒纵 · Brass Escapement",
+  "concept": "This page is a skeleton-movement shop window for an 1890s clockmaker, and its signature moment is winding the crown and watching every wheel tick at its own ratio.",
+  "set_piece": {
+   "name": "the wound movement",
+   "mechanism": "mainspring barrel → centre → third → fourth → escape wheel → balance: each wheel’s tooth count sets its speed, exactly as in a real train",
+   "interaction": "drag the crown (or focus it and press ArrowUp/Enter) to wind; the train ticks forward, the tags swing; the power-reserve readout falls as it runs"
+  },
+  "signatures": [
+   {
+    "id": "train",
+    "label": "齿轮系 SVG",
+    "test": "data-wheel-train"
+   },
+   {
+    "id": "ratio",
+    "label": "按齿数比驱动",
+    "test": "gearPath\\(|teeth\\s*\\/"
+   },
+   {
+    "id": "crown",
+    "label": "可上弦的表冠",
+    "test": "data-crown[\\s\\S]*pointerdown"
+   },
+   {
+    "id": "tick",
+    "label": "擒纵节拍",
+    "test": "escapement|tick\\("
+   }
+  ],
+  "mobile": "≤860px the movement stacks into a vertical train descending the screen; the crown sits bottom-right within thumb reach; each wheel’s engraved tag becomes the reading list beside it"
+ },
+ "step_6_build": [
+  "node forge.mjs --check brass-escapement  → fix until OK",
+  "node forge.mjs --record brass-escapement  → registers the world and records the style choice",
+  "node forge.mjs --kit <project-dir>  → copy craft-kit; import tokens.css + the primitives you need",
+  "build the KEPT direction; set piece first; mark it data-set-piece",
+  "node qa.mjs page.html; node critique.mjs page.html; write page.html.taste-review.md; re-run critique.mjs until PASS (2 fails → automatic catalog fallback)"
+ ]
+}

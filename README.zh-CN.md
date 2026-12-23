@@ -2,18 +2,18 @@
 
 # Taste Engine
 
-> **v5.5.0** — 现有 29 套设计世界，新增经纬织场。四档视口均验证减少动态效果。主交互可声明动作与预期结果，自动操作并留截图。见[交互验收](references/20-interaction-proof.md)。
+> **v5.6.0** — 现有 36 套设计世界，新增经纬织场。四档视口均验证减少动态效果。主交互可声明动作与预期结果，自动操作并留截图。见[交互验收](references/20-interaction-proof.md)。
 
 > **v5.2** — 新增第 18 号参考《触感物理与程序化拟音》：把开源动效库 **xiaxia-motion-library**（MIT，25 期主题 / 228 组独立动效）蒸馏进引擎——严格可打断的线性叠加弹簧、体积守恒的挤压拉伸、零 WebGL 的 SDF 光学玻璃、卡片运动原型、零素材 Web Audio 微拟音，并与 20 个设计世界逐一配对。（v5.1 新增国风水墨、硬件合成器、街机 CRT、剪纸层叠、动态字墙 5 个风格，风格改由 AI 自己选。）
 
 
 **彻底告别紫蓝渐变 AI 模板味。**
 
-面向 **12 款主流 AI 编程工具** 的开源自主审美与动效引擎——把大白话精准翻译成编辑级高级排版、一线大厂网格纪律、弹性可中断转场与苹果 **iOS 27 液态玻璃** 静动态规范。
+面向 **14 款主流 AI 编程工具** 的开源自主审美与动效引擎——把大白话精准翻译成编辑级高级排版、一线大厂网格纪律、弹性可中断转场与苹果 **iOS 27 液态玻璃** 静动态规范。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-181816.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-5.5.0-C96442.svg)](#)
-[![Agents](https://img.shields.io/badge/支持工具-12%20款主流%20Agent-181816.svg)](#多工具原生兼容矩阵)
+[![Version](https://img.shields.io/badge/Version-5.6.0-C96442.svg)](#)
+[![Agents](https://img.shields.io/badge/支持工具-14%20款主流%20Agent-181816.svg)](#多工具原生兼容矩阵)
 [![Zero Deps](https://img.shields.io/badge/外部依赖-零依赖-181816.svg)](#快速开始)
 
 [**在线交互实验室**](https://cxc1344.github.io/#taste) · [**English**](./README.md) · [**快速开始**](#快速开始) · [**兼容矩阵**](#多工具原生兼容矩阵)
@@ -51,16 +51,16 @@
 npx skills add https://github.com/cxc1344/taste-engine --skill "taste-engine"
 ``
 
-### 方式二：多工具万能安装器（一键覆盖 12 款 AI 工具）
+### 方式二：多工具万能安装器（一键覆盖 14 款 AI 工具）
 ``bash
 git clone https://github.com/cxc1344/taste-engine.git
 cd taste-engine
 
-# 一键安装到项目内全部 12 款主流工具（加 --global 安装到全局）
+# 一键安装到项目内全部 14 款主流工具（加 --global 安装到全局）
 node scripts/install.mjs --all
 
-# 或按需指定工具
-node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor,antigravity
+# 或按需指定工具（参数为 --<id>，例如 --claude；GPT 系可用 --gpt）
+node scripts/install.mjs --claude --dsh --opencode --workbuddy --codebuddy --cursor --antigravity
 ``
 
 ### 方式三：Claude Code 插件市场
@@ -95,6 +95,8 @@ node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor
 | **CodeBuddy** | `.codebuddy/skills/taste-engine/` | 自动加载 `.codebuddy/rules/taste-engine.md` + `CODEBUDDY.md` |
 | **Cursor** | `.cursor/skills/taste-engine/` | 自动匹配 UI 文件的 `.cursor/rules/taste-engine.mdc` |
 | **Codex / `npx skills`** | `.agents/skills/taste-engine/` | `.agents/plugins/marketplace.json` + `AGENTS.md` |
+| **Codex CLI** | `.codex/skills/taste-engine/` | 开放 Agent Skills 标准（`--codex-home`） |
+| **Dots** | `.dots/agents/skills/taste-engine/` | 开放 Agent Skills 标准（`--dots`） |
 | **Google Antigravity** | `.agent/skills/taste-engine/` | 开放 Agent Skills 标准 |
 | **Gemini CLI** | `.gemini/skills/taste-engine/` | 开放 Agent Skills 标准 |
 | **Trae / Trae-CN** | `.trae/skills/` 与 `.trae-cn/skills/` | 开放 Agent Skills 标准 |

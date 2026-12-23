@@ -1,0 +1,6 @@
+{
+  "label": "重新构成：四件家具弹到新的位置，构成编号前进",
+  "action": { "type": "click", "selector": "#recompose" },
+  "before": "构成 01 / 06",
+  "expect": { "selector": "#compose-no", "state": "text", "value": "构成 02 / 06" }
+}
