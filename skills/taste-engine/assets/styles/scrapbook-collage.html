@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>京都七日手帐 · 第三天</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{color-scheme:light;--desk:#d8cbb8;--page:#fbf6ec;--dot:#cbbfae;--ink:#2a2420;--muted:#574d44;--vermilion:#d9482b;--moss:#5d7a45;--sky:#8fb3c9;--hand:"Caveat","Noto Serif SC",cursive;--type:"IBM Plex Mono","Noto Sans SC",monospace;--song:"Noto Serif SC","Songti SC",serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100svh;color:var(--ink);font:300 16px/1.8 var(--song);background:var(--desk);
+  background-image:repeating-linear-gradient(92deg,rgb(120 90 60/.05) 0 2px,transparent 2px 7px),repeating-linear-gradient(88deg,rgb(255 255 255/.06) 0 1px,transparent 1px 11px)}
+:where(button,[tabindex]):focus-visible{outline:2px dashed var(--vermilion);outline-offset:6px}
+.desk{padding:clamp(14px,3vw,44px) clamp(10px,3vw,48px) 40px;display:grid;gap:18px}
+.caption{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;font:400 12px/1.4 var(--type);letter-spacing:.08em;color:var(--muted)}
+.caption b{font:700 clamp(30px,3.4vw,48px)/1 var(--hand);letter-spacing:0;color:var(--ink)}
+/* the open notebook: two pages, a gutter shadow, dot grid */
+.spread{position:relative;display:grid;grid-template-columns:1fr 1fr;aspect-ratio:1.58;max-height:calc(100svh - 120px);margin-inline:auto;width:min(100%,calc((100svh - 120px) * 1.58));filter:drop-shadow(0 22px 26px rgb(70 45 20/.28)) drop-shadow(0 2px 2px rgb(70 45 20/.25))}
+.page{position:relative;background:var(--page);background-image:radial-gradient(circle,var(--dot) 1px,transparent 1.3px);background-size:22px 22px;background-position:11px 11px;overflow:visible}
+.page:first-child{border-radius:6px 0 0 6px;box-shadow:inset -34px 0 30px -26px rgb(90 60 30/.38)}
+.page:last-child{border-radius:0 6px 6px 0;box-shadow:inset 34px 0 30px -26px rgb(90 60 30/.38)}
+.date{position:absolute;left:7%;top:5%;margin:0;font:700 clamp(40px,4.6vw,74px)/1 var(--hand);color:var(--ink);rotate:-3deg}
+.date small{display:block;margin-top:6px;font:300 clamp(14px,1.3vw,18px)/1.4 var(--song);color:var(--muted);rotate:1deg}
+/* collage items */
+.item{position:absolute;left:var(--l);top:var(--t);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;translate:var(--dx,0) var(--dy,0);rotate:var(--rot,0deg);scale:var(--lift,1);
+  filter:drop-shadow(0 var(--sh,2px) calc(var(--sh,2px) * 1.6) rgb(60 40 20/.32))}
+.item.dragging{cursor:grabbing;z-index:20}
+:where(button.item){padding:0;border:0;background:none;font:inherit;color:inherit}
+.polaroid{width:clamp(150px,42%,360px);background:#fffdf8;padding:12px 12px 48px;display:block}
+.polaroid .face,.polaroid .back{display:block}
+.polaroid svg{display:block;width:100%;height:auto;aspect-ratio:1}
+.polaroid .back{position:absolute;inset:0;padding:18px 16px;background:#fffdf8;font:400 clamp(15px,1.25vw,19px)/1.35 var(--hand);text-align:left;color:var(--ink);opacity:0}
+.polaroid .back i{display:block;margin-top:.6em;font:300 13px/1.6 var(--song);font-style:normal;color:var(--muted)}
+.polaroid[aria-pressed=true] .face{opacity:0}.polaroid[aria-pressed=true] .back{opacity:1}
+.polaroid .label{position:absolute;left:10px;right:10px;bottom:12px;font:400 clamp(15px,1.3vw,20px)/1.1 var(--hand);text-align:center}
+.tape{position:absolute;width:58%;height:15%;top:-6%;left:21%;rotate:-4deg;opacity:.86;clip-path:polygon(0 8%,4% 0,9% 10%,14% 0,20% 6%,80% 4%,86% 0,91% 9%,96% 0,100% 8%,100% 92%,95% 100%,90% 90%,85% 100%,79% 94%,20% 96%,14% 100%,9% 90%,4% 100%,0 92%)}
+.t-stripe{background:repeating-linear-gradient(45deg,#e98d7a 0 6px,#f4c6b5 6px 12px)}
+.t-dot{background:radial-gradient(circle,#fff 2px,transparent 2.5px) 0 0/10px 10px,#9fc1a6}
+.t-grid{background:linear-gradient(90deg,rgb(255 255 255/.6) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(rgb(255 255 255/.6) 1px,transparent 1px) 0 0/8px 8px,#9db4cc}
+.ticket{width:clamp(170px,44%,340px);background:#f3e2b0;padding:14px 18px;font:400 11px/1.5 var(--type);letter-spacing:.06em;
+  -webkit-mask:radial-gradient(circle 6px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 6px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
+.ticket b{display:block;font:700 clamp(18px,1.6vw,24px)/1.2 var(--song);letter-spacing:.1em;margin:4px 0}
+.ticket span{display:flex;justify-content:space-between;border-top:1px dashed #8a7a55;padding-top:4px;margin-top:6px}
+.stamp{width:clamp(76px,17%,130px);aspect-ratio:.82;padding:7px;background:#fffaf0;
+  -webkit-mask:radial-gradient(circle at 4px 4px,transparent 2.6px,#000 3px) -4px -4px/8px 8px;mask:radial-gradient(circle at 4px 4px,transparent 2.6px,#000 3px) -4px -4px/8px 8px}
+.stamp svg{display:block;width:100%;height:100%}
+.note{width:clamp(170px,44%,340px);padding:22px 20px 28px;background:#fff;font:300 clamp(14px,1.15vw,17px)/1.75 var(--song);color:var(--ink);background-image:repeating-linear-gradient(transparent 0 calc(1.75em - 1px),#c9d8e6 calc(1.75em - 1px) 1.75em);background-position:0 9%}
+.note em{font:700 clamp(19px,1.6vw,24px)/1 var(--hand);font-style:normal;color:var(--vermilion)}
+.leaf{width:clamp(70px,18%,140px)}
+.leaf svg{display:block;width:100%;height:auto}
+.route{width:clamp(200px,52%,400px)}
+.route svg{display:block;width:100%;height:auto}
+.hint{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:400 12px/1.5 var(--type);color:var(--muted)}
+.hint output{color:var(--ink)}
+@media(max-width:860px){
+  .spread{grid-template-columns:minmax(0,1fr);aspect-ratio:auto;max-height:none;width:100%}
+  .page{aspect-ratio:.74}
+  .page:first-child{border-radius:6px 6px 0 0;box-shadow:inset 0 -30px 26px -24px rgb(90 60 30/.35)}
+  .page:last-child{border-radius:0 0 6px 6px;box-shadow:inset 0 30px 26px -24px rgb(90 60 30/.35)}
+  .item{left:var(--pl,var(--l));top:var(--pt,var(--t))}
+  .route{width:64%}.polaroid{width:46%}.ticket{width:52%}.note{width:56%}.stamp{width:24%}.leaf{width:22%}
+}
+@media(prefers-reduced-motion:reduce){.item{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="desk">
+  <header class="caption"><b>Kyoto, seven days.</b><span>手帐 · 第三天 · 二〇二六年十一月</span></header>
+  <section class="spread" id="spread" data-collage data-set-piece aria-label="手帐跨页：可以拖动照片、票根和邮票">
+    <div class="page" data-page="left">
+      <p class="date">Day 3<small>伏见稻荷 · 雨后转晴</small></p>
+      <button class="item polaroid" id="pola-inari" type="button" aria-pressed="false" style="--l:8%;--t:27%;--pl:5%;--pt:24%" data-rot="-5">
+        <span class="tape t-stripe" aria-hidden="true"></span>
+        <span class="face"><svg viewBox="0 0 100 100" aria-hidden="true" data-photo="torii"></svg></span>
+        <span class="label">a thousand gates</span>
+        <span class="back">Climbed till the gates ran out.<i>背面：走到第四个分岔才回头，腿软，心里很静。</i></span>
+      </button>
+      <div class="item ticket" tabindex="0" role="button" aria-label="车票，可拖动" style="--l:52%;--t:8%;--pl:46%;--pt:30%" data-rot="6">
+        <span>JR 奈良线 · 普通</span><b>京都 → 稻荷</b><span><em>¥150</em><em>11.14</em></span>
+      </div>
+      <div class="item note" tabindex="0" role="button" aria-label="撕下的便签，可拖动" style="--l:50%;--t:52%;--pl:38%;--pt:55%" data-rot="3" data-torn>
+        <em>to remember —</em><br>狐狸嘴里叼的是钥匙，<br>不是麦穗。<br>山顶的茶屋只收现金。
+      </div>
+      <div class="item route" tabindex="0" role="button" aria-label="手绘路线，可拖动" style="--l:7%;--t:76%;--pl:6%;--pt:79%" data-rot="-2">
+        <svg viewBox="0 0 300 110" aria-hidden="true"><path d="M14 80 C60 30 90 96 140 58 S220 20 286 34" fill="none" stroke="#2a2420" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
+          <g fill="#fbf6ec" stroke="#2a2420" stroke-width="2"><circle cx="14" cy="80" r="6"/><circle cx="140" cy="58" r="6"/><circle cx="286" cy="34" r="7" fill="#d9482b"/></g>
+          <g font-family="Caveat, cursive" font-size="17" fill="#2a2420"><text x="2" y="104">Kyoto stn</text><text x="118" y="88">Inari</text><text x="206" y="64">summit 233m</text></g></svg>
+      </div>
+    </div>
+    <div class="page" data-page="right">
+      <button class="item polaroid" id="pola-bamboo" type="button" aria-pressed="false" style="--l:8%;--t:7%;--pl:6%;--pt:6%" data-rot="4">
+        <span class="tape t-dot" aria-hidden="true"></span>
+        <span class="face"><svg viewBox="0 0 100 100" aria-hidden="true" data-photo="bamboo"></svg></span>
+        <span class="label">Arashiyama, 7:40</span>
+        <span class="back">Wind sounded like rain.<i>背面：七点四十，人还很少，竹子在头顶互相碰。</i></span>
+      </button>
+      <button class="item polaroid" id="pola-tea" type="button" aria-pressed="false" style="--l:50%;--t:40%;--pl:48%;--pt:46%" data-rot="-7">
+        <span class="tape t-grid" aria-hidden="true"></span>
+        <span class="face"><svg viewBox="0 0 100 100" aria-hidden="true" data-photo="tea"></svg></span>
+        <span class="label">matcha, too bitter</span>
+        <span class="back">Second cup was better.<i>背面：店主说先吃点心再喝。下次照做。</i></span>
+      </button>
+      <div class="item stamp" tabindex="0" role="button" aria-label="邮票，可拖动" style="--l:74%;--t:6%;--pl:70%;--pt:8%" data-rot="8"><svg viewBox="0 0 60 74" aria-hidden="true"><rect width="60" height="74" fill="#e8d9c0"/><circle cx="30" cy="30" r="16" fill="#d9482b"/><path d="M6 60h48M10 66h40" stroke="#2a2420" stroke-width="1.4"/><text x="30" y="56" text-anchor="middle" font-family="IBM Plex Mono" font-size="7" fill="#2a2420">NIPPON 84</text></svg></div>
+      <div class="item leaf" tabindex="0" role="button" aria-label="压干的枫叶，可拖动" style="--l:12%;--t:70%;--pl:10%;--pt:72%" data-rot="-18"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 96 L50 58 M50 58 L22 40 L30 36 L8 22 L26 22 L20 4 L38 16 L42 2 L50 14 L58 2 L62 16 L80 4 L74 22 L92 22 L70 36 L78 40 Z" fill="#c4532b" stroke="#7a2e14" stroke-width="1.5" stroke-linejoin="round"/><path d="M50 58 L50 14 M50 50 L28 34 M50 50 L72 34 M50 40 L36 20 M50 40 L64 20" stroke="#7a2e14" stroke-width="1" fill="none"/></svg></div>
+    </div>
+  </section>
+  <p class="hint"><span>拖动任何一件 · 方向键挪动、R 键转一下 · 照片按回车翻到背面</span><output id="moved" aria-live="polite">还没动过</output></p>
+</main>
+<script>
+(() => {
+  const spread = document.getElementById('spread'), moved = document.getElementById('moved');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const NS = 'http://www.w3.org/2000/svg';
+  // procedural "photos": exposure, vignette and grain come from the same paper-print model
+  const photos = {
+    torii(s) { let h = '<defs><radialGradient id="vt" cx=".5" cy=".5" r=".7"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient></defs><rect width="100" height="100" fill="#3b2a22"/>';
+      for (let i = 0; i < 9; i++) { const k = 1 - i * .1, w = 90 * k, x = 50 - w / 2, top = 50 - 46 * k, hgt = 92 * k; h += `<g opacity="${.35 + k * .65}"><rect x="${x}" y="${top}" width="${w * .1}" height="${hgt}" fill="#d9542e"/><rect x="${x + w * .9}" y="${top}" width="${w * .1}" height="${hgt}" fill="#d9542e"/><rect x="${x - w * .04}" y="${top}" width="${w * 1.08}" height="${8 * k}" fill="#1e1410"/><rect x="${x}" y="${top + 12 * k}" width="${w}" height="${5 * k}" fill="#c9482a"/></g>`; }
+      s.innerHTML = h + '<rect x="44" y="40" width="12" height="20" fill="#f4d6a0" opacity=".85"/><rect width="100" height="100" fill="url(#vt)"/>'; },
+    bamboo(s) { let h = '<defs><linearGradient id="bs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f0d2"/><stop offset="1" stop-color="#6f8d4c"/></linearGradient></defs><rect width="100" height="100" fill="url(#bs)"/>';
+      let seed = 3; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      for (let i = 0; i < 22; i++) { const x = r() * 104 - 2, w = 2 + r() * 5, sh = 60 + r() * 60; h += `<rect x="${x}" y="-4" width="${w}" height="108" fill="rgb(${sh * .5} ${sh + 30} ${sh * .4})" opacity="${.55 + r() * .45}"/>`; for (let k = 0; k < 4; k++) h += `<rect x="${x - .4}" y="${10 + k * 24 + r() * 6}" width="${w + .8}" height="1.2" fill="#2f4420" opacity=".6"/>`; }
+      s.innerHTML = h + '<rect width="100" height="100" fill="#fff6d8" opacity=".12"/>'; },
+    tea(s) { s.innerHTML = '<rect width="100" height="100" fill="#6b4a33"/><ellipse cx="54" cy="56" rx="34" ry="32" fill="#2a1f19" opacity=".4"/><circle cx="50" cy="50" r="32" fill="#e9dfcf"/><circle cx="50" cy="50" r="26" fill="#7c9b3e"/><circle cx="50" cy="50" r="26" fill="none" stroke="#5c7a2c" stroke-width="3"/><path d="M36 46c8-6 18 6 28-2" stroke="#b5cc7a" stroke-width="2" fill="none" opacity=".7"/><rect x="74" y="74" width="22" height="12" rx="2" fill="#c9a066" transform="rotate(-20 85 80)"/>'; },
+  };
+  for (const s of document.querySelectorAll('[data-photo]')) photos[s.dataset.photo](s);
+  // torn note: a deckled bottom edge cut once per load from a seeded rng
+  for (const n of document.querySelectorAll('[data-torn]')) { let seed = 11, pts = []; const r = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+    for (let i = 0; i <= 40; i++) pts.push(`${(i / 40 * 100).toFixed(1)}% ${(97 - r() * 4).toFixed(1)}%`); n.style.clipPath = `polygon(0 0,100% 0,${pts.reverse().join(',')})`; }
+
+  // paper physics: lift on grab (shadow grows, a little scale), tilt follows horizontal velocity, settle with a damped spring
+  const items = [...spread.querySelectorAll('.item')];
+  const state = new Map(items.map((el) => [el, { x: 0, y: 0, rot: +el.dataset.rot || 0, base: +el.dataset.rot || 0, tilt: 0, vt: 0, lift: 0, vl: 0, target: 0, liftT: 0 }]));
+  let count = 0, raf = 0, last = 0, z = 5;
+  const paint = (el, s) => { el.style.setProperty('--dx', s.x.toFixed(1) + 'px'); el.style.setProperty('--dy', s.y.toFixed(1) + 'px'); el.style.setProperty('--rot', (s.rot + s.tilt).toFixed(2) + 'deg'); el.style.setProperty('--lift', (1 + s.lift * .045).toFixed(3)); el.style.setProperty('--sh', (2 + s.lift * 16).toFixed(1) + 'px'); };
+  function loop(t) { const dt = Math.min(.032, (t - last) / 1000 || .016); last = t; let busy = false;
+    for (const [el, s] of state) { const ft = -220 * (s.tilt - s.target) - 14 * s.vt; s.vt += ft * dt; s.tilt += s.vt * dt; const fl = -300 * (s.lift - s.liftT) - 26 * s.vl; s.vl += fl * dt; s.lift += s.vl * dt;
+      if (Math.abs(s.vt) > .02 || Math.abs(s.tilt - s.target) > .02 || Math.abs(s.vl) > .002 || Math.abs(s.lift - s.liftT) > .002) busy = true; paint(el, s); }
+    raf = busy ? requestAnimationFrame(loop) : 0; }
+  const wake = () => { if (reduce.matches) { for (const [el, s] of state) { s.tilt = s.target; s.lift = s.liftT; paint(el, s); } return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+  const note = () => { count++; moved.textContent = `已经挪过 ${count} 次`; };
+  for (const el of items) {
+    let drag = null;
+    el.addEventListener('pointerdown', (e) => { const s = state.get(el); drag = { px: e.clientX, py: e.clientY, x: s.x, y: s.y, lx: e.clientX, lt: performance.now(), moved: false }; el.setPointerCapture(e.pointerId); el.classList.add('dragging'); el.style.zIndex = ++z; s.liftT = 1; wake(); });
+    el.addEventListener('pointermove', (e) => { if (!drag) return; const s = state.get(el), now = performance.now(); const vx = (e.clientX - drag.lx) / Math.max(8, now - drag.lt); drag.lx = e.clientX; drag.lt = now;
+      s.x = drag.x + e.clientX - drag.px; s.y = drag.y + e.clientY - drag.py; s.target = Math.max(-14, Math.min(14, vx * 9)); if (Math.hypot(e.clientX - drag.px, e.clientY - drag.py) > 4) drag.moved = true; wake(); });
+    const drop = () => { if (!drag) return; const s = state.get(el); s.target = 0; s.liftT = 0; s.rot = s.base + (Math.random() - .5) * 4; el.classList.remove('dragging'); if (drag.moved) { note(); el.dataset.justDragged = '1'; } drag = null; wake(); };
+    el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
+    el.addEventListener('keydown', (e) => { const s = state.get(el), d = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key];
+      if (d) { s.x += d[0]; s.y += d[1]; s.target = d[0] * .5; note(); wake(); setTimeout(() => { s.target = 0; wake(); }, 120); e.preventDefault(); }
+      else if (e.key === 'r' || e.key === 'R') { s.rot += 9; note(); paint(el, s); } });
+    if (el.matches('.polaroid')) el.addEventListener('click', () => { if (el.dataset.justDragged) { delete el.dataset.justDragged; return; } el.setAttribute('aria-pressed', String(el.getAttribute('aria-pressed') !== 'true')); });
+    paint(el, state.get(el));
+  }
+  reduce.addEventListener('change', wake);
+})();
+</script>
+</body>
+</html>

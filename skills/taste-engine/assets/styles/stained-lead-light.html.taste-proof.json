@@ -1,0 +1,6 @@
+{
+  "label": "把时刻拖到傍晚：东窗失去直射，光斑消失，读数同步",
+  "action": { "type": "press", "selector": "#hour", "key": "End" },
+  "before": "08:30 · 光斑缩短，颜色最饱和",
+  "expect": { "selector": "#hour-read", "state": "text", "value": "18:00 · 东窗背光，只剩漫射" }
+}

@@ -1,0 +1,6 @@
+{
+  "label": "把传送带升级到 II 型：瓶颈从 A 段移到钻机，钢板产出从 10 变成 15/min",
+  "action": { "type": "click", "selector": "#belt-grade" },
+  "before": "10",
+  "expect": { "selector": "#out", "state": "text", "value": "15" }
+}

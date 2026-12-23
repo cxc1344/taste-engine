@@ -1,0 +1,53 @@
+# 22 · Taste Forge — off-catalog styles, and the Taste Gate every page must pass
+
+Written for mid-tier models. Every step is fill-in-the-blank, every number has a default, and the result is measured, not admired. **Inherit craft from the catalog, never its layout.**
+
+## When
+The brief names or implies a style that is not one of the 36 worlds (蒸汽朋克钟表店, art nouveau perfume, vaporwave radio…). If a catalog world fits, use it. If you are unsure, `node scripts/forge.mjs --neighbours "<request>"` shows the nearest worlds.
+
+## The five steps (do not skip, do not reorder)
+
+1. **Worksheet.** `node scripts/forge.mjs --new "<request>" [--slug id]` writes `taste-forge/<slug>/worksheet.json` with the two nearest catalog worlds, their extracted craft, and numeric defaults. Fill every `FILL:` field.
+2. **Genome — how the real medium is MADE.** `medium`, ≥3 `process_steps`, ≥2 `tools`, ≥3 `material_physics`, ≥2 `era_constraints`, the six axes, ≥3 `material_rules`, a `motion_personality` (easing from the kit set + when things move and when they never move), ≥4 `never`. Each material rule must say **because <process fact>**. "Warm, rich, luxurious" is refused. "Wheels are drawn from their tooth counts because the train is designed by ratio" is a rule.
+3. **Numbers — keep them.** `step_2_numbers` sets the type ratio (1.5 for loud, 1.333 for calm), the display size (≥6× body for loud), line-heights for Latin and Chinese, measures (62ch, 34em), the 8-pt spacing scale, palette slots (1 paper, 1 ink, 1 accent ≤8% of area, ≤1 support), ≤2 type families plus a CJK companion, radius 0 unless the material is soft, a set piece covering ≥30% of the first desktop screen, motion durations, breakpoints 860/420, 44px tap targets. Change one only by writing the reason in `overrides`.
+4. **Inherit craft, not layout.** `step_3_inherit.craft` lists what the neighbours do well: easing curves, durations, techniques (DPR clamp, cached renders, pointer capture, reduced-motion parity, offscreen pause…), set-piece mechanics, material primitives, the responsive plan and the proof pattern. Reuse those. `forbidden_layout` lists their composition, hero anatomy and grid grammar. Your composition axis may not equal either.
+5. **Three directions, keep the most daring buildable one.** Write A, B and C with different structures and different daring (1–5). Each names one **unreasonable decision**: `non-rectangular`, `content-inside-set-piece`, `unconventional-reading`, `scale-break` or `mechanism-as-interface`. Rate `craft_risk` honestly (≤3 = you can build it to specimen quality with the craft kit). `keep` must be the most daring direction whose `craft_risk ≤ 3`. `kill` must contain the median and the safest. `forge.mjs --check` enforces all of this, plus ≥3 axes of distance from every catalog and registered world (strict: axis tokens that share a word count as the same axis).
+
+Then `node scripts/forge.mjs --record <slug>` registers the world so it can be reused (`$TASTE_WORLDS` or `~/.taste-engine-worlds.json`) and records it as the style choice. `deal.mjs --style <slug>` accepts it only while the worksheet still validates. `deal.mjs --invent --record` is refused.
+
+## Build with the craft kit
+`node scripts/forge.mjs --kit <project-dir>` copies `assets/craft-kit/`: `tokens.css` (scales, spacing, easing set, palette slots), `materials.css` (grain, paper fibre, one-lamp falloff, contact shadow, honest glass, letterpress, hairline) and `craft-kit.js` (a classic script that works from `file://`: `fitCanvas`, `whenVisible`, `rng`, `noise2`/`fbm`, `hatch`, `spring`, `injectFilters`, `tornEdge`, `gearPath`). Assemble the set piece from these, then mark it `data-set-piece`. Build the set piece first.
+
+## The Taste Gate (Law 7). Every page, catalog or forged
+`node scripts/critique.mjs page.html` renders the page in Chromium at 390×844 and 1440×900 and **measures** it.
+
+**Hard floors fail regardless of score:**
+| Floor | Fails when |
+|---|---|
+| `ai-default-combo` | ≥3 of: default font (Inter/Roboto/Arial/system-ui…) · purple→blue/cyan/pink gradient · row of rounded cards · equal 3–4-column feature grid · centred hero · emoji icons · stock copy ("unlock", "seamless", "learn more", 赋能, 一站式…) |
+| `no-set-piece` | the largest visual (canvas/SVG/image/painted plane or `data-set-piece`, overlapping layers merged) covers <12% of the first desktop screen and <20% anywhere |
+| `flat-type-scale` | largest text ÷ body text < 2.5× at either size |
+| `too-many-families` | >2 type families (a CJK companion does not count) without `<meta name="taste-fonts" content="<why>">`; >4 never |
+| `reduced-motion-missing` | CSS loops or requestAnimationFrame still running under reduced motion, or motion and no `prefers-reduced-motion` anywhere in the page or its local CSS/JS |
+| `missing-glyphs` | CJK characters that none of the page's bundled families can draw (tofu offline) |
+| `template-page` | template-ness > 40/100 |
+| `no-unreasonable-move` | none of the five unreasonable decisions is detected |
+
+**Score (0–100), threshold 72** (calibrated on the specimens; `--threshold`/`TASTE_CRITIQUE_MIN` can only raise it): type contrast 15 · size count 8 · families 8 · palette size 10 · text contrast 10 · density/whitespace 10 · alignment to shared edges 10 · set-piece share 15 · AI tells 8 · boldness 6. Desktop counts 60%, phone 40%.
+
+**Template-ness** adds: top nav bar 12 · centred hero 14 · CTA pair 10 · card/feature grid 14 · logo strip 8 · testimonial 8 · footer columns 8 · equal full-width sections 8 · everything rectangular 10 · plain vertical scroll with no interaction 8 · stock copy ≤8 (÷108).
+
+**Unreasonable decisions it can see:** clip-path/rotation/arched or SVG shapes on large areas, or a procedural canvas/SVG set piece (non-rectangular) · ≥3 text runs or a control inside the set piece · vertical writing, horizontal scrollers or a fixed stage · one text 8× body or a set piece 10× the next visual · pointer/keyboard handlers on the set piece (mechanism as interface).
+
+## The art-director review (required for a pass)
+`node scripts/critique.mjs page.html --review-template` writes `page.html.taste-review.md`. Fill each section after opening the screenshots the run wrote (`taste-qa/critique-<page>-390x844.png`, `-1440x900.png`, `-detail@2x.png`): **Squint test** (25% zoom: first, second, third) · **Hierarchy** · **Signature moment** · **Detail at 2x** · **Unreasonable decision** · **Would a template builder have produced this?** · **Iterations**. Each needs ≥40 characters, no TODO, and the review must cite a screenshot file. The template-builder answer must start with **No — because …**; "Yes", "maybe" or "partly" fails the gate.
+
+## The loop
+1. Run critique. 2. Fix the **first** failing reason only. 3. Look at the screenshots again. 4. Re-run. Stop at **4 failing runs** on one page (exit 4) and report the screenshots and reasons to the user.
+A forged world that fails **twice** is switched automatically to its nearest catalog world: critique writes `taste-forge/<slug>/FALLBACK.json`, rewrites `taste-choice/choice.json`, and prints the `deal.mjs --style <neighbour>` command. Rebuild in that world with the request's palette and material accents, and **say in your reply that you fell back**.
+
+## Non-bypassable
+On pass, critique stamps `taste-qa/critique.json` with the SHA-256 of the page **and** of the review. `slop-check.mjs` (CLI and Stop hook) raises `taste-gate-unpassed` for any full HTML page whose stamp is missing, failing, stale (page or review edited afterwards) or below the floor threshold. No flag or environment variable skips it. Only the skill's own specimens under `assets/` are exempt.
+
+## Worked example
+`data/forge-example.json` is the filled worksheet for 蒸汽朋克钟表店 → `brass-escapement` (neighbours hardware-synth + art-deco-gilded; kept C "the movement is the shop", killed A window display and B catalogue dial). A typical first draft (nav bar, centred hero, two pill CTAs, three emoji feature cards, testimonial, footer columns, Inter, purple gradient) scores 62 and hits five floors. The forged page scores 96 with no floors.

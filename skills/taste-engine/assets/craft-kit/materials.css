@@ -1,0 +1,36 @@
+/* Taste Engine craft kit · materials.css — surfaces that already look made, not flat.
+   All overlays are pointer-events:none, aria-hidden by construction (pseudo-elements). */
+
+/* Film grain: animated only when motion is allowed, ≤6% opacity. */
+.ck-grain{position:relative;isolation:isolate}
+.ck-grain::after{content:"";position:absolute;inset:-50%;pointer-events:none;z-index:1;opacity:var(--grain,.06);mix-blend-mode:multiply;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:ck-grain 1.2s steps(6) infinite}
+@keyframes ck-grain{0%{translate:0 0}20%{translate:-3% 2%}40%{translate:2% -4%}60%{translate:-4% -1%}80%{translate:3% 3%}}
+
+/* Paper fibre: long fibres + pulp noise, for rag paper, kraft, washi. Set --fibre to the ink colour. */
+.ck-fibre{background-color:var(--paper);background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 -2.2 1.25'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23f)' opacity='.5'/%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.6' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .26 0 0 0 0 .2 0 0 0 -1.6 .9'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23p)' opacity='.35'/%3E%3C/svg%3E")}
+
+/* Light falloff from one lamp: move --lx/--ly (0–100%) — physically it is a soft inverse-square curve. */
+.ck-lamp{background:radial-gradient(circle at var(--lx,30%) var(--ly,20%),
+  color-mix(in oklab,var(--lamp,#ffd9a0) 92%,transparent) 0,
+  color-mix(in oklab,var(--lamp,#ffd9a0) 55%,transparent) 12%,
+  color-mix(in oklab,var(--lamp,#ffd9a0) 22%,transparent) 28%,
+  color-mix(in oklab,var(--lamp,#ffd9a0) 7%,transparent) 48%,
+  transparent 72%),var(--paper)}
+/* Contact shadow for objects resting on a surface (tight + ambient, never one fuzzy blob). */
+.ck-rest{box-shadow:0 1px 1px rgb(0 0 0/.22),0 4px 6px -2px rgb(0 0 0/.18),0 18px 32px -16px rgb(0 0 0/.32)}
+
+/* Glass that degrades honestly */
+.ck-glass{background:color-mix(in oklab,var(--paper) 55%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  border:1px solid color-mix(in oklab,white 45%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.5),0 10px 30px -12px rgb(0 0 0/.35)}
+@media (prefers-reduced-transparency:reduce){.ck-glass{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Engraved / letterpress text */
+.ck-impress{color:var(--ink);text-shadow:0 1px 0 rgb(255 255 255/.45),0 -1px 0 rgb(0 0 0/.18)}
+/* Hairline rules that survive DPR */
+.ck-rule{border:0;height:1px;background:currentColor;opacity:.6;transform-origin:0 50%;scale:1 .75}
+
+@media (prefers-reduced-motion:reduce){.ck-grain::after{animation:none}}

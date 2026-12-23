@@ -9,11 +9,11 @@
 
 **Stop shipping purple-gradient AI slop.**
 
-An autonomous design & motion taste skill for **12 mainstream AI coding agents** — turning plain-talk requests into restrained editorial interfaces, big-tech layouts, elastic interruptible transitions, and authentic **Apple iOS 27 Liquid Glass**.
+An autonomous design & motion taste skill for **14 mainstream AI coding agents** — turning plain-talk requests into restrained editorial interfaces, big-tech layouts, elastic interruptible transitions, and authentic **Apple iOS 27 Liquid Glass**.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-181816.svg)](./LICENSE)
 [![Version](https://img.shields.io/badge/Version-5.6.0-C96442.svg)](#)
-[![Agents](https://img.shields.io/badge/Agents-12%20Supported-181816.svg)](#multi-agent-compatibility)
+[![Agents](https://img.shields.io/badge/Agents-14%20Supported-181816.svg)](#multi-agent-compatibility)
 [![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-181816.svg)](#quick-start)
 
 [**Live Interactive Showcase**](https://cxc1344.github.io/#taste) · [**简体中文**](./README.zh-CN.md) · [**Quick Start**](#quick-start) · [**Compatibility**](#multi-agent-compatibility)
@@ -51,16 +51,16 @@ Even with capable models, coding agents fail UI work in the same predictable way
 npx skills add https://github.com/cxc1344/taste-engine --skill "taste-engine"
 ``
 
-### Option 2: Multi-Agent Universal Installer (12 AI Tools)
+### Option 2: Multi-Agent Universal Installer (14 AI Tools)
 ``bash
 git clone https://github.com/cxc1344/taste-engine.git
 cd taste-engine
 
-# Install into all 12 supported AI tools (add --global for user-wide)
+# Install into all 14 supported AI tools (add --global for user-wide)
 node scripts/install.mjs --all
 
-# Or pick specific agents
-node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor,antigravity
+# Or pick specific agents (flags are --<id>, e.g. --claude; GPT family: --gpt)
+node scripts/install.mjs --claude --dsh --opencode --workbuddy --codebuddy --cursor --antigravity
 ``
 
 ### Option 3: Claude Code Plugin Marketplace
@@ -96,6 +96,8 @@ node scripts/install.mjs --agents claude,dsh,opencode,workbuddy,codebuddy,cursor
 | **CodeBuddy** | `.codebuddy/skills/taste-engine/` | Auto-loaded `.codebuddy/rules/taste-engine.md` + `CODEBUDDY.md` |
 | **Cursor** | `.cursor/skills/taste-engine/` | Auto-applied `.cursor/rules/taste-engine.mdc` |
 | **Codex / `npx skills`** | `.agents/skills/taste-engine/` | `.agents/plugins/marketplace.json` + `AGENTS.md` |
+| **Codex CLI** | `.codex/skills/taste-engine/` | Open Agent Skills standard (`--codex-home`) |
+| **Dots** | `.dots/agents/skills/taste-engine/` | Open Agent Skills standard (`--dots`) |
 | **Google Antigravity** | `.agent/skills/taste-engine/` | Open Agent Skills standard |
 | **Gemini CLI** | `.gemini/skills/taste-engine/` | Open Agent Skills standard |
 | **Trae / Trae-CN** | `.trae/skills/` & `.trae-cn/skills/` | Open Agent Skills standard |
@@ -141,7 +143,7 @@ taste-engine/
 │   └── scripts/
 │       ├── intent.mjs                    # Zero-dependency plain-talk lookup CLI
 │       └── slop-check.mjs                # Deterministic anti-AI-slop linter (--hook supported)
-├── scripts/install.mjs                   # One-command universal installer for 12 AI tools
+├── scripts/install.mjs                   # One-command universal installer for 14 AI tools
 ├── .claude-plugin/                       # Claude Code marketplace & plugin manifests
 ├── .agents/plugins/                      # Agent-agnostic marketplace manifest
 ├── .opencode/plugins/taste-engine.js     # Native OpenCode session.idle plugin

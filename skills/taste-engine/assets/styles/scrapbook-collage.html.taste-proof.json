@@ -1,0 +1,6 @@
+{
+  "label": "回车翻开伏见稻荷那张照片，读背面的字",
+  "action": { "type": "press", "selector": "#pola-inari", "key": "Enter" },
+  "before": "false",
+  "expect": { "selector": "#pola-inari", "state": "attribute", "name": "aria-pressed", "value": "true" }
+}

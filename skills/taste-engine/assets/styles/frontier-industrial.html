@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>前哨 04 · 产线规划台</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{color-scheme:light;--shell:#e7e6e1;--panel:#f4f3ef;--seam:#c9c8c2;--ground:#dedcd5;--ink:#16181a;--muted:#55595c;--hazard:#f2c200;--black:#111214;
+  --tech:"Chakra Petch","Noto Sans SC",sans-serif;--tag:"Geist Mono","Noto Sans SC",monospace;--han:"Noto Sans SC",sans-serif;--chamfer:14px;--expo:cubic-bezier(.16,1,.3,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--shell)}
+body{margin:0;background:var(--shell);color:var(--ink);font:400 16px/1.7 var(--han);line-break:strict}
+:where(button):focus-visible{outline:3px solid var(--black);outline-offset:3px}
+.chamfer{clip-path:polygon(var(--chamfer) 0,100% 0,100% calc(100% - var(--chamfer)),calc(100% - var(--chamfer)) 100%,0 100%,0 var(--chamfer))}
+.console{display:grid;grid-template-columns:minmax(330px,31fr) minmax(0,69fr);min-height:100svh}
+.rail{padding:28px 28px 28px 32px;display:grid;gap:18px;align-content:start;border-right:1px solid var(--seam)}
+.plate-id{display:flex;justify-content:space-between;gap:12px;font:500 11px/1.5 var(--tag);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--seam);padding-bottom:10px}
+h1{margin:0;font:700 28px/1.2 var(--tech);letter-spacing:.04em}
+h1 small{display:block;font:500 11px/1.5 var(--tag);letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.readout{background:var(--panel);padding:16px 18px 18px;display:grid;gap:2px;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 var(--seam)}
+.readout .k{font:500 11px/1.5 var(--tag);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.readout .big{display:flex;align-items:baseline;gap:10px}
+.readout output{font:700 clamp(132px,13vw,208px)/.86 var(--tech);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--black)}
+.readout .unit{font:500 28px/1 var(--tech);color:var(--muted)}
+.readout .delta{font:500 16px/1.4 var(--tag);color:var(--ink);min-height:1.4em}
+.limit{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;font-size:16px}
+.limit .stripe{width:28px;height:28px;background:repeating-linear-gradient(-45deg,var(--hazard) 0 6px,var(--black) 6px 12px)}
+.limit b{font:700 16px/1.5 var(--han)}
+.limit span{grid-column:2;font:500 11px/1.5 var(--tag);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.controls{display:flex;flex-wrap:wrap;gap:10px}
+.ctl{--chamfer:10px;min-height:44px;padding:0 16px;border:0;background:var(--black);color:var(--panel);font:600 14px/1 var(--tech);letter-spacing:.06em;cursor:pointer}
+.ctl.quiet{background:var(--seam);color:var(--ink)}
+.ctl:hover{background:#2a2c2f}.ctl.quiet:hover{background:#b9b8b2}
+.note{margin:0;color:var(--muted);font-size:14px;max-width:30em;text-wrap:pretty}
+/* the outpost */
+.site{position:relative;min-height:100svh;overflow:hidden;background:var(--ground)}
+.site canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.module{--chamfer:12px;position:absolute;z-index:2;width:164px;min-height:92px;padding:10px 12px 10px;border:0;margin:0;text-align:left;background:var(--panel);color:var(--ink);cursor:pointer;display:grid;gap:0;translate:-50% -50%;box-shadow:inset 0 1px 0 #fff,inset 1px 0 0 #fff;font:inherit;transition:translate .42s var(--expo)}
+.module::after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:var(--seam)}
+.module[data-bottleneck="true"]::after{background:repeating-linear-gradient(-45deg,var(--hazard) 0 7px,var(--black) 7px 14px)}
+.module .sn{font:500 11px/1.5 var(--tag);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.module b{font:700 18px/1.3 var(--tech);letter-spacing:.02em}
+.module i{font:normal 500 14px/1.4 var(--tag);color:var(--ink)}
+.module[data-kind="none"]{background:transparent;outline:1.5px dashed var(--muted);outline-offset:-6px;clip-path:none}
+.module[data-kind="none"] b{color:var(--muted)}
+.module.dropped{translate:-50% calc(-50% - 6px)}
+.rate{position:absolute;z-index:2;translate:-50% -50%;padding:2px 8px;background:var(--panel);font:500 11px/1.6 var(--tag);letter-spacing:.06em;white-space:nowrap;color:var(--ink)}
+.rate[data-bottleneck="true"]{background:var(--hazard);color:var(--black)}
+.scale{position:absolute;z-index:2;right:18px;bottom:14px;font:500 11px/1.5 var(--tag);letter-spacing:.1em;color:var(--muted);text-transform:uppercase;text-align:right}
+@media (max-width:860px){
+  .console{grid-template-columns:minmax(0,1fr)}
+  .rail{display:contents}
+  .rail>*{margin-inline:18px}
+  .plate-id{order:0;margin-top:18px}h1{order:1}.readout{order:2}
+  .site{order:3;margin:6px 0 0}
+  .limit{order:4;margin-top:16px}.controls{order:5;margin-top:14px}.note{order:6;margin:14px 18px 36px}
+  .console{gap:10px}
+  .readout{padding:12px 14px 12px}
+  .readout output{font-size:104px}
+  .readout .unit{font-size:22px}
+  .site{min-height:0;height:780px}
+  .module{width:138px;min-height:80px;padding:8px 10px}
+  .module b{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.module{transition:none}}
+</style>
+</head>
+<body>
+<main class="console">
+  <section class="rail">
+    <p class="plate-id"><span>Outpost 04 · 灰岩高原</span><span>Grid E12–E19</span></p>
+    <h1>产线规划台<small>Line planner · rev 3</small></h1>
+    <div class="readout chamfer">
+      <span class="k">钢板产出 · Plate output</span>
+      <div class="big"><output id="out" aria-live="polite">10</output><span class="unit">/min</span></div>
+      <span class="delta" id="delta">初始方案</span>
+    </div>
+    <div class="limit"><i class="stripe chamfer" aria-hidden="true"></i><b id="limit">瓶颈：A 段传送带</b><span id="limit-why">I 型带 20/min · 钻机给到 30/min</span></div>
+    <div class="controls">
+      <button class="ctl chamfer" id="belt-grade" type="button" aria-pressed="false">传送带 I 型 → II 型</button>
+      <button class="ctl chamfer quiet" id="run" type="button" aria-pressed="true">暂停产线</button>
+      <button class="ctl chamfer quiet" id="reset" type="button">恢复初始方案</button>
+    </div>
+    <p class="note">点地图上的模块位来换模块：钻机分 Mk I–III，空位可放熔炉或组装机。最慢的一环决定整条线的产出；带上的物料间距等于带速 ÷ 吞吐量，所以缺料的带上会出现空档。演示时间 ×4，数值为示意模型。</p>
+  </section>
+
+  <section class="site" id="site" data-set-piece aria-label="前哨 04 号勘测网格：矿脉、三个模块位与传送带，物料按计算出的吞吐量流动">
+    <canvas id="survey" data-survey-grid aria-hidden="true"></canvas>
+    <button class="module chamfer" id="slot-1" data-slot="1" data-kind="drill2"></button>
+    <button class="module chamfer" id="slot-2" data-slot="2" data-kind="smelter"></button>
+    <button class="module chamfer" id="slot-3" data-slot="3" data-kind="assembler"></button>
+    <button class="module chamfer" id="slot-depot" data-slot="depot" data-kind="depot" disabled></button>
+    <span class="rate" id="rate-a"></span><span class="rate" id="rate-b"></span><span class="rate" id="rate-c"></span>
+    <p class="scale">1 格 = 12 m · 勘测 2187-04-11</p>
+  </section>
+</main>
+<script>
+(() => {
+  const site = document.getElementById('site'), cv = document.getElementById('survey'), ctx = cv.getContext('2d');
+  const out = document.getElementById('out'), delta = document.getElementById('delta'), limit = document.getElementById('limit'), why = document.getElementById('limit-why');
+  const beltBtn = document.getElementById('belt-grade'), runBtn = document.getElementById('run');
+  const mq = matchMedia('(prefers-reduced-motion: reduce)'), reduced = () => mq.matches;
+
+  /* ── the plant model: every number on the page comes from here */
+  const KIND = {
+    drill1: { name: '钻机 Mk I', sn: 'DRL-1', rate: 15 }, drill2: { name: '钻机 Mk II', sn: 'DRL-2', rate: 30 }, drill3: { name: '钻机 Mk III', sn: 'DRL-3', rate: 45 },
+    none: { name: '空位', sn: 'EMPTY' }, smelter: { name: '熔炉', sn: 'SML · 1:1', cap: 30 }, assembler: { name: '组装机', sn: 'ASM · 2:1', cap: 40 },
+    depot: { name: '货站', sn: 'DEPOT' },
+  };
+  const ITEM = { ore: '矿石', ingot: '铁锭', plate: '钢板' };
+  const BELT = [20, 40];
+  const CYCLE = { 1: ['drill1', 'drill2', 'drill3'], 2: ['none', 'smelter', 'assembler'], 3: ['none', 'smelter', 'assembler'] };
+  const INITIAL = { 1: 'drill2', 2: 'smelter', 3: 'assembler', belt: 0 };
+  let plan = { ...INITIAL }, flows = null, lastOut = null;
+
+  /** Walk the line from the ore seam to the depot; the slowest link sets the output. */
+  function throughput(p) {
+    const cap = BELT[p.belt]; let f = KIND[p[1]].rate, item = 'ore', neck = { id: 'slot-1', label: KIND[p[1]].name, detail: `开采上限 ${f}/min` };
+    const links = [];
+    const belt = (id, name) => { if (cap < f) { neck = { id, label: `${name}段传送带`, detail: `${p.belt ? 'II' : 'I'} 型带 ${cap}/min · 上游给到 ${f}/min` }; f = cap; } links.push({ id, f, item }); };
+    const mod = (slot) => {
+      const k = p[slot];
+      if (k === 'smelter') { if (item !== 'ore') { neck = { id: 'slot-' + slot, label: '熔炉输入错误', detail: `熔炉只吃矿石，送来的是${ITEM[item]}` }; f = 0; return; } if (KIND.smelter.cap < f) { neck = { id: 'slot-' + slot, label: '熔炉', detail: `熔炼上限 30/min · 送来 ${f}/min` }; f = KIND.smelter.cap; } item = 'ingot'; }
+      if (k === 'assembler') { if (item !== 'ingot') { neck = { id: 'slot-' + slot, label: '组装机输入错误', detail: `组装机需要铁锭，送来的是${ITEM[item]}` }; f = 0; return; } if (KIND.assembler.cap < f) { neck = { id: 'slot-' + slot, label: '组装机', detail: `输入上限 40/min · 送来 ${f}/min` }; f = KIND.assembler.cap; } f = f / 2; item = 'plate'; }
+    };
+    belt('rate-a', 'A '); mod(2); belt('rate-b', 'B '); mod(3); belt('rate-c', 'C ');
+    return { out: f, item, neck, links };
+  }
+
+  /* ── geometry: slots and belt routes in site fractions, landscape and portrait */
+  const LAND = { 1: [.15, .2], 2: [.52, .2], 3: [.82, .56], depot: [.36, .84], route: [[1, [.15, .2]], [2, [.52, .2]], ['b', [.82, .2]], [3, [.82, .56]], ['c', [.82, .84]], ['depot', [.36, .84]]], seam: [.15, .2], seamLabel: [.03, .37] };
+  const PORT = { 1: [.3, .1], 2: [.3, .38], 3: [.7, .62], depot: [.3, .9], route: [[1, [.3, .1]], [2, [.3, .38]], ['b', [.3, .62]], [3, [.7, .62]], ['c', [.7, .9]], ['depot', [.3, .9]]], seam: [.3, .1], seamLabel: [.53, .085] };
+  let W = 0, H = 0, G = LAND, belts = [], dpr = 1;
+  const px = (p) => [p[0] * W, p[1] * H];
+  function routes() {
+    const R = G.route.map(([k, p]) => ({ k, p: px(p) }));
+    const idx = (k) => R.findIndex((r) => r.k === k);
+    const seg = (a, b) => R.slice(idx(a), idx(b) + 1).map((r) => r.p);
+    return [{ id: 'rate-a', pts: seg(1, 2) }, { id: 'rate-b', pts: seg(2, 3) }, { id: 'rate-c', pts: seg(3, 'depot') }].map((b) => {
+      const L = []; let s = 0; for (let i = 1; i < b.pts.length; i++) { s += Math.hypot(b.pts[i][0] - b.pts[i - 1][0], b.pts[i][1] - b.pts[i - 1][1]); L.push(s); }
+      return { ...b, lens: L, len: s };
+    });
+  }
+  const along = (b, d) => { let prev = 0; for (let i = 1; i < b.pts.length; i++) { const L = b.lens[i - 1]; if (d <= L) { const t = (d - prev) / (L - prev), a = b.pts[i - 1], c = b.pts[i]; return [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, Math.atan2(c[1] - a[1], c[0] - a[0])]; } prev = L; } const e = b.pts[b.pts.length - 1]; return [e[0], e[1], 0]; };
+
+  /* ── the survey: ground stipple from slope, the ore seam, a no-build scarp, the 12 m grid; cached per size */
+  const cache = new Map(); let ground = null;
+  const h2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const n2 = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (h2(xi, yi) * (1 - a) + h2(xi + 1, yi) * a) * (1 - b) + (h2(xi, yi + 1) * (1 - a) + h2(xi + 1, yi + 1) * a) * b; };
+  const fbm = (x, y) => { let v = 0, a = .5, f = 1; for (let i = 0; i < 4; i++) { v += a * n2(x * f, y * f); f *= 2.03; a *= .5; } return v / .9375; };
+  function paintGround() {
+    const key = `${W}x${H}x${G === LAND}`; if (cache.has(key)) return cache.get(key);
+    const c = document.createElement('canvas'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#dedcd5'; g.fillRect(0, 0, W, H);
+    // slope stipple: denser dots where the terrain is steeper (gradient of the surveyed height)
+    g.fillStyle = 'rgba(22,24,26,.22)';
+    for (let y = 4; y < H; y += 6) for (let x = 4; x < W; x += 6) {
+      const e = fbm(x / 260, y / 260), ex = fbm((x + 6) / 260, y / 260), ey = fbm(x / 260, (y + 6) / 260), slope = Math.hypot(ex - e, ey - e) * 60;
+      if (h2(x * .37, y * .91) < slope * .55 - .08) g.fillRect(x, y, 1.2, 1.2);
+    }
+    // grid: 12 m minor, 4-cell major with coordinates
+    const cell = 24; g.lineWidth = 1;
+    for (let x = .5; x < W; x += cell) { g.strokeStyle = (Math.round(x / cell) % 4) ? 'rgba(22,24,26,.07)' : 'rgba(22,24,26,.18)'; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let y = .5; y < H; y += cell) { g.strokeStyle = (Math.round(y / cell) % 4) ? 'rgba(22,24,26,.07)' : 'rgba(22,24,26,.18)'; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.fillStyle = 'rgba(85,89,92,.9)'; g.font = '500 10px "Geist Mono", monospace';
+    for (let x = cell * 4, i = 12; x < W - 30; x += cell * 4, i++) g.fillText('E' + i, x + 3, 12);
+    for (let y = cell * 4, i = 1; y < H - 30; y += cell * 4, i++) g.fillText('N' + String(i).padStart(2, '0'), 3, y - 3);
+    // ore seam: an irregular lens around the drill slot, hatched at 45°
+    const [sx, sy] = px(G.seam), R = Math.min(W, H) * .17, seam = new Path2D();
+    for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2, r = R * (.72 + fbm(Math.cos(a) * 1.4 + 9, Math.sin(a) * 1.4) * .55); const x = sx + Math.cos(a) * r * 1.25, y = sy + Math.sin(a) * r * .8; i ? seam.lineTo(x, y) : seam.moveTo(x, y); }
+    seam.closePath(); g.save(); g.clip(seam); g.strokeStyle = 'rgba(22,24,26,.28)'; g.lineWidth = 1; for (let d = -H; d < W + H; d += 7) { g.beginPath(); g.moveTo(d, 0); g.lineTo(d - H, H); g.stroke(); } g.restore();
+    g.strokeStyle = 'rgba(22,24,26,.6)'; g.setLineDash([5, 4]); g.stroke(seam); g.setLineDash([]);
+    g.fillStyle = 'rgba(22,24,26,.85)'; g.font = '500 11px "Geist Mono", "Noto Sans SC", monospace'; const [lx, ly] = px(G.seamLabel); g.fillText('MAGNETITE SEAM · 1.2 Mt', lx, ly); g.fillText('磁铁矿脉 · 品位 58%', lx, ly + 15);
+    // a scarp the survey forbids building on: hazard outline only, because nothing moves there
+    // the landing pad inside the loop: a chamfered slab with the outpost number stencilled on the ground
+    const [pcx, pcy] = px(G === LAND ? [.49, .53] : [.66, .3]), pw = G === LAND ? W * .3 : W * .4, ph = G === LAND ? H * .34 : H * .18, ch = 22;
+    g.save(); g.translate(pcx - pw / 2, pcy - ph / 2);
+    const pad = new Path2D(); pad.moveTo(ch, 0); pad.lineTo(pw, 0); pad.lineTo(pw, ph - ch); pad.lineTo(pw - ch, ph); pad.lineTo(0, ph); pad.lineTo(0, ch); pad.closePath();
+    g.fillStyle = 'rgba(244,243,239,.55)'; g.fill(pad); g.strokeStyle = 'rgba(22,24,26,.45)'; g.lineWidth = 1.5; g.stroke(pad);
+    g.setLineDash([10, 8]); g.strokeStyle = 'rgba(22,24,26,.22)'; g.strokeRect(14, 14, pw - 28, ph - 28); g.setLineDash([]);
+    g.font = `700 ${Math.round(ph * .78)}px "Chakra Petch", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(22,24,26,.09)'; g.fillText('04', pw / 2, ph * .54);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = '500 11px "Geist Mono", "Noto Sans SC", monospace'; g.fillStyle = 'rgba(22,24,26,.8)';
+    g.fillText(G === LAND ? 'LANDING PAD 04 · 着陆坪 · 承重 120 t' : 'PAD 04 · 着陆坪', 16, ph + 16); g.restore();
+    const scarp = G === LAND ? [[.02, .5], [.2, .47], [.25, .64], [.12, .73], [.02, .7]] : [[.03, .65], [.2, .63], [.22, .76], [.05, .79]];
+    g.beginPath(); scarp.forEach((p, i) => { const [x, y] = px(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath();
+    g.save(); g.clip(); for (let y = 0; y < H; y += 3) for (let x = (y % 6) ? 0 : 3; x < W; x += 6) { g.fillStyle = 'rgba(22,24,26,.12)'; g.fillRect(x, y, 1.5, 1.5); } g.restore();
+    g.strokeStyle = 'rgba(22,24,26,.55)'; g.lineWidth = 1; g.stroke();
+    const [cx, cy] = px(scarp[3]); g.fillStyle = 'rgba(22,24,26,.85)'; g.fillText('SCARP · 坡度 31° · 禁建', Math.max(6, cx - (G === LAND ? 60 : 8)), cy + 18);
+    cache.set(key, c); return c;
+  }
+
+  /* ── belts and items: spacing = belt speed ÷ throughput (×4 demo time) */
+  const V = 64, TIME = 4;                   // px/s belt speed on screen, demo time compression
+  let phase = 0;
+  function drawBelt(b) {
+    ctx.lineJoin = 'miter'; ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#16181a'; ctx.lineWidth = 16; ctx.beginPath(); b.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+    ctx.strokeStyle = '#3b3e42'; ctx.lineWidth = 10; ctx.setLineDash([2, 8]); ctx.lineDashOffset = -phase % 10; ctx.stroke(); ctx.setLineDash([]);
+  }
+  function drawItem(x, y, a, item) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    if (item === 'ore') { ctx.fillStyle = '#55595c'; ctx.beginPath(); ctx.moveTo(-5, -3); ctx.lineTo(-1, -5); ctx.lineTo(5, -2); ctx.lineTo(4, 4); ctx.lineTo(-3, 5); ctx.closePath(); ctx.fill(); }
+    else if (item === 'ingot') { ctx.fillStyle = '#c9c8c2'; ctx.beginPath(); ctx.moveTo(-6, 4); ctx.lineTo(6, 4); ctx.lineTo(4, -4); ctx.lineTo(-4, -4); ctx.closePath(); ctx.fill(); }
+    else { ctx.fillStyle = '#f4f3ef'; ctx.fillRect(-5.5, -5.5, 11, 11); ctx.strokeStyle = '#f2c200'; ctx.lineWidth = 2; ctx.strokeRect(-4.5, -4.5, 9, 9); }
+    ctx.restore();
+  }
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.drawImage(ground, 0, 0, W, H);
+    for (const b of belts) drawBelt(b);
+    for (const b of belts) {
+      const l = flows.links.find((x) => x.id === b.id); if (!l || l.f <= 0) continue;
+      const spacing = V / (l.f / 60 * TIME);                // px between items
+      for (let d = (phase % spacing); d < b.len; d += spacing) { const [x, y, a] = along(b, d); drawItem(x, y, a, l.item); }
+    }
+  }
+
+  /* ── layout + UI */
+  function layout() {
+    const r = site.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
+    G = W / H < .8 ? PORT : LAND; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    belts = routes(); ground = paintGround();
+    for (const k of [1, 2, 3, 'depot']) { const el = document.getElementById(k === 'depot' ? 'slot-depot' : 'slot-' + k), [x, y] = px(G[k]); el.style.left = x + 'px'; el.style.top = y + 'px'; }
+    for (const b of belts) { const [x, y] = along(b, b.len * (b.id === 'rate-b' ? .3 : .5)); const el = document.getElementById(b.id); el.style.left = x + 'px'; el.style.top = (y - 22) + 'px'; }
+    draw();
+  }
+  function render() {
+    flows = throughput(plan);
+    for (const s of ['1', '2', '3', 'depot']) {
+      const el = document.getElementById(s === 'depot' ? 'slot-depot' : 'slot-' + s), k = s === 'depot' ? 'depot' : plan[s], K = KIND[k];
+      el.dataset.kind = k.startsWith('drill') ? 'drill' : k;
+      const extra = k.startsWith('drill') ? `${K.rate}/min` : k === 'smelter' ? '上限 30/min' : k === 'assembler' ? '输入上限 40/min' : k === 'depot' ? `${fmt(flows.out)}/min ${ITEM[flows.item]}` : '点击放置';
+      el.innerHTML = `<span class="sn">S${s === 'depot' ? '4' : s} · ${K.sn}</span><b>${K.name}</b><i>${extra}</i>`;
+      el.setAttribute('aria-label', s === 'depot' ? `货站，收到 ${fmt(flows.out)} 每分钟${ITEM[flows.item]}` : `模块位 ${s}：${K.name}，${extra}。按下更换模块`);
+      el.dataset.bottleneck = String(flows.neck.id === el.id);
+    }
+    for (const l of flows.links) { const el = document.getElementById(l.id); el.textContent = `${l.id.slice(-1).toUpperCase()} · ${fmt(l.f)}/min ${ITEM[l.item]}`; el.dataset.bottleneck = String(flows.neck.id === l.id); }
+    const plate = flows.item === 'plate' ? flows.out : 0;
+    out.textContent = fmt(plate);
+    delta.textContent = lastOut === null ? '初始方案' : plate === lastOut ? '产出不变' : `${plate > lastOut ? '+' : '−'}${fmt(Math.abs(plate - lastOut))}/min（原 ${fmt(lastOut)}）`;
+    if (flows.item !== 'plate' && flows.out > 0) delta.textContent = `货站收到的是${ITEM[flows.item]}，不是钢板`;
+    lastOut = plate;
+    limit.textContent = '瓶颈：' + flows.neck.label; why.textContent = flows.neck.detail;
+    beltBtn.textContent = plan.belt ? '传送带 II 型 → I 型' : '传送带 I 型 → II 型'; beltBtn.setAttribute('aria-pressed', String(!!plan.belt));
+    if (ground) draw();
+  }
+  const fmt = (n) => (Math.round(n * 10) / 10).toString();
+
+  for (const s of ['1', '2', '3']) document.getElementById('slot-' + s).addEventListener('click', (e) => {
+    const c = CYCLE[s]; plan[s] = c[(c.indexOf(plan[s]) + 1) % c.length];
+    const el = e.currentTarget; if (!reduced()) { el.classList.add('dropped'); setTimeout(() => el.classList.remove('dropped'), 160); }
+    render();
+  });
+  beltBtn.addEventListener('click', () => { plan.belt = plan.belt ? 0 : 1; render(); });
+  document.getElementById('reset').addEventListener('click', () => { plan = { ...INITIAL }; lastOut = null; render(); });
+
+  /* ── the line runs on one rAF loop: off under reduced motion, while paused, offscreen or hidden */
+  let running = !reduced(), onScreen = true, raf = 0, last = 0;
+  const loop = (t) => { phase += V * Math.min(.05, (t - last) / 1000); last = t; draw(); raf = running && onScreen && !document.hidden && !reduced() ? requestAnimationFrame(loop) : 0; };
+  const go = () => { if (!raf && running && onScreen && !document.hidden && !reduced()) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+  const syncRun = () => { runBtn.textContent = running ? '暂停产线' : '运行产线'; runBtn.setAttribute('aria-pressed', String(running)); };
+  runBtn.addEventListener('click', () => { running = !running; syncRun(); go(); });
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; go(); }).observe(site);
+  document.addEventListener('visibilitychange', go);
+  mq.addEventListener('change', () => { running = !reduced(); syncRun(); go(); draw(); });
+  site.addEventListener('keydown', (e) => { if (e.key === ' ' && e.target === site) { e.preventDefault(); runBtn.click(); } });
+
+  render(); syncRun();
+  new ResizeObserver(layout).observe(site);
+  document.fonts?.ready.then(() => { cache.clear(); layout(); }); layout(); go();   /* repaint the survey once the bundled fonts can draw its labels */
+})();
+</script>
+</body>
+</html>

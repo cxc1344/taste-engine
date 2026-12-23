@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>东窗 · 花窗玻璃修复档案</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--stone:#1d1a18;--stone-2:#2b2623;--chalk:#ece3d3;--muted:#b3a796;--ruby:#c23a4c;--cobalt:#3f63c9;--amber:#e3a83b;--roman:"Cormorant Garamond","Noto Serif SC",serif;--song:"Noto Serif SC","Songti SC",serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--stone);color:var(--chalk);font:300 16px/1.8 var(--song)}
+:where(a,input,button):focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+.nave{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);isolation:isolate}
+.nave canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+.pool-tag{position:absolute;z-index:2;translate:-50% -50%;font:italic 400 15px/1.3 var(--roman);color:#fff6e4;text-shadow:0 1px 8px #000a;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.pool-tag[hidden]{display:block;opacity:0}
+.inscription{grid-column:2;align-self:center;padding:clamp(28px,5vw,80px) clamp(22px,5vw,84px) clamp(28px,5vw,80px) 0;display:grid;gap:22px;min-width:0}
+.mark{margin:0;font:500 12px/1.4 var(--roman);letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+h1{margin:0;font:700 clamp(96px,11vw,176px)/.95 var(--song);letter-spacing:.02em;color:var(--chalk);text-shadow:0 1px 0 #0008}
+h1 em{display:block;font:italic 400 .3em/1.1 var(--roman);letter-spacing:.02em;color:var(--amber);margin-top:.25em}
+.lede{margin:0;max-width:21em;font-size:17px;color:var(--muted);text-wrap:pretty;line-break:strict}
+.ledger{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;border-top:1px solid #4a423b;padding-top:16px;font-size:14px}
+.ledger dt{font:italic 400 15px var(--roman);color:var(--muted)}
+.ledger dd{margin:0;color:var(--chalk)}
+.sun{display:grid;gap:4px;border-top:1px solid #4a423b;padding-top:14px}
+.sun label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:var(--muted)}
+.sun output{font:400 22px/1.2 var(--roman);color:var(--chalk);text-align:right}
+.arc{display:block;width:100%;height:auto;max-height:64px}
+.arc path{fill:none;stroke:#5a5048;stroke-width:1;stroke-dasharray:2 5}
+.arc circle{fill:var(--amber)}
+.arc text{fill:var(--muted);font:italic 12px var(--roman)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--amber)}
+.note{margin:0;font-size:13px;color:var(--muted)}
+@media(max-width:860px){
+  .nave{grid-template-columns:minmax(0,1fr);min-height:0}
+  .nave canvas{position:relative;inset:auto;height:74svh;z-index:0;order:1}
+  .inscription{display:contents}
+  .lead-in{order:0;padding:20px 20px 0}
+  .inscription>*{padding-inline:20px}
+  .sun{order:2;border-top:0;padding-top:6px}
+  .sun label{flex-direction:column;align-items:flex-start;gap:2px}.sun output{text-align:left}
+  .note{order:3;padding-top:4px}
+  .mark{order:4;padding-top:30px}.lede{order:5;padding-top:12px}.ledger{order:6;margin:18px 20px 40px;padding-inline:0}
+}
+.lead-in{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.lead-in b{font:700 52px/1 var(--song)}
+.lead-in span{font:italic 400 16px var(--roman);color:var(--amber)}
+@media(min-width:861px){.lead-in{display:none}}
+@media(max-width:860px){.inscription h1{display:none}}
+@media(prefers-reduced-motion:reduce){.pool-tag{transition:none}}
+</style>
+</head>
+<body>
+<main class="nave" id="nave">
+  <canvas id="glass" data-lead-came data-set-piece role="img" aria-label="双尖拱花窗与玫瑰窗，阳光透过彩色玻璃在石地上投下光斑"></canvas>
+  <span class="pool-tag" id="pool-tag" aria-hidden="true">光斑 · 第三排长椅</span>
+  <p class="lead-in"><b>东窗</b><span>The East Light, 1891</span></p>
+  <section class="inscription">
+    <p class="mark">Glass Conservation Ledger · 卷七</p>
+    <h1>东窗<em>The East Light, 1891</em></h1>
+    <p class="lede">两扇尖拱和一只玫瑰窗，二百多片手吹玻璃，靠铅条一片片扣住。修复只做一件事：让早上的光，像当年一样落进来。</p>
+    <dl class="ledger">
+      <dt>玻璃</dt><dd>手吹圆筒玻璃，含气泡与拉纹</dd>
+      <dt>铅条</dt><dd>H 形截面，焊点在每个交叉口</dd>
+      <dt>朝向</dt><dd>正东，只在上午投下光斑</dd>
+    </dl>
+    <div class="sun">
+      <label for="hour"><span>一天中的时刻</span><output id="hour-read" for="hour">08:30 · 光斑缩短，颜色最饱和</output></label>
+      <svg class="arc" viewBox="0 0 300 70" aria-hidden="true"><path d="M10 64 Q150 -40 290 64"/><circle id="sun-dot" r="5" cx="40" cy="40"/><text x="4" y="68">东</text><text x="284" y="68">西</text></svg>
+      <input id="hour" type="range" min="360" max="1080" step="15" value="510" aria-valuetext="08:30">
+    </div>
+    <p class="note">拖动或用方向键改变时刻。光照为示意模拟。</p>
+  </section>
+</main>
+<script>
+(() => {
+  const cv = document.getElementById('glass'), nave = document.getElementById('nave'), ctx = cv.getContext('2d');
+  const hour = document.getElementById('hour'), read = document.getElementById('hour-read'), tag = document.getElementById('pool-tag'), dot = document.getElementById('sun-dot');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  // seeded randomness: the same glazier's hand on every render
+  let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const JEWEL = { ruby: [132, 14, 36], cobalt: [20, 44, 136], emerald: [14, 90, 56], amber: [204, 124, 22], violet: [74, 30, 106], quarry: [150, 168, 140], pale: [186, 172, 118] };
+  // ── geometry: two lancets + an oculus, in a unit frame (0..1 wide, 0..1.9 tall)
+  // simpler, explicit pointed arch (convex): right flank arc centred on the left jamb, left flank centred on the right jamb
+  function arch(x0, w, spring, bottom, n = 24) {
+    const pts = [[x0 + w, bottom], [x0 + w, spring]];
+    for (let i = 1; i <= n; i++) { const a = Math.PI / 3 * i / n; pts.push([x0 + w * Math.cos(a), spring - w * Math.sin(a)]); }
+    for (let i = n - 1; i >= 0; i--) { const a = Math.PI / 3 * i / n; pts.push([x0 + w - w * Math.cos(a), spring - w * Math.sin(a)]); }
+    pts.push([x0, bottom]); return pts;
+  }
+  const circle = (cx, cy, r, n = 48) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(i / n * Math.PI * 2), cy + r * Math.sin(i / n * Math.PI * 2)]);
+  function clip(poly, a, b) { // keep the side of line a→b where the polygon interior is (left of a→b)
+    const out = [], side = (p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+    for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], sp = side(p), sq = side(q);
+      if (sp >= 0) out.push(p); if ((sp >= 0) !== (sq >= 0)) { const t = sp / (sp - sq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } }
+    return out;
+  }
+  const orient = (poly) => { let s = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; s += p[0] * q[1] - q[0] * p[1]; } return s < 0 ? poly.slice().reverse() : poly; };
+  function clipTo(poly, hull) { hull = orient(hull); let out = poly; for (let i = 0; i < hull.length && out.length; i++) out = clip(out, hull[i], hull[(i + 1) % hull.length]); return out; }
+  function voronoi(hull, n, colorFn) {
+    const xs = hull.map((p) => p[0]), ys = hull.map((p) => p[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const cols = Math.round(Math.sqrt(n * (x1 - x0) / (y1 - y0))), rows = Math.round(n / cols), sites = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) sites.push([x0 + (i + .2 + rand() * .6) * (x1 - x0) / cols, y0 + (j + .2 + rand() * .6) * (y1 - y0) / rows]);
+    const cells = [];
+    for (const s of sites) {
+      let poly = [[x0 - 1, y0 - 1], [x1 + 1, y0 - 1], [x1 + 1, y1 + 1], [x0 - 1, y1 + 1]];
+      for (const o of sites) { if (o === s) continue; const dx = o[0] - s[0], dy = o[1] - s[1]; if (dx * dx + dy * dy > ((x1 - x0) / cols * 3.2) ** 2) continue;
+        const m = [(s[0] + o[0]) / 2, (s[1] + o[1]) / 2]; poly = clip(poly, [m[0] + dy, m[1] - dx], [m[0] - dy, m[1] + dx]); }
+      poly = clipTo(poly, hull); if (poly.length > 2) cells.push({ poly, site: s, color: colorFn(s[0], s[1], x0, x1, y0, y1), streak: rand(), bubbles: Array.from({ length: 1 + Math.floor(rand() * 3) }, () => [rand(), rand(), .2 + rand() * .6]) });
+    }
+    return cells;
+  }
+  // design: ruby/cobalt border, a vine of emerald with amber blossoms, deep cobalt sky, pale quarry ground
+  function lightColor(x, y, x0, x1, y0, y1) {
+    const u = (x - x0) / (x1 - x0), v = (y - y0) / (y1 - y0), edge = Math.min(u, 1 - u);
+    if (edge < .14) return (Math.floor(v * 14) % 2) ? JEWEL.ruby : JEWEL.cobalt;
+    const stem = Math.abs(u - .5 - Math.sin(v * 9) * .08);
+    for (const [bu, bv, c] of [[.5, .26, JEWEL.ruby], [.38, .5, JEWEL.amber], [.62, .7, JEWEL.amber]]) if (Math.hypot(u - bu, (v - bv) * .5) < .12) return c;
+    if (stem < .07 && v > .18) return JEWEL.emerald;
+    if (v < .42) return v < .2 ? JEWEL.violet : JEWEL.cobalt;
+    return rand() < .15 ? JEWEL.pale : JEWEL.quarry;
+  }
+  function roseColor(x, y) { const a = Math.atan2(y - ROSE[1], x - ROSE[0]), r = Math.hypot(x - ROSE[0], y - ROSE[1]) / ROSE[2];
+    if (r < .3) return JEWEL.amber; return (Math.floor((a + Math.PI) / (Math.PI / 4)) % 2) ? (r > .8 ? JEWEL.cobalt : JEWEL.ruby) : JEWEL.violet; }
+  const W = 1, SPRING = .96, BOTTOM = 1.9, L1 = [.02, .44], L2 = [.54, .44], ROSE = [.5, .3, .2];
+  const lights = [arch(L1[0], L1[1], SPRING, BOTTOM), arch(L2[0], L2[1], SPRING, BOTTOM)];
+  const roseHull = circle(ROSE[0], ROSE[1], ROSE[2]);
+  const cells = [...voronoi(lights[0], 104, lightColor), ...voronoi(lights[1], 104, lightColor), ...voronoi(roseHull, 34, roseColor)];
+  const openings = [...lights, roseHull];
+    // ── rendering
+  let size = null, glassLayer = null, poolSource = null;
+  function layout() {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    const w = r.width, h = r.height, phone = w < 861;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const winH = h * (phone ? .56 : .66), scale = winH / 1.92, winW = scale * W;
+    const ox = phone ? (w - winW) / 2 : Math.max(w * .14, w * .32 - winW / 2), oy = h * (phone ? .05 : .06);
+    size = { w, h, dpr, scale, ox, oy, floor: oy + winH + h * .02, phone };
+    // pre-render the glass at full transmission once per size; time of day only changes how much light reaches it
+    glassLayer = document.createElement('canvas'); glassLayer.width = cv.width; glassLayer.height = cv.height;
+    const g = glassLayer.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const P = ([x, y]) => [ox + x * scale, oy + y * scale];
+    for (const c of cells) {
+      const pts = c.poly.map(P); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
+      const [r0, g0, b0] = c.color, [sx, sy] = P(c.site);
+      const gr = g.createLinearGradient(sx - 30, sy - 40, sx + 30, sy + 40);   // cylinder glass: thicker at one side, a streak of pull
+      gr.addColorStop(0, `rgb(${r0 * 1.45} ${g0 * 1.45} ${b0 * 1.45})`); gr.addColorStop(.45 + c.streak * .2, `rgb(${r0} ${g0} ${b0})`); gr.addColorStop(1, `rgb(${r0 * .55} ${g0 * .55} ${b0 * .55})`);
+      g.fillStyle = gr; g.fill();
+      g.save(); g.clip();
+      for (let k = 0; k < 5; k++) { const mx = sx + (rand() - .5) * 50, my = sy + (rand() - .5) * 50, mr = 8 + rand() * 22, dark = rand() < .55; const m = g.createRadialGradient(mx, my, 0, mx, my, mr); m.addColorStop(0, dark ? 'rgba(0,0,0,.22)' : 'rgba(255,250,230,.16)'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(mx - mr, my - mr, mr * 2, mr * 2); }
+      g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1;
+      for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(sx - 60, sy - 30 + k * 9 + c.streak * 8); g.bezierCurveTo(sx - 20, sy - 36 + k * 9, sx + 20, sy - 20 + k * 9, sx + 60, sy - 28 + k * 9); g.stroke(); }
+      for (const [bx, by, br] of c.bubbles) { g.beginPath(); g.arc(sx - 14 + bx * 28, sy - 14 + by * 28, br * 1.6, 0, 7); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill(); }
+      g.restore();
+    }
+    // lead came: dark H-section with a dull highlight on its upper edge, solder blobs at joints
+    const came = Math.max(2.2, scale * .011);
+    g.lineJoin = 'round';
+    for (const c of cells) { const pts = c.poly.map(P); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
+      g.strokeStyle = '#141110'; g.lineWidth = came; g.stroke(); g.strokeStyle = 'rgba(190,180,165,.16)'; g.lineWidth = came * .3; g.translate(-.5, -.6); g.stroke(); g.translate(.5, .6); }
+    for (const c of cells) for (const p of c.poly) { const [x, y] = P(p); g.beginPath(); g.arc(x, y, came * .55, 0, 7); g.fillStyle = '#26211e'; g.fill(); }
+    // iron saddle bars across each light
+    for (const L of [L1, L2]) for (let k = 1; k < 7; k++) { const y = oy + (SPRING + (BOTTOM - SPRING) * k / 7) * scale; g.fillStyle = '#0d0b0a'; g.fillRect(ox + L[0] * scale - 4, y - 1.6, L[1] * scale + 8, 3.2); }
+    // pool source: the same glass, blurred, saturated, used to throw coloured light on the floor
+    poolSource = document.createElement('canvas'); poolSource.width = Math.round(winW * dpr * .5); poolSource.height = Math.round(winH * dpr * .5);
+    const p = poolSource.getContext('2d'); p.filter = 'blur(6px) saturate(1.6)'; p.drawImage(glassLayer, ox * dpr, oy * dpr, winW * dpr, winH * dpr, 0, 0, poolSource.width, poolSource.height);
+  }
+  function stone(c, w, h, floor) {
+    c.fillStyle = '#1d1a18'; c.fillRect(0, 0, w, h);
+    let s2 = 11; const rr = () => (s2 = (s2 * 48271) % 2147483647) / 2147483647;
+    for (let y = 0, row = 0; y < floor; y += 54, row++) for (let x = -(row % 2) * 60; x < w; x += 120) { c.fillStyle = `rgb(${27 + rr() * 5} ${24 + rr() * 5} ${22 + rr() * 4})`; c.fillRect(x + 1, y + 1, 118, 52); }
+    const vg = c.createRadialGradient(size.ox + size.scale * .5, size.oy + size.scale * .9, size.scale * .4, size.ox + size.scale * .5, size.oy + size.scale * .9, w * .9); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)'); c.fillStyle = vg; c.fillRect(0, 0, w, floor);
+    c.fillStyle = '#16130f'; c.fillRect(0, floor, w, h - floor);
+    c.strokeStyle = 'rgba(255,240,220,.05)'; c.lineWidth = 1;
+    const vx = w * .45, vy = floor - h * .5;
+    for (let i = -12; i <= 24; i++) { c.beginPath(); c.moveTo(vx + (i * 90 - vx) * .2, floor); c.lineTo(vx + (i * 90 - vx) * 1.9, h); c.stroke(); }
+    for (let k = 1; k < 7; k++) { const y = floor + (h - floor) * (k / 7) ** 1.6; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+  }
+  // sun model for an east-facing window: strong low light in the morning, none direct after ~12:30
+  function sun(min) {
+    const t = (min - 360) / 720;                       // 0 = 06:00 … 1 = 18:00
+    const elev = Math.sin(Math.PI * t) * 62;           // degrees
+    const facing = Math.max(0, Math.cos((t - .12) * Math.PI * 1.05));   // how squarely it strikes the east face
+    const direct = t < .54 ? facing * Math.min(1, elev / 8) : 0;
+    const warm = 1 - Math.min(1, elev / 35);
+    return { t, elev, direct, warm };
+  }
+  function draw() {
+    if (!size) layout();
+    const { w, h, dpr, scale, ox, oy, floor } = size, min = +hour.value, S = sun(min);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+    stone(ctx, w, h, floor);
+    // splayed reveal around each opening, lit by what comes through
+    for (const o of openings) { ctx.beginPath(); o.forEach(([x, y], i) => { const X = ox + x * scale, Y = oy + y * scale; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.closePath();
+      ctx.lineWidth = scale * .05; ctx.strokeStyle = `rgba(${120 + S.direct * 60},${108 + S.direct * 40},${92 + S.direct * 20},.55)`; ctx.stroke(); }
+    // the glass itself: brightness follows how much sky/sun reaches the east face
+    const bright = .26 + S.direct * .78 + Math.max(0, S.elev) / 300;
+    ctx.filter = `brightness(${bright.toFixed(2)}) sepia(${(S.warm * .25).toFixed(2)})`;
+    ctx.drawImage(glassLayer, 0, 0, w, h); ctx.filter = 'none';
+    // light shaft + coloured pool thrown onto the floor: lower sun → longer, farther pool
+    const tag0 = tag;
+    if (S.direct > .02) {
+      const winW = scale * W, winH = scale * 1.92;
+      const len = Math.min(3.2, 1 / Math.tan(Math.max(8, S.elev) * Math.PI / 180));
+      const depth = Math.min(1, .12 + len / 3.4);                    // 0 = at the wall, 1 = at the viewer's feet
+      const persp = .55 + depth * .9;                                 // nearer the viewer → larger
+      const px = ox + winW * .5 + (.28 - S.t) * w * .3 * depth, py = floor + (h - floor) * (.12 + depth * .7);
+      const pw = winW * 1.25 * persp, ph = (h - floor) * (.28 + depth * .42);
+      ctx.globalCompositeOperation = 'lighter';
+      const shaft = ctx.createLinearGradient(0, oy, 0, py + ph / 2); shaft.addColorStop(0, `rgba(255,226,170,${(.085 * S.direct).toFixed(3)})`); shaft.addColorStop(1, 'rgba(255,226,170,0)');
+      ctx.fillStyle = shaft; ctx.beginPath(); ctx.moveTo(ox, oy + winH * .45); ctx.lineTo(ox + winW, oy + winH * .45); ctx.lineTo(px + pw / 2, py + ph / 2); ctx.lineTo(px - pw / 2, py + ph / 2); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = Math.min(1, S.direct * 1.25); ctx.filter = `blur(${(6 + depth * 10).toFixed(1)}px)`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.translate(px, py); ctx.transform(1, 0, (.28 - S.t) * .9, 1, 0, 0); ctx.scale(1, -1);
+      ctx.drawImage(poolSource, -pw / 2, -ph / 2, pw, ph); ctx.drawImage(poolSource, -pw / 2, -ph / 2, pw, ph);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.globalCompositeOperation = 'source-over';
+      const row = Math.max(1, Math.min(9, Math.round(1 + depth * 8)));
+      tag0.textContent = '光斑 · 第' + '一二三四五六七八九'[row - 1] + '排长椅';
+      tag0.style.left = px + 'px'; tag0.style.top = (cv.offsetTop + py + ph * .62) + 'px'; tag0.hidden = false;
+    } else tag0.hidden = true;
+    const hh = String(Math.floor(min / 60)).padStart(2, '0'), mm = String(min % 60).padStart(2, '0');
+    read.textContent = `${hh}:${mm} · ` + (S.direct < .02 ? (S.t > .5 ? '东窗背光，只剩漫射' : '天未亮透，玻璃发暗') : S.elev < 25 ? '低角度晨光，光斑最长' : S.elev < 45 ? '光斑缩短，颜色最饱和' : '日近中天，光斑贴近窗下');
+    hour.setAttribute('aria-valuetext', `${hh}:${mm}`);
+    const a = S.t, bx = (1 - a) * (1 - a) * 10 + 2 * (1 - a) * a * 150 + a * a * 290, by = (1 - a) * (1 - a) * 64 + 2 * (1 - a) * a * -40 + a * a * 64;
+    dot.setAttribute('cx', bx.toFixed(1)); dot.setAttribute('cy', by.toFixed(1));
+  }
+  let pending = 0; const schedule = () => { if (!pending) pending = requestAnimationFrame(() => { pending = 0; draw(); }); };
+  hour.addEventListener('input', schedule);
+  new ResizeObserver(() => { size = null; schedule(); }).observe(cv);
+  reduce.addEventListener('change', schedule);
+  draw();
+})();
+</script>
+</body>
+</html>

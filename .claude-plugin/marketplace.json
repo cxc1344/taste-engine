@@ -1,6 +1,6 @@
 {
   "name": "taste-engine",
-  "description": "Taste Engine: 24 design worlds with runnable previews, interactive Power Mode, and zero-dependency design and QA tools.",
+  "description": "Taste Engine: 36 design worlds with runnable previews, interactive Power Mode, and zero-dependency design and QA tools.",
   "owner": {
     "name": "cxc1344",
     "url": "https://github.com/cxc1344"
@@ -9,7 +9,7 @@
     {
       "name": "taste-engine",
       "description": "Autonomous design & motion taste skill with mandatory pre-design web research, Goal/TodoList gate, 58 plain-talk rules, iOS 27 Liquid Glass, and automatic Stop-hook anti-slop linter.",
-      "version": "5.5.0",
+      "version": "5.6.0",
       "source": "./",
       "skills": [
         "./skills/taste-engine"

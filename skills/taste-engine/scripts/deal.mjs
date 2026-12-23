@@ -10,6 +10,8 @@
  *   --standard         force calm mode even if the brief sounds loud
  *   --record           append the dealt look to the ledger
  *   --check            validate styles.json (ids unique, required fields, hex colours) and exit
+ *   --invent           print the Taste Forge worksheet (v5.6; --record is refused — use forge.mjs --record)
+ *   --style <forged>   a forge-registered world is accepted only while its worksheet still validates
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -53,7 +55,24 @@ const freshStyles = energetic.filter((s) => !recentStyles.includes(s.id));
 const pool = freshStyles.length >= 3 ? freshStyles : energetic;
 const forcedId = getArg('--style');
 const forced = forcedId ? STYLES.find((s) => s.id === forcedId) : null;
-if (forcedId && !forced) { console.error(`deal.mjs: unknown --style "${forcedId}". ids: ${STYLES.map((s) => s.id).join(', ')}`); process.exit(1); }
+if (forcedId && !forced) {
+  // v5.6: an off-catalog world is accepted ONLY when forge.mjs registered it after its genome worksheet validated
+  const { verifyRegistered } = await import('./forge.mjs');
+  const { registry } = await import('./worlds.mjs');
+  const why = verifyRegistered(forcedId);
+  if (why) { console.error(`deal.mjs: "${forcedId}" refused — ${why}.\n  Off-catalog styles go through the Taste Forge: node scripts/forge.mjs --new "<request>" → fill the worksheet (genome, 3 directions, killed median + safest) → --check → --record.\n  catalog ids: ${STYLES.map((s) => s.id).join(', ')}`); process.exit(1); }
+  const w = registry().worlds.find((x) => x.id === forcedId);
+  const ws = JSON.parse(fs.readFileSync(w.worksheet, 'utf-8'));
+  if (args.includes('--record')) {
+    const L = (() => { try { return JSON.parse(fs.readFileSync(ledgerPath, 'utf-8')); } catch { return { recent: [] }; } })();
+    L.recent.push({ at: new Date().toISOString(), style: forcedId, layout: w.fingerprint.composition, invented: true }); L.recent = L.recent.slice(-12);
+    try { fs.writeFileSync(ledgerPath, JSON.stringify(L, null, 2)); } catch {}
+  }
+  console.log(JSON.stringify({ mode: 'FORGED WORLD', style: forcedId, request: w.request, worksheet: w.worksheet, kept_direction: ws.step_4_directions.directions.find((d) => d.key === ws.step_4_directions.keep), genome: ws.step_1_genome, numbers: ws.step_2_numbers, inherit_craft: ws.step_3_inherit, world: ws.step_5_world,
+    verify_commands: [`node ${JSON.stringify(path.join(__dirname, 'qa.mjs'))} <page.html>`, `node ${JSON.stringify(path.join(__dirname, 'style-check.mjs'))} <page.html> --style ${forcedId}`, `node ${JSON.stringify(path.join(__dirname, 'critique.mjs'))} <page.html>`],
+    next: 'Copy the craft kit (forge.mjs --kit), build the KEPT direction with the numbers unchanged, set piece first. Two failing Taste Gate runs switch you automatically to ' + w.neighbours[0] + '.' }, null, 1));
+  process.exit(0);
+}
 const primary = forced || pool[seed % pool.length];
 // Pick 3 more candidates that are FAR from the primary (Style Distance Law: >=4 of 6 fingerprint axes differ)
 const AXES = ['polarity', 'composition', 'type', 'motion', 'material', 'palette'];
@@ -80,12 +99,11 @@ const originality = {
 };
 
 if (args.includes('--invent')) {
-  const ING = { materials: ['cut paper', 'wet ink', 'brushed steel', 'frosted acrylic', 'woven textile', 'neon tube', 'chalk on slate', 'film emulsion', 'terrazzo', 'thermal paper', 'stained glass', 'sand'],
-    motion: ['stop-motion 8fps', 'viscous ease (slow in, slow out)', 'mechanical ratchet (stepped)', 'elastic overshoot', 'pendulum swing', 'ink-bleed reveal', 'scroll-scrubbed morph', 'magnetic cursor pull'],
-    composition: ['single long scroll-strip', 'radial / orbital', 'diagonal 20° axis', 'stacked drawers', 'ledger columns', 'collage with overlaps', 'tower (vertical monolith)', 'map with legend'] };
-  const take = (a, n, salt) => pickN(a, n, salt);
-  const used = STYLES.map((x) => `${x.id}: ${AXES.map((k) => (x.fingerprint || {})[k]).join(' / ')}`);
-  console.log(JSON.stringify({ worksheet: 'Invent a NEW style world. Fill every field, then build the specimen page first.', ingredients: { material: take(ING.materials, 2, 'm'), domain: take(MUT.domains, 2, 'd'), motion: take(ING.motion, 2, 'o'), composition: take(ING.composition, 2, 'c') }, fields: ['world (1 sentence)', 'material', 'palette logic (1 ink + 1 paper + 1 accent?)', 'composition', 'type system', 'motion personality', 'set piece', '4 signatures (regex-testable in CSS/DOM)', 'never-list', 'mobile re-architecture'], axes: AXES, must_differ: 'from every existing style on >=3 axes', existing_fingerprints: used }, null, 1));
+  // v5.6: invention is the Taste Forge. Print the fill-in worksheet; recording happens only through forge.mjs --record.
+  if (shouldRecord) { console.error('deal.mjs --invent --record refused: an invented world is recorded only by `node scripts/forge.mjs --record <slug>` after its worksheet (genome, 3 directions, killed median + safest, axis distance) validates.'); process.exit(1); }
+  const { worksheet } = await import('./forge.mjs');
+  const slug = (getArg('--slug') || brief.toLowerCase().match(/[a-z0-9]+/g)?.slice(0, 4).join('-') || 'forged-world');
+  console.log(JSON.stringify({ worksheet: 'TASTE FORGE — fill every FILL: field. Save it with: node scripts/forge.mjs --new ' + JSON.stringify(brief) + ' (writes taste-forge/<slug>/worksheet.json), then --check and --record. Read references/22-taste-forge.md.', ...worksheet(brief, slug) }, null, 1));
   process.exit(0);
 }
 const contract = {
@@ -110,7 +128,7 @@ const contract = {
     },
     world: primary.world, material: primary.material, set_piece: primary.set_piece, voice: primary.voice, never: primary.never, mobile: primary.mobile, signatures: (primary.signatures || []).map((x) => x.label), specimen: path.join(__dirname, '..', primary.specimen) },
   preview_command: ['node', JSON.stringify(path.join(__dirname, 'preview-styles.mjs')), '--title', JSON.stringify(brief.replace(/["`$\\\n\r]/g, ' ').trim().slice(0, 28) || 'preview'), '--styles', candidates.map((c) => c.id).join(','), '--out', 'style-preview.html'].join(' '),
-  verify_commands: [`node ${JSON.stringify(path.join(__dirname, 'diverge.mjs'))} <page.html>`, `node ${JSON.stringify(path.join(__dirname, 'style-check.mjs'))} <page.html> --style ${primary.id}`, `node ${JSON.stringify(path.join(__dirname, 'slop-check.mjs'))} <target>`, `node ${JSON.stringify(path.join(__dirname, 'qa.mjs'))} <page.html> --viewports 360x800,390x844,768x1024,1440x900`],
+  verify_commands: [`node ${JSON.stringify(path.join(__dirname, 'critique.mjs'))} <page.html>   # Taste Gate — mandatory, writes the stamp the Stop hook requires`, `node ${JSON.stringify(path.join(__dirname, 'diverge.mjs'))} <page.html>`, `node ${JSON.stringify(path.join(__dirname, 'style-check.mjs'))} <page.html> --style ${primary.id}`, `node ${JSON.stringify(path.join(__dirname, 'slop-check.mjs'))} <target>`, `node ${JSON.stringify(path.join(__dirname, 'qa.mjs'))} <page.html> --viewports 360x800,390x844,768x1024,1440x900`],
   note: forced ? 'Style was chosen by the agent/user (choose.mjs) — this dealer only supplies the spec and originality mutations.' : 'DEPRECATED as a chooser: the agent picks the style itself (node choose.mjs --catalog). Use --style <id> to get the spec for the chosen style.',
   next: 'Write the concept sentence (originality.concept_prompt). Design a NEW reading order, skeleton and focal event from the real content before skimming style_spec.specimen for the quality bar; then invent the vocabulary, set piece and copy — apply originality.mutations. A re-skin fails diverge.mjs. Ask the user to pick a style ONLY if they named none AND the choice is expensive to redo; otherwise lock recommended_style, write a 6-line Goal, and build. Use references/13 and 19. Test the three finish criteria on this design.',
 };
