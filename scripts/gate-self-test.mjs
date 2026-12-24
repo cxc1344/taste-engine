@@ -10,7 +10,7 @@ import { spawn, spawnSync } from 'node:child_process';
 const SKILL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'taste-engine');
 const at = (name, root = SKILL) => path.join(root, 'scripts', name);
 const { changedUiFiles } = await import(at('targets.mjs'));
-const { REVIEW_SECTIONS, checkReview, countFailures } = await import(at('critique.mjs'));
+const { REVIEW_SECTIONS, checkReview, countFailures, reviewPath } = await import(at('critique.mjs'));
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'taste-gate-test-')));
 // a developer's own core.quotePath must not decide the outcome
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT_|TASTE_)/.test(k)));
@@ -20,8 +20,8 @@ const put = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true
 const BAD = '<!doctype html><html lang="en"><head><style>.a{transition:all .3s}</style></head><body>x</body></html>';
 const SAW = ['The slab reads first, then the headline, then the total in the corner.', 'Headline leads; the marked words come second and the slider is the first action.',
   'Dragging the slider makes the letter shorter, which only this product does.', 'Hairlines stay crisp and the punctuation hangs correctly at double size.',
-  'The control sits inside the art, under the text it is editing.', 'No — because the product demonstrates itself instead of listing three features.', 'First round fixed a broken headline wrap; second round enlarged the letter.'];
-const review = (page, shot, answers = SAW) => put(page + '.taste-review.md', `Looked at ${shot}\n` + REVIEW_SECTIONS.map((s, i) => `## ${s}\n${answers[i]}\n`).join('\n'));
+  'The control sits inside the art, under the text it is editing.', 'Swap in a bank and the letter-as-interface breaks: the slider edits a sentence, not a balance.', 'First round fixed a broken headline wrap; second round enlarged the letter.'];
+const review = (page, shot, answers = SAW, url = null) => put(reviewPath(page, url), `Looked at ${shot}\n` + REVIEW_SECTIONS.map((s, i) => `## ${s}\n${answers[i]}\n`).join('\n'));
 
 function unit() {
   // a pass resets the count; a run that only lacked its review is not a failure
@@ -75,7 +75,7 @@ async function framework() {
     assert.equal((await run(app, 'critique.mjs', src, '--url', origin + '/missing')).status, 2);
     const first = await run(app, 'critique.mjs', src, '--url', url);
     assert.equal(first.status, 1); assert.match(first.out, /does not count towards the limit/);
-    review(src, first.out.match(/critique-route-[^\s,]+-1440x900\.png/)[0]);
+    review(src, first.out.match(/critique-route-[^\s,]+-1440x900\.png/)[0], SAW, url);
     const second = await run(app, 'critique.mjs', src, '--url', url); assert.equal(second.status, 0, second.out);
     const qa = await run(app, 'qa.mjs', src, '--url', url, '--wait', '300'); assert.equal(qa.status, 0, qa.out);
     put(path.join(app, 'taste-choice/choice.json'), JSON.stringify({ style: 'warm-editorial-calm', confidence: 'high' }));
