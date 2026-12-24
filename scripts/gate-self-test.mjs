@@ -79,6 +79,7 @@ async function framework() {
     const second = await run(app, 'critique.mjs', src, '--url', url); assert.equal(second.status, 0, second.out);
     const qa = await run(app, 'qa.mjs', src, '--url', url, '--wait', '300'); assert.equal(qa.status, 0, qa.out);
     put(path.join(app, 'taste-choice/choice.json'), JSON.stringify({ style: 'warm-editorial-calm', confidence: 'high' }));
+    put(path.join(app, 'taste-choice/routes.json'), JSON.stringify([{ entry: 'src/Page.tsx', url, components: ['src/Part.tsx'] }]));
     const copied = hook(app); assert.equal(copied.status, 2);   // the only complaint left: this fixture IS the specimen
     assert.match(copied.stderr, /DERIVATIVE/); assert.doesNotMatch(copied.stderr, /never|edited|does not apply|could not run/);
     fs.appendFileSync(path.join(app, 'src/Part.tsx'), '\n// edited');
