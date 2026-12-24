@@ -2,7 +2,7 @@
 
 # Taste Engine
 
-> **v5.7.0** — 38 design worlds, including Liquid Silver Victorian and Frontier Industrial, with four-size reduced-motion QA, and executable interaction proofs with before/after assertions and screenshots. See [interaction proof](references/20-interaction-proof.md).
+> **v5.7.0** — 38 design worlds, adding Pleat Theatre and Spectral Caustic. Design judgment comes first — reader, decision and evidence before style — with motion-feedback rules, a Forge that keeps the original direction after two failed reviews instead of falling back to a catalog world, and a trustworthy Taste Gate (measurement, hook coverage, React support). See [design judgment](references/23-design-judgment.md) and [motion feedback](references/24-motion-feedback.md).
 
 > **v5.2** — adds reference 18, *tactile physics & procedural foley*: the open-source **xiaxia-motion-library** (MIT — 25 themes, 228 standalone motion studies) distilled into the engine. Strictly interruptible superposition springs, volume-conserving squash & stretch, zero-WebGL SDF optical glass, signature card-motion archetypes and zero-asset Web Audio micro-foley, each paired with the 20 design worlds. (v5.1 added `ink-guofeng`, `hardware-synth`, `arcade-crt`, `papercut-depth`, `kinetic-type-wall` and agent-chosen styles via `choose.mjs --catalog`.)
 
@@ -81,7 +81,7 @@ node scripts/install.mjs --claude --dsh --opencode --workbuddy --codebuddy --cur
 | **6 Big-Tech Layout Blueprints** | Structured layout grammars for **Anthropic Editorial**, **Apple Product Stage**, **Linear Precision Dark**, **Vercel Swiss Grid**, **Stripe Modular Flow**, and **Raycast Dense Utility** — plus strict multi-product IA separation and mobile CSS Grid `min-width: 0` anti-clipping. |
 | **Elastic 120fps Motion & Skeleton Reveal** | Native `document.startViewTransition()`, elastic spring overshoot & recoil (`cubic-bezier(0.34, 1.38, 0.64, 1)`), 1:1 quiet skeleton → blur-up crossfade reveal, and compositor-only (`transform`/`opacity`/`clip-path`) redlines. |
 | **Apple iOS 27 Liquid Glass Deep Spec** | Full static + motion physics: continuous **Clear ↔ Default ↔ Tinted** spectrum, edge refraction darkening, scroll-edge separation, dual-axis stacked glass decks (top-pinned vertical + fly-out diagonal), and `prefers-reduced-transparency` / `prefers-contrast` overrides. |
-| **Taste Gate** | `scripts/critique.mjs` measures the rendered page and requires a written review; all 36 specimens pass the same gate. React, Vue, Svelte and Astro pages are measured from the dev server with `--url`. |
+| **Taste Gate** | `scripts/critique.mjs` measures the rendered page and requires a written review; all 38 specimens pass the same gate. React, Vue, Svelte and Astro pages are measured from the dev server with `--url`. |
 | **Automatic Finish Gate Linter** | Built-in `scripts/slop-check.mjs` runs automatically via `Stop` hooks (Claude Code / DSH) or native JS plugin (`OpenCode session.idle`) to stop slop regressions before handoff (hooks block once per stop; the OpenCode plugin reports). |
 
 ---

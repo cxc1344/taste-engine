@@ -2,7 +2,7 @@
 
 # Taste Engine
 
-> **v5.7.0** — 现有 38 套设计世界，新增经纬织场。四档视口均验证减少动态效果。主交互可声明动作与预期结果，自动操作并留截图。见[交互验收](references/20-interaction-proof.md)。
+> **v5.7.0** — 现有 38 套设计世界，新增折日纸构与光谱回环。设计判断优先——先想清读者、决策与证据再选风格；新增动效反馈规范，Forge 两次评审不过保留原创方向、不再自动退回现成风格；Taste Gate 可信化（测量、hook 覆盖、React 支持）。见[设计判断](references/23-design-judgment.md)与[动效反馈](references/24-motion-feedback.md)。
 
 > **v5.2** — 新增第 18 号参考《触感物理与程序化拟音》：把开源动效库 **xiaxia-motion-library**（MIT，25 期主题 / 228 组独立动效）蒸馏进引擎——严格可打断的线性叠加弹簧、体积守恒的挤压拉伸、零 WebGL 的 SDF 光学玻璃、卡片运动原型、零素材 Web Audio 微拟音，并与 20 个设计世界逐一配对。（v5.1 新增国风水墨、硬件合成器、街机 CRT、剪纸层叠、动态字墙 5 个风格，风格改由 AI 自己选。）
 
@@ -76,7 +76,7 @@ node scripts/install.mjs --claude --dsh --opencode --workbuddy --codebuddy --cur
 | 模块 | 解决什么问题 |
 | :--- | :--- |
 | **先选风格，再动手** | **大白话解码 → 按匹配度选风格（拿不准就出草图让你挑）→ 用真实内容起稿**。只有涉及真实品牌、产品、人物或“当前趋势”时才联网调研。 |
-| **审美门禁** | `scripts/critique.mjs` 在真实浏览器里测量页面，再加一份书面评审；36 个样板全部通过同一道门禁。React / Vue / Svelte / Astro 用 `--url` 指向开发服务器。 |
+| **审美门禁** | `scripts/critique.mjs` 在真实浏览器里测量页面，再加一份书面评审；38 个样板全部通过同一道门禁。React / Vue / Svelte / Astro 用 `--url` 指向开发服务器。 |
 | **93 条大白话意图词典** | 本地零依赖脚本（`scripts/intent.mjs`）把口语秒转精准前端与动效参数，并自动成对提醒隐藏坑点（安全区、滚动锁、零跳动、对比度）。 |
 | **Claude 级编辑审美与反 AI 味** | 坚持*克制壳层，聚焦内容*——温润纸白/深炭墨中性色阶、单一强调色（占比 `<8%`）、严格单语纯净（杜绝中英混杂）与 15 条 AI 味死刑清单。 |
 | **12 套大厂排版与分类隔离铁律** | 内置 Anthropic、Apple、Linear、Vercel、Stripe、Raycast 排版蓝图；强制多产品独立视图分类隔离与移动端 CSS Grid `min-width: 0` 防截断。 |
