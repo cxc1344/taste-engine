@@ -1,6 +1,6 @@
 {
   "version": "5.6.0",
-  "note": "92 条中英大白话 → 高级审美 / 大厂排版 / 丝滑动效 / iOS 27 液态玻璃 / 物理交互与零素材拟音 / 响应式与炫技映射库",
+  "note": "93 条中英大白话 → 高级审美 / 大厂排版 / 丝滑动效 / iOS 27 液态玻璃 / 物理交互与零素材拟音 / 响应式与炫技映射库",
   "entries": [
     {
       "id": "ai-slop-look",
@@ -15,7 +15,18 @@
         "太花哨",
         "廉价感",
         "looks AI generated",
-        "slop"
+        "slop",
+        "太丑了",
+        "好丑",
+        "不好看",
+        "难看",
+        "好看一点",
+        "更好看",
+        "美化",
+        "make it look great",
+        "look better",
+        "make it pretty",
+        "ugly"
       ],
       "say": "剥离全局装饰性渐变、霓虹发光与 emoji 徽章；导航与容器降噪为中性表面，只留 1 个强调色（占比 <8%）与 1–2 个高质感内容焦点。",
       "trap": "去 AI 味不是删成惨白骨架，去掉廉价特效后必须靠字号对比、精准细线和真实产品焦点撑起辨识度。",
@@ -692,8 +703,8 @@
     },
     {
       "id": "workflow-research",
-      "term": "设计前强制联网调研与拆解 (Pre-Design Gate)",
-      "en": "Mandatory Research & TodoList",
+      "term": "按需联网调研与拆解 (Research When It Matters)",
+      "en": "Research on Request & TodoList",
       "triggers": [
         "先调研再画",
         "别直接瞎写",
@@ -701,8 +712,8 @@
         "列个计划慢慢做",
         "research first"
       ],
-      "say": "写 UI 代码前必须先联网搜索目标行业最新案例与平台规范，读取对应参考库，输出明确 Design Goal 与分阶段 TodoList 逐项推进验收。",
-      "trap": "跳过调研直接一把梭吐出几百行代码，99% 会退化成模型记忆里的默认廉价模板。",
+      "say": "涉及真实品牌、产品、人物，或用户要求参考“最新/当前”设计时，先联网核实再动手；其余情况从实际内容出发。输出明确 Goal 与分步 TodoList 逐项验收。",
+      "trap": "不要为虚构题材例行搜索，也不要用别人的版式代替对内容的判断；涉及真实事实时不能凭记忆写。",
       "pairs": [
         "ai-slop-look",
         "bigtech-grid"
@@ -1948,6 +1959,43 @@
         "ai-slop-look"
       ],
       "load_ref": "references/22-taste-forge.md"
+    },
+    {
+      "id": "new-page-brief",
+      "term": "新页面起手式 (Start a New Page)",
+      "en": "New Page From Scratch",
+      "triggers": [
+        "登录页",
+        "注册页",
+        "落地页",
+        "着陆页",
+        "首页",
+        "官网",
+        "主页",
+        "个人网站",
+        "作品集",
+        "做个页面",
+        "做一个页面",
+        "做个网站",
+        "做一个网站",
+        "设计一个页面",
+        "定价页",
+        "landing page",
+        "login page",
+        "sign-in page",
+        "signup page",
+        "homepage",
+        "portfolio",
+        "pricing page",
+        "build a website"
+      ],
+      "say": "先写清主题、受众和感受，再用 choose.mjs --catalog 按匹配度选风格；拿不准就用真实内容做 2–4 张草图让用户挑。登录、注册这类任务页，让表单本身成为主角。",
+      "trap": "不要直接套导航条 + 居中主视觉 + 三栏卡片；登录页不要配一张无关的渐变插画。",
+      "pairs": [
+        "ai-slop-look",
+        "hero-hook"
+      ],
+      "load_ref": "references/17-choosing-a-style.md"
     }
   ]
 }

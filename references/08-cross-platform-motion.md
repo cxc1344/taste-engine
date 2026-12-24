@@ -7,7 +7,7 @@ Use this playbook when upgrading an **existing** interface with tactile motion w
 ## 1. Three Execution Scales (Pick Before Coding)
 1. **`cast` (Motion-Only Retrofit)**: The page or component already looks right; the user only wants it to *feel alive*.
    - **Strict Contract**: Do NOT rewrite layout structure, color tokens, or copy. First propose a 3-line **Interaction Thesis** (what moves, what physical metaphor governs it, what stays completely still), then attach GPU-only transforms, cursor pressure, spring morphs, and reduced-motion guards in place.
-2. **`paint` (Full Visual & Motion Build)**: Building a new page/screen or full redesign with Gate 0 research + full token system + motion choreography.
+2. **`paint` (Full Visual & Motion Build)**: Building a new page/screen or full redesign with a chosen style (`17-choosing-a-style.md`) + full token system + motion choreography.
 3. **`variate` (4-Variant Live Blind-Selection)**: When the user is undecided on visual direction, generate 4 genuinely distinct, runnable HTML variants and launch `node scripts/variate.mjs --files v1.html,v2.html,v3.html,v4.html --out index.html` so they flip with `← / →` keys and press `Enter` to keep the winner.
 
 ---

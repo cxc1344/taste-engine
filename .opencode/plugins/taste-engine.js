@@ -4,7 +4,7 @@ import path from 'node:path';
 
 /**
  * Taste Engine Native OpenCode Plugin
- * Hooks into OpenCode `session.idle` to run the deterministic anti-slop Finish Gate
+ * Hooks into OpenCode `session.idle` to report the deterministic anti-slop Finish Gate
  * across modified UI files without requiring bash Stop hooks.
  */
 function resolveChecker(cwd) {

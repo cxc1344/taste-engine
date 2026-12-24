@@ -66,7 +66,7 @@ for (const a of finalAgents) {
 console.log(`\nDone! Installed for ${finalAgents.length} agent target(s).`);
 console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 console.log('💡 强力模式提示 (Power Mode):');
-console.log('   • 本技能内置强力模式，并提供可运行的风格预览。开工前 AI 会主动询问你：');
+console.log('   • 本技能内置强力模式，并提供可运行的风格预览。拿不准风格时，AI 会先询问你：');
 console.log('     1) 偏爱哪种风格（并现场生成预览图给你选）  2) 是否开启「强力模式」');
 console.log('   • 特别提示：如果你当前使用的是 GPT / Codex 模型，强烈建议在提问时选择「开启强力模式」，');
 console.log('     因为 GPT 模型代码稳健但默认审美偏保守，开启后将强制打破模板味、拉满构图与动效！');

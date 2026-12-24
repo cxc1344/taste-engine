@@ -35,7 +35,7 @@ for (const file of ['SKILL.md', ...['references', 'assets', 'data', 'scripts'].f
   readdirSync(new URL('../' + dir, import.meta.url), { recursive: true, withFileTypes: true })
     .filter(entry => entry.isFile()).map(entry =>
       path.relative(fileURLToPath(new URL('../', import.meta.url)), path.join(entry.parentPath ?? entry.path, entry.name))).sort())].filter(f =>
-          !['scripts/check-version.mjs', 'scripts/qa-self-test.mjs', 'scripts/install.mjs', 'scripts/package-skill.py'].includes(f))) {
+          !['scripts/check-version.mjs', 'scripts/qa-self-test.mjs', 'scripts/gate-self-test.mjs', 'scripts/install.mjs', 'scripts/package-skill.py'].includes(f))) {
   try { if (!readFileSync(new URL('../' + file, import.meta.url)).equals(readFileSync(new URL('../' + mirror + file, import.meta.url)))) mismatches.push(file + ': root and installed-source copy differ'); }
   catch { mismatches.push(file + ': missing mirrored skill source'); }
 }

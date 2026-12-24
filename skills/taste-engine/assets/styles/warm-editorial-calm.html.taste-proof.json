@@ -1,0 +1,6 @@
+{
+  "label": "Trimming the letter shortens it",
+  "action": { "type": "press", "selector": "#cut", "key": "End" },
+  "before": "删到第 1 层，剩 91 字",
+  "expect": { "selector": "#cut", "state": "attribute", "name": "aria-valuetext", "value": "删到第 4 层，剩 45 字" }
+}

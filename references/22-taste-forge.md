@@ -25,7 +25,7 @@ Then `node scripts/forge.mjs --record <slug>` registers the world so it can be r
 | Floor | Fails when |
 |---|---|
 | `ai-default-combo` | ≥3 of: default font (Inter/Roboto/Arial/system-ui…) · purple→blue/cyan/pink gradient · row of rounded cards · equal 3–4-column feature grid · centred hero · emoji icons · stock copy ("unlock", "seamless", "learn more", 赋能, 一站式…) |
-| `no-set-piece` | the largest visual (canvas/SVG/image/painted plane or `data-set-piece`, overlapping layers merged) covers <12% of the first desktop screen and <20% anywhere |
+| `no-set-piece` | the largest visual (decorative `aria-hidden` art counts; canvas/SVG/image/painted plane or `data-set-piece`, overlapping layers merged) covers <12% of the first desktop screen and <20% anywhere |
 | `flat-type-scale` | largest text ÷ body text < 2.5× at either size |
 | `too-many-families` | >2 type families (a CJK companion does not count) without `<meta name="taste-fonts" content="<why>">`; >4 never |
 | `reduced-motion-missing` | CSS loops or requestAnimationFrame still running under reduced motion, or motion and no `prefers-reduced-motion` anywhere in the page or its local CSS/JS |
@@ -33,21 +33,22 @@ Then `node scripts/forge.mjs --record <slug>` registers the world so it can be r
 | `template-page` | template-ness > 40/100 |
 | `no-unreasonable-move` | none of the five unreasonable decisions is detected |
 
-**Score (0–100), threshold 72** (calibrated on the specimens; `--threshold`/`TASTE_CRITIQUE_MIN` can only raise it): type contrast 15 · size count 8 · families 8 · palette size 10 · text contrast 10 · density/whitespace 10 · alignment to shared edges 10 · set-piece share 15 · AI tells 8 · boldness 6. Desktop counts 60%, phone 40%.
+**Score (0–100), threshold 72** (all catalog specimens pass it, `npm run test:gate` checks that; `--threshold`/`TASTE_CRITIQUE_MIN` can only raise it): type contrast 15 · size count 8 · families 8 · palette size 10 · text contrast 10 · density/whitespace 10 · alignment to shared edges 10 · set-piece share 15 · AI tells 8 · boldness 6. Desktop counts 60%, phone 40%.
 
 **Template-ness** adds: top nav bar 12 · centred hero 14 · CTA pair 10 · card/feature grid 14 · logo strip 8 · testimonial 8 · footer columns 8 · equal full-width sections 8 · everything rectangular 10 · plain vertical scroll with no interaction 8 · stock copy ≤8 (÷108).
 
 **Unreasonable decisions it can see:** clip-path/rotation/arched or SVG shapes on large areas, or a procedural canvas/SVG set piece (non-rectangular) · ≥3 text runs or a control inside the set piece · vertical writing, horizontal scrollers or a fixed stage · one text 8× body or a set piece 10× the next visual · pointer/keyboard handlers on the set piece (mechanism as interface).
 
 ## The art-director review (required for a pass)
-`node scripts/critique.mjs page.html --review-template` writes `page.html.taste-review.md`. Fill each section after opening the screenshots the run wrote (`taste-qa/critique-<page>-390x844.png`, `-1440x900.png`, `-detail@2x.png`): **Squint test** (25% zoom: first, second, third) · **Hierarchy** · **Signature moment** · **Detail at 2x** · **Unreasonable decision** · **Would a template builder have produced this?** · **Iterations**. Each needs ≥40 characters, no TODO, and the review must cite a screenshot file. The template-builder answer must start with **No — because …**; "Yes", "maybe" or "partly" fails the gate.
+`node scripts/critique.mjs page.html --review-template` writes `page.html.taste-review.md`. Fill each section after opening the screenshots the run wrote (`taste-qa/critique-<page>-390x844.png`, `-1440x900.png`, `-detail@2x.png`): **Squint test** (25% zoom: first, second, third) · **Hierarchy** · **Signature moment** · **Detail at 2x** · **Unreasonable decision** · **Would a template builder have produced this?** · **Iterations**. Each needs ≥40 characters of actual observation (repeated characters, or the same text in two sections, are refused), no TODO, and the review must cite a screenshot file. The template-builder answer must start with **No — because …**; "Yes", "maybe" or "partly" fails the gate.
 
 ## The loop
-1. Run critique. 2. Fix the **first** failing reason only. 3. Look at the screenshots again. 4. Re-run. Stop at **4 failing runs** on one page (exit 4) and report the screenshots and reasons to the user.
+1. Run critique. 2. Fix the **first** failing reason only. 3. Look at the screenshots again. 4. Re-run. Stop at **4 failing runs in a row** on one page (exit 4) and report the screenshots and reasons to the user.
+The first run normally fails only because the review cannot be written before its screenshots exist; such a run does not count, and a pass resets the count.
 A forged world that fails **twice** is switched automatically to its nearest catalog world: critique writes `taste-forge/<slug>/FALLBACK.json`, rewrites `taste-choice/choice.json`, and prints the `deal.mjs --style <neighbour>` command. Rebuild in that world with the request's palette and material accents, and **say in your reply that you fell back**.
 
-## Non-bypassable
-On pass, critique stamps `taste-qa/critique.json` with the SHA-256 of the page **and** of the review. `slop-check.mjs` (CLI and Stop hook) raises `taste-gate-unpassed` for any full HTML page whose stamp is missing, failing, stale (page or review edited afterwards) or below the floor threshold. No flag or environment variable skips it. Only the skill's own specimens under `assets/` are exempt.
+## What enforces it
+On pass, critique stamps `taste-qa/critique.json` with the SHA-256 of the page **and** of the review. `slop-check.mjs` (CLI and Stop hook) raises `taste-gate-unpassed` for any full HTML page whose stamp is missing, failing, stale (page or review edited afterwards) or below the floor threshold. No flag or environment variable skips it. For React, Vue, Svelte and Astro, `--url` ties the stamp to all UI source files of the project; the gate applies once a style choice is recorded. The Stop hook blocks once per stop and lets the second attempt through, and the review text is only checked for form, so the gate catches omissions, not dishonesty. Only the skill's own specimens under `assets/` are exempt.
 
 ## Worked example
 `data/forge-example.json` is the filled worksheet for 蒸汽朋克钟表店 → `brass-escapement` (neighbours hardware-synth + art-deco-gilded; kept C "the movement is the shop", killed A window display and B catalogue dial). A typical first draft (nav bar, centred hero, two pill CTAs, three emoji feature cards, testimonial, footer columns, Inter, purple gradient) scores 62 and hits five floors. The forged page scores 96 with no floors.
