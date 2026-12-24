@@ -76,6 +76,15 @@ footer{text-align:center;padding:10px 20px 60px;color:var(--soft);font-size:13px
   .glass{background:#251f43;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .loupe{border:2px solid white}
 }
+ .dial.ready button{position:relative;z-index:1;background:none}
+ .dial i{position:absolute;top:5px;bottom:5px;left:0;pointer-events:none;border-radius:inherit;background:#fffffff2;box-shadow:inset 0 2px white,0 3px 9px #150e372b}
+ .loupe::before{content:"";position:absolute;left:clamp(17%,var(--spot,30%),83%);top:7%;width:21%;height:6%;transform:translateX(-50%) rotate(-12deg);border-radius:50%;pointer-events:none;background:#fff9;filter:blur(4px);opacity:.45}
+ .loupe:active::before{opacity:1}
+ @media(prefers-reduced-motion:no-preference){
+ .dial.ready i{transition:transform .38s cubic-bezier(.19,1.12,.32,1)}
+ .loupe::before{transition:opacity .22s ease-out}
+ }
+ @media(prefers-reduced-transparency:reduce){.glass{background:#282345!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 </style>
 </head>
 <body data-t="dusk">
@@ -109,10 +118,19 @@ footer{text-align:center;padding:10px 20px 60px;color:var(--soft);font-size:13px
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <script>
 (()=>{
- const NS='http://www.w3.org/2000/svg',defs=document.getElementById('defs'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const NS='http://www.w3.org/2000/svg',defs=document.getElementById('defs'),RM=matchMedia('(prefers-reduced-motion: reduce)');
  /* time-of-day dial recolours the flat bands */
+ const dial=document.querySelector('.dial');
+ const lensTab=document.createElement('i');
+ lensTab.setAttribute('aria-hidden','true');dial.append(lensTab);
+ function track(){
+   const current=dial.querySelector('[aria-pressed=true]');
+   lensTab.style.width=current.offsetWidth+'px';
+   lensTab.style.transform='translateX('+current.offsetLeft+'px)';
+ }
+ new ResizeObserver(track).observe(dial);track();dial.classList.add('ready');
  const body=document.body;document.querySelectorAll('.dial button').forEach(b=>b.addEventListener('click',()=>{body.dataset.t=b.dataset.set;document.querySelectorAll('.dial button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-   document.querySelector('.scene .sun').style.transform=b.dataset.set==='dawn'?'translate(-380px,0)':b.dataset.set==='night'?'translate(280px,-340px)':'none';}));
+   track();document.querySelector('.scene .sun').style.transform=b.dataset.set==='dawn'?'translate(-380px,0)':b.dataset.set==='night'?'translate(280px,-340px)':'none';}));
  /* lens: bezel-only displacement map, X and Y passes, sRGB */
  const strip=(w,h,b,ch,d)=>{const a=ch==='x'?[`<linearGradient id='a'><stop offset='0' stop-color='rgb(${128+d},128,128)'/><stop offset='1' stop-color='rgb(128,128,128)'/></linearGradient><linearGradient id='c'><stop offset='0' stop-color='rgb(128,128,128)'/><stop offset='1' stop-color='rgb(${128-d},128,128)'/></linearGradient>`,`<rect width='${b}' height='${h}' fill='url(#a)'/><rect x='${w-b}' width='${b}' height='${h}' fill='url(#c)'/>`]:[`<linearGradient id='a' x2='0' y2='1'><stop offset='0' stop-color='rgb(128,${128+d},128)'/><stop offset='1' stop-color='rgb(128,128,128)'/></linearGradient><linearGradient id='c' x2='0' y2='1'><stop offset='0' stop-color='rgb(128,128,128)'/><stop offset='1' stop-color='rgb(128,${128-d},128)'/></linearGradient>`,`<rect width='${w}' height='${b}' fill='url(#a)'/><rect y='${h-b}' width='${w}' height='${b}' fill='url(#c)'/>`];
    return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='${NS}' width='${w}' height='${h}'><defs>${a[0]}</defs><rect width='${w}' height='${h}' fill='rgb(128,128,128)'/>${a[1]}</svg>`);};
@@ -127,15 +145,19 @@ footer{text-align:center;padding:10px 20px 60px;color:var(--soft);font-size:13px
  const els=[...document.querySelectorAll('[data-lens]')];const ro=new ResizeObserver(es=>es.forEach(e=>lens(e.target)));els.forEach(e=>{lens(e);ro.observe(e);});
  /* draggable loupe with spring follow */
  const L=document.getElementById('loupe');let tx=0,ty=0,x=0,y=0,drag=null,raf=0;
- function step(){x+=(tx-x)*(RM?1:.22);y+=(ty-y)*(RM?1:.22);L.style.translate=x+'px '+y+'px';raf=(Math.abs(tx-x)+Math.abs(ty-y)>.1)?requestAnimationFrame(step):0;}
- L.addEventListener('pointerdown',e=>{drag={px:e.clientX-tx,py:e.clientY-ty};L.setPointerCapture(e.pointerId);});
+ function step(){x+=(tx-x)*(RM.matches?1:.22);y+=(ty-y)*(RM.matches?1:.22);L.style.translate=x+'px '+y+'px';raf=(Math.abs(tx-x)+Math.abs(ty-y)>.1)?requestAnimationFrame(step):0;}
+ L.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;drag={px:e.clientX-x,py:e.clientY-y,x,y,id:e.pointerId};L.setPointerCapture(e.pointerId);});
  function move(px,py){
    tx=Math.max(12-L.offsetLeft, Math.min(px,L.parentElement.clientWidth-L.offsetLeft-L.offsetWidth-12));
    ty=Math.max(74-L.offsetTop, Math.min(py,L.parentElement.clientHeight-L.offsetTop-L.offsetHeight-50));
    if(!raf)raf=requestAnimationFrame(step);
  }
- L.addEventListener('pointermove',e=>{if(drag)move(e.clientX-drag.px,e.clientY-drag.py)});
- L.addEventListener('lostpointercapture',()=>{drag=null});
+ L.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId){
+   move(e.clientX-drag.px,e.clientY-drag.py);
+   L.style.setProperty('--spot',Math.max(8,Math.min(92,100*drag.px/L.offsetWidth-100*L.offsetLeft/L.offsetWidth))+'%');
+ }});
+ L.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)move(drag.x,drag.y)});
+ L.addEventListener('lostpointercapture',()=>{drag=null;L.style.removeProperty('--spot')});
  L.addEventListener('keydown',e=>{
    const delta={ArrowLeft:[-18,0],ArrowRight:[18,0],ArrowUp:[0,-18],ArrowDown:[0,18]}[e.key];
    if(e.key==='Home')move(0,0);
@@ -144,7 +166,7 @@ footer{text-align:center;padding:10px 20px 60px;color:var(--soft);font-size:13px
    e.preventDefault();
  });
  window.addEventListener('resize',()=>move(tx,ty));
- L.addEventListener('pointerup',()=>{drag=null;});
+ L.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId)drag=null;});
 })();
 </script>
 </body>

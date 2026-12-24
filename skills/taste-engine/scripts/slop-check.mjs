@@ -18,10 +18,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { UI_EXT, FRAMEWORK_EXT, SKIP_DIRS, changedUiFiles, coveringStamp, isAppShell } from './targets.mjs';
+import { UI_EXT, FRAMEWORK_EXT, SKIP_DIRS, changedUiFiles, coveringStamp, isAppShell, routeAssignments, projectRoot, SCRIPT_EXT } from './targets.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const VERSION = '5.6.0';
+const VERSION = '5.7.0';
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const opt = (f) => { const i = args.indexOf(f); return i !== -1 ? args[i + 1] : null; };
@@ -279,7 +279,7 @@ else { console.error('Usage: node slop-check.mjs <file-or-dir> [--dna] [--json] 
 if (!files.length) { console.error('No UI files (html/css/jsx/tsx/vue/svelte/astro) found at: ' + targetArg); process.exit(1); }
 
 const all = []; let combinedCss = '';
-for (const file of files) { const { findings, css } = analyze(file, fs.readFileSync(file, 'utf-8')); all.push(...findings); combinedCss += css + '\n'; }
+for (const file of files) { if (SCRIPT_EXT.test(file)) continue; const { findings, css } = analyze(file, fs.readFileSync(file, 'utf-8')); all.push(...findings); combinedCss += css + '\n'; }
 // Taste Gate (v5.6): every full HTML page you deliver needs a current, passing critique.mjs stamp + art-director review.
 // No flag or env var skips it. Only the skill's own calibration specimens (assets/) are exempt.
 const SKILL_ASSETS = path.resolve(HERE, '..', 'assets') + path.sep;
@@ -287,10 +287,25 @@ const { gateFailure, sourceGateFailure, readStamps } = await import('./critique.
 const TASTE_CMD = (file) => 'Run node <skill-root>/scripts/critique.mjs ' + file + (FRAMEWORK_EXT.test(file) ? ' --url http://localhost:<port>/<route>' : '') + ', fix every failing FLOOR, write the art-director review, re-run until PASS.';
 // Components are gated once a style was chosen for the project: that marks a design task, not a small edit in an existing app.
 const choice = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(process.env.TASTE_CHOICE_DIR || 'taste-choice', 'choice.json'), 'utf-8')); } catch { return null; } })();
-const components = choice ? files.filter((f) => FRAMEWORK_EXT.test(f) && !/\.(test|spec|stories)\.\w+$/i.test(f)) : [];
+let assigned;
+try { assigned = choice ? routeAssignments() : new Map(); }
+catch (e) { console.error('Invalid taste-choice/routes.json: ' + e.message); process.exit(isHook ? 2 : 1); }
+const measured = choice ? readStamps() : [];
+const sourceCache = new Map();
+const components = new Set();
+if (choice) for (const f of files) {
+  if (/\.(test|spec|stories)\.\w+$/i.test(f)) continue;
+  if (FRAMEWORK_EXT.test(f) || assigned.has(path.resolve(f))) components.add(path.resolve(f));
+  // A pure JS, TS or stylesheet change must also wake the hook, even when
+  // there is no modified JSX. Do not demand a preview of a stand-alone script.
+  if (SCRIPT_EXT.test(f) || /\.s?css$/i.test(f)) {
+    const root = projectRoot(f);
+    for (const st of measured) if (st.sources?.root === root && fs.existsSync(st.file)) components.add(st.file);
+  }
+}
 {
   const byReason = new Map();
-  for (const f of components) { const why = sourceGateFailure(f); if (why) { const key = why.replace(f, ''); byReason.set(key, [...(byReason.get(key) || []), f]); } }
+  for (const f of components) { const why = sourceGateFailure(f, measured, assigned, sourceCache); if (why) { const key = why.replace(f, ''); byReason.set(key, [...(byReason.get(key) || []), f]); } }
   for (const [why, fs_] of byReason) all.push({ file: fs_[0], line: 1, tier: 'FLOOR', severity: 'ERROR', id: 'taste-gate-unpassed', message: 'Taste Gate: ' + why.split(' — ')[0] + (fs_.length > 1 ? ` (and ${fs_.length - 1} more component file(s))` : '') + '. ' + TASTE_CMD('<the source file of the page>.tsx') });
 }
 for (const file of files) {
@@ -309,7 +324,7 @@ if (isHook) {
   }
   // Preview Gate: every finished full-page HTML must have a passing real-browser QA stamp for BOTH phone and desktop widths.
   const pages = files.filter((f) => /\.html?$/i.test(f) && !/(^|[\\/])(assets|demo|taste-qa|node_modules|references)[\\/]/.test(f) && /<html[\s>]/i.test(fs.readFileSync(f, 'utf-8')) && !isAppShell(f));
-  if ((pages.length || components.length) && !process.env.TASTE_SKIP_PREVIEW_GATE) {
+  if ((pages.length || components.size) && !process.env.TASTE_SKIP_PREVIEW_GATE) {
     let stamps = {}; try { stamps = JSON.parse(fs.readFileSync(path.resolve('taste-qa/qa-stamp.json'), 'utf-8')); } catch {}
     const { hash, readProof, previewFailure } = await import('./qa-contract.mjs'); const bad = [];
     for (const f of pages) {
@@ -324,16 +339,26 @@ if (isHook) {
     }
     // `looks` = [what to name in the message, the HTML to compare]; a component project is compared by its rendered DOM
     const looks = pages.map((f) => [f, f]);
-    if (components.length) {
+    if (components.size) {
       const why = new Set(), done = new Set();
       for (const f of components) {
-        const c = coveringStamp(f, Object.values(stamps));
-        const reasons = c.why ? [c.why] : c.stamps.map((st) => {
-          const proofFile = [st.file + '.taste-proof.json', st.proof?.file].find((p) => p && fs.existsSync(p));
-          try { return previewFailure(st, hash(fs.readFileSync(st.file)), proofFile ? readProof(proofFile).sha : undefined); } catch (e) { return 'invalid interaction proof: ' + e.message; }
-        });
-        if (!reasons.includes(null)) why.add(f + ': ' + reasons[0] + ' — qa.mjs <page source> --url http://localhost:<port>/<route>');
-        for (const st of coveringStamp(f, readStamps()).stamps || []) if (st.rendered && fs.existsSync(st.rendered) && !done.has(st.rendered)) { done.add(st.rendered); looks.push([st.url, st.rendered]); }
+        const preview = coveringStamp(f, Object.values(stamps), assigned, sourceCache);
+        const critique = coveringStamp(f, measured, assigned, sourceCache);
+        const hint = ' — qa.mjs <page source> --url http://localhost:<port>/<route>';
+        if (preview.why || critique.why) { why.add(f + ': ' + (preview.why || critique.why) + hint); continue; }
+        const same = (a, b) => a.file === b.file && a.url === b.url;
+        if (preview.stamps.length !== critique.stamps.length || !critique.stamps.every(a => preview.stamps.some(b => same(a,b)))) {
+          why.add(f + ': QA and critique must cover the same entry and URL' + hint);
+          continue;
+        }
+        for (const st of preview.stamps) {
+          const proofFile = [st.file + '.taste-proof.json', st.proof?.file].find(p => p && fs.existsSync(p));
+          try {
+            const reason = previewFailure(st, hash(fs.readFileSync(st.file)), proofFile ? readProof(proofFile).sha : undefined);
+            if (reason) why.add(st.url + ': ' + reason + hint);
+          } catch (e) { why.add(st.url + ': invalid interaction proof: ' + e.message); }
+        }
+        for (const st of critique.stamps) if (!done.has(st.rendered)) { done.add(st.rendered); looks.push([st.url, st.rendered]); }
       }
       bad.push(...[...why].slice(0, 3));
     }

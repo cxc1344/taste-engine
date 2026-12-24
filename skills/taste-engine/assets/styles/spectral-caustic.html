@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phase · 光谱回环</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070811;color:#f9f8f4;font:15px/1.6 "DM Mono","Noto Sans SC",monospace}
+main{isolation:isolate;position:relative;min-height:max(680px,100svh);display:grid;grid-template-rows:auto 1fr auto;padding:4vh 5vw;overflow:hidden}
+header,footer,section{display:flex;align-items:center;justify-content:space-between;gap:18px}
+header,footer{font-size:13px;letter-spacing:.08em}
+header{border-bottom:1px solid #ffffff36;padding-bottom:17px}
+b{display:flex;align-items:center;gap:12px;font-weight:500}
+b i{display:block;width:29px;height:29px;border-radius:50%;background:repeating-linear-gradient(115deg,#e6fff4 0 2px,transparent 2px 4px)}
+article{align-self:center;max-width:34vw;padding-bottom:4vh}
+h1{font:400 clamp(136px,15vw,320px)/1 "Instrument Serif",serif;letter-spacing:-.055em;margin:0 0 15px -.035em}
+p{color:#c0c2d2;max-width:20em;line-height:1.9;margin:0}
+figure{position:absolute;inset:3% -3% 4% 27%;margin:0;z-index:-1}
+canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:ew-resize}
+section{margin-top:6vh;max-width:310px;flex-wrap:wrap;gap:0}
+input{width:100%;margin:0;accent-color:#b9ffda;height:46px;cursor:ew-resize}
+output{font-size:18px;color:#b9ffda;font-variant-numeric:tabular-nums}
+footer{border-top:1px solid #ffffff36;padding-top:12px}
+nav{display:flex;gap:26px}
+button{position:relative;background:none;border:0;color:#b0b1c1;padding:0 2px;font:inherit;min-height:46px;min-width:44px;cursor:pointer}
+button::after{content:"";position:absolute;inset:auto 0 2px;height:2px;background:#adffd5;scale:0 1;transform-origin:left}
+button[aria-pressed=true]{color:#eafff5}button[aria-pressed=true]::after{scale:1}
+:focus-visible{outline:2px solid #b9ffda;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){button::after{transition:scale .32s cubic-bezier(.2,1,.2,1)}button{transition:translate .18s,color .2s}button:hover{color:white;translate:0 -2px}button:active{translate:0 1px}}
+@media(max-width:860px){
+ main{grid-template-rows:auto auto minmax(300px,1fr) auto auto;padding:20px 6vw 16px}
+ article{display:contents}header,footer{font-size:11px}header{padding-bottom:12px}
+ h1{font-size:clamp(92px,25vw,138px);grid-row:2;margin:18px 0 0}
+ figure{position:relative;inset:auto;grid-row:3;margin:0 -6vw}canvas{position:absolute}
+ p{font-size:14px;max-width:32em}section{margin:12px 0;max-width:none}
+ footer{grid-row:6}nav{gap:17px}footer span{font-size:12px}
+}
+
+</style></head>
+<body><main>
+<header><b><i aria-hidden="true"></i>LIGHT FIELD</b><span>光谱形态研究</span></header>
+<article><h1>Phase</h1><p>拖动光束改变相位<br>看一根线如何织出千层光。</p>
+<section><label for="phase">相位</label><output for="phase">128°</output><input type="range" id="phase" min="0" max="360" value="128"></section></article>
+<figure data-set-piece><canvas aria-label="可调相位的彩色光丝环" role="img"></canvas></figure>
+<footer><span id="pattern" aria-live="polite">Orbit / 环流</span><nav aria-label="切换光路">
+<button aria-pressed="true">环流</button><button aria-pressed="false">蝶变</button><button aria-pressed="false">星芒</button>
+</nav></footer>
+</main>
+<script>
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const slider=document.querySelector('input'), buttons=[...document.querySelectorAll('button')];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const tau=Math.PI*2, {cos,sin}=Math;
+let mode=0, morph=0, raf=0, grab=null;
+function lightField(fast=false){
+  const w=canvas.width,h=canvas.height,r=Math.min(w,h)*(.319-.035*morph), a=slider.value*Math.PI/180;
+  ctx.clearRect(0,0,w,h);
+  ctx.save();ctx.translate(w*.5,h*.522);ctx.rotate(-.45);
+  ctx.globalCompositeOperation='lighter';
+  const strands=fast?130:420, samples=fast?230:460;
+  for(let i=0;i<strands;i++){
+    const v=i/strands, s=tau*v, wave=s+a*.38;
+    const hue=193+105*sin(s+a*.6)+58*cos(s*2+.3);
+    ctx.beginPath();
+    for(let j=0;j<=samples;j++){
+      const t=tau*j/samples, beat=2*t+wave;
+      const ripple=.19*cos(beat)+.105*sin(3*t-a+s*.6)+.035*sin(7*t+s);
+      const lobe=1-Math.abs(morph-1), star=Math.max(0,morph-1);
+      const rad=r*(.969+ripple+.14*cos(s)+.28*lobe*cos(t*2)+.19*star*cos(5*t+a));
+      const z=r*(.32*sin(beat)+.15*sin(s-t+a));
+      const x=rad*cos(t)+.25*z,y=rad*sin(t)*(.81+.14*sin(s))+z*.71;
+      ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle='hsla('+hue+',96%,63%,'+(fast?.19:.071)+')';
+    ctx.lineWidth=Math.max(1,r*.0036);ctx.stroke();
+    if(!fast&&i%13===0){
+      ctx.lineWidth=r*.027;ctx.strokeStyle='hsla('+hue+',100%,55%,.045)';ctx.stroke();
+      ctx.lineWidth=.95;ctx.strokeStyle='hsla('+hue+',100%,86%,.48)';ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function settle(){
+  cancelAnimationFrame(raf);raf=0;morph=mode;lightField();
+}
+function choose(index){
+  mode=index;
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
+  document.querySelector('#pattern').textContent=['Orbit / 环流','Wings / 蝶变','Flare / 星芒'][mode];
+  if(reduce.matches)return settle();
+  clearTimeout(idle);const start=performance.now(), from=morph;
+  cancelAnimationFrame(raf);
+  function tween(t){
+    const p=Math.min(1,(t-start)/560);
+    if(p>=1)return settle();
+    morph=from+(mode-from)*(1-(1-p)**3);
+    lightField(true);raf=requestAnimationFrame(tween);
+  }
+  raf=requestAnimationFrame(tween);
+}
+buttons.forEach((b,i)=>b.onclick=()=>choose(i));
+let idle;
+function update(){
+  document.querySelector('output').value=slider.value+'°';
+  slider.setAttribute('aria-valuetext',slider.value+'°');
+  cancelAnimationFrame(raf);morph=mode;
+  raf=requestAnimationFrame(()=>lightField(true));
+  clearTimeout(idle);idle=setTimeout(settle,110);
+}
+slider.oninput=update;
+canvas.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  canvas.setPointerCapture(e.pointerId);grab={id:e.pointerId,x:e.clientX,phase:+slider.value};
+};
+canvas.onpointermove=e=>{
+  if(grab?.id!==e.pointerId)return;
+  slider.value=grab.phase+360*(e.clientX-grab.x)/canvas.clientWidth;update();
+};
+canvas.onpointercancel=()=>{if(grab){slider.value=grab.phase;update()}};
+canvas.onlostpointercapture=()=>{grab=null};
+reduce.addEventListener('change',settle);
+new ResizeObserver(()=>{
+  const d=Math.min(devicePixelRatio,1.7);
+  canvas.width=canvas.clientWidth*d;canvas.height=canvas.clientHeight*d;settle();
+}).observe(canvas);
+</script></body></html>

@@ -60,7 +60,7 @@ if (forcedId && !forced) {
   const { verifyRegistered } = await import('./forge.mjs');
   const { registry } = await import('./worlds.mjs');
   const why = verifyRegistered(forcedId);
-  if (why) { console.error(`deal.mjs: "${forcedId}" refused — ${why}.\n  Off-catalog styles go through the Taste Forge: node scripts/forge.mjs --new "<request>" → fill the worksheet (genome, 3 directions, killed median + safest) → --check → --record.\n  catalog ids: ${STYLES.map((s) => s.id).join(', ')}`); process.exit(1); }
+  if (why) { console.error(`deal.mjs: "${forcedId}" refused — ${why}.\n  Off-catalog styles go through the Taste Forge: node scripts/forge.mjs --new "<request>" → fill the worksheet (genome, 3 directions, justify the best fit) → --check → --record.\n  catalog ids: ${STYLES.map((s) => s.id).join(', ')}`); process.exit(1); }
   const w = registry().worlds.find((x) => x.id === forcedId);
   const ws = JSON.parse(fs.readFileSync(w.worksheet, 'utf-8'));
   if (args.includes('--record')) {
@@ -68,9 +68,9 @@ if (forcedId && !forced) {
     L.recent.push({ at: new Date().toISOString(), style: forcedId, layout: w.fingerprint.composition, invented: true }); L.recent = L.recent.slice(-12);
     try { fs.writeFileSync(ledgerPath, JSON.stringify(L, null, 2)); } catch {}
   }
-  console.log(JSON.stringify({ mode: 'FORGED WORLD', style: forcedId, request: w.request, worksheet: w.worksheet, kept_direction: ws.step_4_directions.directions.find((d) => d.key === ws.step_4_directions.keep), genome: ws.step_1_genome, numbers: ws.step_2_numbers, inherit_craft: ws.step_3_inherit, world: ws.step_5_world,
+  console.log(JSON.stringify({ mode: 'FORGED WORLD', style: forcedId, request: w.request, worksheet: w.worksheet, judgment: ws.judgment, kept_direction: ws.step_4_directions.directions.find((d) => d.key === ws.step_4_directions.keep), genome: ws.step_1_genome, numbers: ws.step_2_numbers, inherit_craft: ws.step_3_inherit, world: ws.step_5_world,
     verify_commands: [`node ${JSON.stringify(path.join(__dirname, 'qa.mjs'))} <page.html>`, `node ${JSON.stringify(path.join(__dirname, 'style-check.mjs'))} <page.html> --style ${forcedId}`, `node ${JSON.stringify(path.join(__dirname, 'critique.mjs'))} <page.html>`],
-    next: 'Copy the craft kit (forge.mjs --kit), build the KEPT direction with the numbers unchanged, set piece first. Two failing Taste Gate runs switch you automatically to ' + w.neighbours[0] + '.' }, null, 1));
+    next: 'Copy the craft kit (forge.mjs --kit), test the kept direction against the content, then compare mobile and desktop with lens.mjs. Keep the chosen world during revisions.' }, null, 1));
   process.exit(0);
 }
 const primary = forced || pool[seed % pool.length];
@@ -100,7 +100,7 @@ const originality = {
 
 if (args.includes('--invent')) {
   // v5.6: invention is the Taste Forge. Print the fill-in worksheet; recording happens only through forge.mjs --record.
-  if (shouldRecord) { console.error('deal.mjs --invent --record refused: an invented world is recorded only by `node scripts/forge.mjs --record <slug>` after its worksheet (genome, 3 directions, killed median + safest, axis distance) validates.'); process.exit(1); }
+  if (shouldRecord) { console.error('deal.mjs --invent --record refused: an invented world is recorded only by `node scripts/forge.mjs --record <slug>` after its worksheet (genome, 3 directions, justify the best fit, axis distance) validates.'); process.exit(1); }
   const { worksheet } = await import('./forge.mjs');
   const slug = (getArg('--slug') || brief.toLowerCase().match(/[a-z0-9]+/g)?.slice(0, 4).join('-') || 'forged-world');
   console.log(JSON.stringify({ worksheet: 'TASTE FORGE — fill every FILL: field. Save it with: node scripts/forge.mjs --new ' + JSON.stringify(brief) + ' (writes taste-forge/<slug>/worksheet.json), then --check and --record. Read references/22-taste-forge.md.', ...worksheet(brief, slug) }, null, 1));

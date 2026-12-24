@@ -447,6 +447,24 @@
       "evidence",
       "mystery",
       "noir"
+    ],
+    "optics": [
+      "光谱",
+      "光路",
+      "相位",
+      "光丝",
+      "caustic",
+      "optical",
+      "spectral"
+    ],
+    "fold": [
+      "折纸",
+      "折扇",
+      "折痕",
+      "纸构",
+      "折面",
+      "pleat",
+      "origami"
     ]
   },
   "styles": {
@@ -678,6 +696,20 @@
       "map",
       "data",
       "geometric"
+    ],
+    "spectral-caustic": [
+      "optics",
+      "light",
+      "night",
+      "loud",
+      "tech"
+    ],
+    "pleat-theatre": [
+      "fold",
+      "paper",
+      "print",
+      "geometric",
+      "craft"
     ]
   },
   "invent_ingredients": {

@@ -35,13 +35,17 @@ button:focus-visible{outline:2px solid;outline-offset:4px}
  aside{padding:18px 0 0}h1{font-size:52px;display:inline-block;margin:4px 16px 0 0}small{display:block}
  h2{display:inline;font-size:26px}p{font-size:14px;margin:14px 0 20px;max-width:33em}fieldset{gap:20px}
 }
+@media(prefers-reduced-motion:no-preference){
+ button::before{transition:translate .36s cubic-bezier(.2,1,.3,1),scale .2s}
+ button:hover::before{translate:0 -3px}button:active::before{scale:.9}
+}
 </style></head>
 <body><main>
 <header><b>雨过器物志</b><span>THE KILN STUDIES</span></header>
 <figure><canvas width="850" height="960" role="img" aria-label="天青釉长颈瓶与细密开片"></canvas><figcaption>Long-neck bottle　/　青瓷长颈瓶</figcaption></figure>
 <aside>
 <small>宋瓷形制习作　其一</small>
-<h1>天青</h1><h2>After Rain</h2>
+<h1 aria-live="polite">天青</h1><h2>After Rain</h2>
 <p>瓶口留了一线深色。光从左肩滑下，到了腹部，才看清釉里细细的冰裂纹。</p>
 <fieldset><legend>选一层釉色</legend>
 <button aria-pressed="true">天青</button><button style="--glaze:#769082" aria-pressed="false">梅青</button><button style="--glaze:#ebe4c8" aria-pressed="false">月白</button>
@@ -109,8 +113,7 @@ for(let k=w;k<shade.length-w;k++){
     shine[k]=(shine[k-w]+shine[k+w])/2;
   }
 }
-function glaze(index){
-  const color=glazes[index];
+function glaze(color){
   for(let k=0;k<shade.length;k++){
     if(!shade[k])continue;
     for(let c=0;c<3;c++)surface.data[4*k+c]=color[c]*shade[k]+shine[k];
@@ -125,6 +128,20 @@ function glaze(index){
   oval(62,82,8,'#35504b');
   oval(65,76,4,'#102c2d');
 }
+// Mix the glaze itself, keeping the silhouette, cracks and lighting fixed.
+let tint=glazes[0], frame=0, chosen=0;
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+function changeTint(index){
+  chosen=index;cancelAnimationFrame(frame);
+  const from=tint, to=glazes[index], start=performance.now();
+  function mix(t){
+    const p=quiet.matches?1:Math.min(1,Math.max(0,(t-start)/410));
+    tint=from.map((v,i)=>v+(to[i]-v)*p*p*(3-2*p));
+    glaze(tint);frame=p<1?requestAnimationFrame(mix):0;
+  }
+  mix(start);
+}
+quiet.addEventListener('change',()=>{if(frame)changeTint(chosen)});
 const buttons=document.querySelectorAll('button');
 buttons.forEach((button,index)=>button.onclick=()=>{
   buttons.forEach(b=>b.setAttribute('aria-pressed',b===button));
@@ -132,8 +149,8 @@ buttons.forEach((button,index)=>button.onclick=()=>{
   document.querySelector('h2').textContent=names[index];
   document.querySelector('p').textContent=notes[index];
   vase.setAttribute('aria-label',button.textContent+'釉长颈瓶与细密开片');
-  glaze(index);
+  changeTint(index);
 });
-glaze(0);
+glaze(tint);
 </script>
 </body></html>

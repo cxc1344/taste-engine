@@ -1,0 +1,14 @@
+{
+  "label": "键盘推至荧光峰值",
+  "action": {
+    "type": "press",
+    "selector": "#bloom",
+    "key": "End"
+  },
+  "before": "78%",
+  "expect": {
+    "selector": "output",
+    "state": "text",
+    "value": "100%"
+  }
+}

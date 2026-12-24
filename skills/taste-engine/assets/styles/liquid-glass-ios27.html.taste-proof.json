@@ -1,0 +1,15 @@
+{
+  "label": "夜色与折射背景联动",
+  "action": {
+    "type": "press",
+    "selector": "[data-set=night]",
+    "key": "Enter"
+  },
+  "before": "dusk",
+  "expect": {
+    "selector": "body",
+    "state": "attribute",
+    "value": "night",
+    "name": "data-t"
+  }
+}

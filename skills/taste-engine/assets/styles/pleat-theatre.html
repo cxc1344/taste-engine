@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>折日 · Pli</title><link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#281d18;background:#ede7d9;font:16px/1.6 "Space Grotesk","Noto Sans SC",sans-serif}
+main{min-height:max(680px,100svh);display:grid;grid-template-rows:1fr auto;padding:0 4vw 3vh}
+figure{margin:0;isolation:isolate;position:relative;display:grid;align-items:start;grid-template-columns:1fr auto;min-height:610px}
+h1{font:700 clamp(9rem,17vw,21rem)/.97 "Space Grotesk",sans-serif;letter-spacing:-.101em;margin:0 0 0 -.055em}
+aside{margin:6vh 0 0;text-align:right}
+aside b{font-size:clamp(32px,4vw,78px);letter-spacing:-.04em;line-height:1.1}
+aside p{margin:12px 0;font-size:14px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:ew-resize;z-index:-1}
+figcaption{align-self:end;grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;padding:2vh 0}
+figcaption p{margin:0;font-size:14px}
+output{font-weight:500;font-size:clamp(4rem,7vw,9rem);letter-spacing:-.08em;line-height:1;font-variant-numeric:tabular-nums}
+section{display:grid;grid-template-columns:1fr minmax(180px,42%) 1fr;gap:4vw;align-items:center;padding-top:16px;border-top:2px solid}
+label{display:flex;align-items:center;gap:14px;font-size:15px}
+label::before{content:"";width:27px;height:27px;border-radius:50%;background:#d43314}
+input{width:100%;height:48px;accent-color:#2b2018;margin:0;cursor:ew-resize}
+button{justify-self:end;color:inherit;border:1px solid;padding:0 20px;background:transparent;min-height:48px;font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #ae3816;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){button{transition:transform .21s ease-out,background-color .2s,color .2s}button:hover{background:#281d18;color:#fff}button:active{transform:translateY(2px)}}
+@media(max-width:820px){
+ main{min-height:max(100svh,630px);padding:0 6vw 22px}
+ figure{min-height:500px;grid-template-rows:auto 1fr auto}
+ h1{font-size:34vw}aside{margin-top:28px}aside p{font-size:12px}
+ canvas{top:18%;height:67%;width:112%;left:-6%}
+ figcaption{grid-row:3;align-items:center;gap:18px}figcaption p{font-size:12px}
+ section{grid-template-columns:1fr 1fr;gap:8px;padding-top:6px}
+ input{grid-row:1;grid-column:1/-1}button{font-size:14px;padding:0 13px}
+}
+
+</style></head>
+<body><main>
+<figure data-set-piece>
+<h1>Pli</h1>
+<aside><b>折日</b><p>纸构研究所<br>一张纸的日出</p></aside>
+<canvas role="img" aria-label="朱红与墨色同心圆印在放射形立体折扇上"></canvas>
+<figcaption><p>横向拖动扇面<br>让藏在折缝里的圆重新相遇</p><output for="open">142°</output></figcaption>
+</figure>
+<section><label for="open">开合角度</label><input type="range" id="open" min="28" max="180" value="142"><button type="button">完全展开</button></section>
+</main>
+<script>
+const sheet=document.querySelector('canvas'), c=sheet.getContext('2d'), input=document.querySelector('input');
+const action=document.querySelector('button'), reading=document.querySelector('output');
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const {sin,cos,PI}=Math, panels=48;
+let angle=142, request=0, grip=null;
+const fibre=document.createElement('canvas');fibre.width=fibre.height=160;
+const ink=fibre.getContext('2d');
+let seed=47;
+for(let i=0;i<3200;i++){
+  seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+  ink.fillStyle=i%3?'#4d231324':'#fffbe251';ink.fillRect(seed%160,(seed>>>12)%160,1,1+(i%3));
+}
+function creaseFan(deg){
+  const w=sheet.width,h=sheet.height,r=Math.min(w*.479,h*.755);
+  const theta=deg*PI/180, k=theta/PI, depth=Math.sqrt(1-k*k);
+  c.clearRect(0,0,w,h);
+  c.save();c.translate(w*.5,h*.5+r*.46);
+  c.scale(r/1000,r/1000);
+  const vertex=(i,radius)=>{
+    const a=(i/panels-.5)*theta;
+    const z=i%2?0:radius*depth*.064;
+    return [sin(a)*radius+.12*z,-cos(a)*radius-.74*z];
+  };
+  const path=new Path2D();path.moveTo(0,0);
+  for(let i=0;i<=panels;i++)path.lineTo(...vertex(i,985));
+  path.closePath();
+  c.save();c.shadowColor='#55241366';c.shadowBlur=r*.058;c.shadowOffsetY=r*.043;c.shadowOffsetX=r*.02;
+  c.fillStyle='#9b3a1d';c.fill(path);c.restore();
+  const grain=c.createPattern(fibre,'repeat');
+  for(let i=0;i<panels;i++){
+    const a=vertex(i,1000),b=vertex(i+1,1000),flat=i*PI/panels-PI/2;
+    const facet=new Path2D();facet.lineTo(0,0);facet.lineTo(...a);facet.lineTo(...b);facet.closePath();
+    c.save();c.clip(facet);
+    // Project the printed sheet into each triangular face using its two edges.
+    const ax=1000*sin(flat),ay=-1000*cos(flat),bx=1000*sin(flat+PI/panels),by=-1000*cos(flat+PI/panels),det=ax*by-bx*ay;
+    c.transform((a[0]*by-b[0]*ay)/det,(a[1]*by-b[1]*ay)/det,(b[0]*ax-a[0]*bx)/det,(b[1]*ax-a[1]*bx)/det,0,0);
+    c.fillStyle='#fa4819';c.fillRect(-1050,-1050,2100,1100);
+    function disc(x,y,r,color){c.beginPath();c.arc(x,y,r,0,2*PI);c.fillStyle=color;c.fill()}
+    disc(130,-320,570,'#ffbb53');disc(130,-320,533,'#f9dfaf');
+    disc(130,-320,481,'#27252a');disc(130,-320,306,'#fa4819');
+    for(let j=0;j<9;j++){
+      c.beginPath();c.arc(130,-320,345+j*12,0,PI*2);
+      c.strokeStyle='#ecca945e';c.lineWidth=1.8;c.stroke();
+    }
+    disc(-220,-537,196,'#ff652a');disc(130,-320,116,'#ffc04d');
+    c.fillStyle=grain;c.fillRect(-1050,-1050,2100,1100);c.restore();
+    const shade=c.createLinearGradient(...a,...b);
+    const d=(i%2?.16:.53)*depth+.065;
+    shade.addColorStop(0,i%2?'rgba(64,19,6,'+d+')':'#fff4cd47');
+    shade.addColorStop(1,i%2?'#fff9cf21':'rgba(72,15,4,'+d+')');
+    c.fillStyle=shade;c.fill(facet);
+    c.strokeStyle='#40150730';c.lineWidth=.8;c.stroke(facet);
+  }
+  c.fillStyle='#28201b';c.beginPath();c.arc(0,0,19,0,PI*2);c.fill();
+  c.fillStyle='#e7c790';c.beginPath();c.arc(-2,-2,9,0,PI*2);c.fill();c.restore();
+}
+function render(v){
+  angle=v;input.value=Math.round(v);reading.value=input.value+'°';
+  input.setAttribute('aria-valuetext',reading.value);
+  action.textContent=+input.value===180?'收回扇面':'完全展开';creaseFan(v);
+}
+function scrub(v){
+  cancelAnimationFrame(request);request=0;
+  render(Math.min(180,Math.max(28,v)));
+}
+let target=angle;
+action.onclick=()=>{
+  target=(request?target:angle)===180?42:180;
+  if(motion.matches)return scrub(target);
+  const from=angle,start=performance.now();cancelAnimationFrame(request);
+  function step(t){
+    const p=Math.min(1,Math.max(0,(t-start)/720));
+    if(p>=1)return scrub(target);
+    render(from+(target-from)*(.5-.5*cos(p*PI)));request=requestAnimationFrame(step);
+  }
+  request=requestAnimationFrame(step);
+};
+input.oninput=()=>scrub(+input.value);
+sheet.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary)return;
+  scrub(angle);sheet.setPointerCapture(e.pointerId);grip={id:e.pointerId,x:e.clientX,v:angle};
+};
+sheet.onpointermove=e=>{if(grip?.id===e.pointerId)scrub(grip.v+(e.clientX-grip.x)/sheet.clientWidth*240)};
+sheet.onpointercancel=()=>{if(grip)scrub(grip.v)};
+sheet.onlostpointercapture=()=>{grip=null};
+motion.addEventListener('change',()=>{if(request)scrub(target)});
+new ResizeObserver(()=>{
+  const d=Math.min(2,devicePixelRatio);sheet.width=sheet.clientWidth*d;sheet.height=sheet.clientHeight*d;creaseFan(angle);
+}).observe(sheet);
+</script></body></html>

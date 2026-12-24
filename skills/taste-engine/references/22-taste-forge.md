@@ -1,9 +1,9 @@
 # 22 · Taste Forge — off-catalog styles, and the Taste Gate every page must pass
 
-Written for mid-tier models. Every step is fill-in-the-blank, every number has a default, and the result is measured, not admired. **Inherit craft from the catalog, never its layout.**
+Start with [the reader, decision and evidence](23-design-judgment.md). Derive the composition from that relationship. Use a real process, a physical material or the states of a task.
 
 ## When
-The brief names or implies a style that is not one of the 36 worlds (蒸汽朋克钟表店, art nouveau perfume, vaporwave radio…). If a catalog world fits, use it. If you are unsure, `node scripts/forge.mjs --neighbours "<request>"` shows the nearest worlds.
+The brief names or implies a style that is not one of the 38 worlds (蒸汽朋克钟表店, art nouveau perfume, vaporwave radio…). If a catalog world fits, use it. If you are unsure, `node scripts/forge.mjs --neighbours "<request>"` shows the nearest worlds.
 
 ## The five steps (do not skip, do not reorder)
 
@@ -11,7 +11,7 @@ The brief names or implies a style that is not one of the 36 worlds (蒸汽朋�
 2. **Genome — how the real medium is MADE.** `medium`, ≥3 `process_steps`, ≥2 `tools`, ≥3 `material_physics`, ≥2 `era_constraints`, the six axes, ≥3 `material_rules`, a `motion_personality` (easing from the kit set + when things move and when they never move), ≥4 `never`. Each material rule must say **because <process fact>**. "Warm, rich, luxurious" is refused. "Wheels are drawn from their tooth counts because the train is designed by ratio" is a rule.
 3. **Numbers — keep them.** `step_2_numbers` sets the type ratio (1.5 for loud, 1.333 for calm), the display size (≥6× body for loud), line-heights for Latin and Chinese, measures (62ch, 34em), the 8-pt spacing scale, palette slots (1 paper, 1 ink, 1 accent ≤8% of area, ≤1 support), ≤2 type families plus a CJK companion, radius 0 unless the material is soft, a set piece covering ≥30% of the first desktop screen, motion durations, breakpoints 860/420, 44px tap targets. Change one only by writing the reason in `overrides`.
 4. **Inherit craft, not layout.** `step_3_inherit.craft` lists what the neighbours do well: easing curves, durations, techniques (DPR clamp, cached renders, pointer capture, reduced-motion parity, offscreen pause…), set-piece mechanics, material primitives, the responsive plan and the proof pattern. Reuse those. `forbidden_layout` lists their composition, hero anatomy and grid grammar. Your composition axis may not equal either.
-5. **Three directions, keep the most daring buildable one.** Write A, B and C with different structures and different daring (1–5). Each names one **unreasonable decision**: `non-rectangular`, `content-inside-set-piece`, `unconventional-reading`, `scale-break` or `mechanism-as-interface`. Rate `craft_risk` honestly (≤3 = you can build it to specimen quality with the craft kit). `keep` must be the most daring direction whose `craft_risk ≤ 3`. `kill` must contain the median and the safest. `forge.mjs --check` enforces all of this, plus ≥3 axes of distance from every catalog and registered world (strict: axis tokens that share a word count as the same axis).
+5. **Three directions, one decision.** New taste-forge/2 worksheets require the audience, decision, evidence, subject swap and subtraction. For each of A/B/C, write a distinct structure, subject detail, first-screen evidence, mobile action, tradeoff, daring and craft risk. Use one structural decision from the worksheet. Keep one buildable direction (risk ≤3), explain why its tradeoff suits the reader, and reject the other two. Daring can break a tie. A quieter alternative can win. Existing v1 worksheets retain their original validation. Geometry and signatures help catch duplication; read the output yourself.
 
 Then `node scripts/forge.mjs --record <slug>` registers the world so it can be reused (`$TASTE_WORLDS` or `~/.taste-engine-worlds.json`) and records it as the style choice. `deal.mjs --style <slug>` accepts it only while the worksheet still validates. `deal.mjs --invent --record` is refused.
 
@@ -40,15 +40,30 @@ Then `node scripts/forge.mjs --record <slug>` registers the world so it can be r
 **Unreasonable decisions it can see:** clip-path/rotation/arched or SVG shapes on large areas, or a procedural canvas/SVG set piece (non-rectangular) · ≥3 text runs or a control inside the set piece · vertical writing, horizontal scrollers or a fixed stage · one text 8× body or a set piece 10× the next visual · pointer/keyboard handlers on the set piece (mechanism as interface).
 
 ## The art-director review (required for a pass)
-`node scripts/critique.mjs page.html --review-template` writes `page.html.taste-review.md`. Fill each section after opening the screenshots the run wrote (`taste-qa/critique-<page>-390x844.png`, `-1440x900.png`, `-detail@2x.png`): **Squint test** (25% zoom: first, second, third) · **Hierarchy** · **Signature moment** · **Detail at 2x** · **Unreasonable decision** · **Would a template builder have produced this?** · **Iterations**. Each needs ≥40 characters of actual observation (repeated characters, or the same text in two sections, are refused), no TODO, and the review must cite a screenshot file. The template-builder answer must start with **No — because …**; "Yes", "maybe" or "partly" fails the gate.
+`node scripts/critique.mjs page.html --review-template` writes `page.html.taste-review.md`. Fill each section after opening the screenshots the run wrote (`taste-qa/critique-<page>-390x844.png`, `-1440x900.png`, `-detail@2x.png`): **Squint test** (25% zoom: first, second, third) · **Hierarchy** · **Signature moment** · **Detail at 2x** · **Unreasonable decision** · **Subject swap** · **Iterations**. Each needs ≥40 characters of actual observation (repeated characters, or the same text in two sections, are refused), no TODO, and the review must cite a screenshot file. Name an unrelated subject and a concrete relationship that would break. The new review heading replaces the old yes/no question. Update existing review files when rerunning.
 
 ## The loop
 1. Run critique. 2. Fix the **first** failing reason only. 3. Look at the screenshots again. 4. Re-run. Stop at **4 failing runs in a row** on one page (exit 4) and report the screenshots and reasons to the user.
 The first run normally fails only because the review cannot be written before its screenshots exist; such a run does not count, and a pass resets the count.
-A forged world that fails **twice** is switched automatically to its nearest catalog world: critique writes `taste-forge/<slug>/FALLBACK.json`, rewrites `taste-choice/choice.json`, and prints the `deal.mjs --style <neighbour>` command. Rebuild in that world with the request's palette and material accents, and **say in your reply that you fell back**.
+After two failed measurements the engine recommends a review without overwriting the style. Compare two renderings with `node scripts/lens.mjs before.png after.png`. Use `forge.mjs --fallback <slug>` only for an intentional switch, then explain it.
 
 ## What enforces it
-On pass, critique stamps `taste-qa/critique.json` with the SHA-256 of the page **and** of the review. `slop-check.mjs` (CLI and Stop hook) raises `taste-gate-unpassed` for any full HTML page whose stamp is missing, failing, stale (page or review edited afterwards) or below the floor threshold. No flag or environment variable skips it. For React, Vue, Svelte and Astro, `--url` ties the stamp to all UI source files of the project; the gate applies once a style choice is recorded. The Stop hook blocks once per stop and lets the second attempt through, and the review text is only checked for form, so the gate catches omissions, not dishonesty. Only the skill's own specimens under `assets/` are exempt.
+On pass, critique stamps `taste-qa/critique.json` with the SHA-256 of the page **and** of the review. `slop-check.mjs` (CLI and Stop hook) raises `taste-gate-unpassed` for any full HTML page whose stamp is missing, failing, stale (page or review edited afterwards) or below the floor threshold. No flag or environment variable skips it. For React, Vue, Svelte and Astro, `--url` records a specific entry and route with a package freshness check; the gate applies once a style choice is recorded. The Stop hook blocks once per stop and lets the second attempt through, and the review text is only checked for form, so the gate catches omissions, not dishonesty. Only the skill's own specimens under `assets/` are exempt.
 
 ## Worked example
 `data/forge-example.json` is the filled worksheet for 蒸汽朋克钟表店 → `brass-escapement` (neighbours hardware-synth + art-deco-gilded; kept C "the movement is the shop", killed A window display and B catalogue dial). A typical first draft (nav bar, centred hero, two pill CTAs, three emoji feature cards, testimonial, footer columns, Inter, purple gradient) scores 62 and hits five floors. The forged page scores 96 with no floors.
+
+## Route coverage
+
+Run from one working directory (the package root). Use the same source path and absolute URL in `qa.mjs`, `critique.mjs --review-template` and `critique.mjs`. Each entry, path, query and fragment gets distinct screenshots, history and review. QA and critique must agree on the full URL. A port change replaces the same route record after both commands rerun. Do not put secrets in test URLs.
+
+By default each changed component needs its own entry. To test several views of one entry or components shared across pages, put an array like this in `taste-choice/routes.json`. Paths are relative to the working directory. Run both commands for each declared entry/URL pair.
+
+```json
+[
+  {"entry":"src/Home.tsx","url":"http://localhost:5173/","components":["src/Nav.tsx"]},
+  {"entry":"src/Search.tsx","url":"http://localhost:5173/search","components":["src/Nav.tsx"]}
+]
+```
+
+A change to Nav requires both rows. Without assignments, all recorded variants of that entry must agree; unlisted routes cannot be discovered automatically. The map describes what you actually rendered, not a dependency scanner. A file change invalidates the package digest, including JS, TS, MJS, CJS, MTS, CTS, supported component and CSS files (test, spec, stories, hidden and build trees excluded). This can require extra runs on unrelated edits. Assets, remote data and files outside the package need a manual rerun. Regenerate old project-wide records after upgrading.

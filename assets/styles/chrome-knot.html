@@ -31,6 +31,10 @@ button[aria-pressed=true]{background:var(--chrome-ink);color:#ffdfed;border-colo
  aside{position:static;justify-self:start;margin-left:6vw}aside strong{font-size:9vw}.star{width:21vw;bottom:7%}
  footer{flex-direction:column;align-items:start;gap:12px}button{padding-inline:18px}nav{width:100%}button{flex:1}
 }
+@media(prefers-reduced-motion:no-preference){
+ button{transition:scale .21s cubic-bezier(.2,1.45,.45,1),background-color .2s,color .2s}button:active{scale:.935}
+}
+.star{pointer-events:none}
 </style></head><body>
 <main>
 <header><b>FOLD® FM</b><i>Sound forms / 形状电台</i><span>数字雕塑展　2027</span></header>
@@ -106,6 +110,7 @@ function render(size){
   }
   ctx.putImageData(image,0,0);
   surface.setAttribute('aria-valuenow',Math.round(rotation)%360);
+  document.querySelector('.star').style.rotate=rotation+'deg';
 }
 function turn(value){
   rotation=((value%360)+360)%360;
@@ -117,19 +122,24 @@ function glide(value){
   goal=value;
   cancelAnimationFrame(easing);easing=0;
   if(still.matches)return turn(value);
+  // Cross the seam by the short arc instead of spinning a full turn at 0°.
   const from=rotation,start=performance.now();
+  const delta=((value-from)%360+540)%360-180;
   easing=requestAnimationFrame(function step(now){
     const p=Math.min(1,Math.max(0,now-start)/180);
     easing=p<1?requestAnimationFrame(step):0;
-    turn(from+(value-from)*(1-(1-p)**3));
+    turn(from+delta*(1-(1-p)**3));
   });
 }
 surface.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
   cancelAnimationFrame(easing);easing=0;
-  drag={start:e.clientX,angle:rotation};
+  drag={start:e.clientX,angle:rotation,id:e.pointerId};
   surface.setPointerCapture(e.pointerId);
 };
-surface.onpointermove=e=>{if(drag)turn(drag.angle+(e.clientX-drag.start)*270/surface.clientWidth)};
+surface.onpointermove=e=>{if(drag?.id===e.pointerId)turn(drag.angle+(e.clientX-drag.start)*270/surface.clientWidth)};
+surface.onpointercancel=e=>{if(drag?.id===e.pointerId)turn(drag.angle)};
+still.addEventListener('change',()=>{if(easing)glide(goal)});
 surface.onlostpointercapture=()=>{drag=null;goal=rotation;turn(rotation)};
 surface.onkeydown=e=>{
   const angles={ArrowRight:goal+10,ArrowLeft:goal-10,ArrowUp:goal+10,ArrowDown:goal-10,Home:0,End:359};
@@ -137,7 +147,12 @@ surface.onkeydown=e=>{
 };
 const buttons=document.querySelectorAll('button');
 buttons.forEach((button,index)=>button.onclick=()=>{
+  if(metal===index)return;
   metal=index;
+  if(!still.matches){
+    surface.getAnimations().forEach(a=>a.cancel());
+    surface.animate([{filter:'brightness(1.23)'},{filter:'brightness(1)'}],{duration:320,easing:'ease-out'});
+  }
   buttons.forEach(b=>b.setAttribute('aria-pressed',b===button));
   document.querySelector('#caption').textContent='三叶结　/　'+button.textContent;
   turn(rotation);

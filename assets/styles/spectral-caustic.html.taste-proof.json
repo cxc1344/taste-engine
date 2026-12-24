@@ -1,0 +1,14 @@
+{
+  "label": "切换为双翼光路",
+  "action": {
+    "type": "press",
+    "selector": "button:nth-child(2)",
+    "key": "Enter"
+  },
+  "before": "Orbit / 环流",
+  "expect": {
+    "selector": "#pattern",
+    "state": "text",
+    "value": "Wings / 蝶变"
+  }
+}

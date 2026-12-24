@@ -36,3 +36,13 @@ Read the chosen style's `style_spec.finish` from `deal.mjs --style <id>`. Use th
 Use `node scripts/deal.mjs --check` to verify the data and token pairs. Use `node scripts/style-check.mjs --self` to verify positive matches, cross-style separation and six-axis distance. Source pattern matches are evidence to inspect. A visually unrelated page can still match a pattern.
 
 Use `node scripts/qa.mjs page.html` for 360×800, 390×844, 768×1024 and 1440×900. Set `TASTE_CHROMIUM` to a locally installed browser executable when needed. Use a recent Playwright with locator ariaSnapshot. Local pages run offline by default. Check the screenshots, address errors and investigate warnings. The probe for missing accessible names, layout metrics and CSS animations covers a subset of accessibility. Run the [declared interaction proof](20-interaction-proof.md) where applicable and report any unverified behavior. For visual judgment beyond the machine checks, use [art-direction review](21-art-direction-review.md). Then pass the Taste Gate: `node scripts/critique.mjs page.html` plus the written review (see [22 · Taste Forge](22-taste-forge.md)). After a fix, run QA and critique again on the edited page.
+
+## Material and control checks in 5.7
+
+- Spectral caustic. Compare the narrow and wide envelopes at both slider endpoints. Overlap should add light while keeping individual paths legible. Interrupt one winding change with another, then check the last selected mode.
+- Pleat theatre. Unfold completely and inspect the registration of printed rings across adjacent faces. Close halfway, check alternating valley shadows, then reverse without jumping.
+- Liquid glass. Tap three times quickly. The moving selection should stop on the last choice. Cancel a loupe drag and check its original position.
+- Chrome knot. Approach 0 degrees from either side and step once. No full extra turn. A material change cannot reset orientation.
+- Celadon. Change glaze before the previous transition finishes. The bottle silhouette and cracks stay fixed.
+- Contour trail. Drag on the elevation profile, cancel by scrolling and confirm the old distance returns. Use Home and End to check both paths.
+- Abyssal bloom. Check the slider fill, value and intensity together with keyboard input. Drift must stop with reduced motion.

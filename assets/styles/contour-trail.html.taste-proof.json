@@ -1,0 +1,15 @@
+{
+  "label": "键盘回到起点",
+  "action": {
+    "type": "press",
+    "selector": "#distance",
+    "key": "Home"
+  },
+  "before": "46",
+  "expect": {
+    "selector": "#distance",
+    "state": "attribute",
+    "value": "0",
+    "name": "aria-valuenow"
+  }
+}

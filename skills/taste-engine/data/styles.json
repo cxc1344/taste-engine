@@ -1,6 +1,6 @@
 {
- "version": "5.6.0",
- "count": 36,
+ "version": "5.7.0",
+ "count": 38,
  "styles": [
   {
    "id": "broadsheet-gazette",
@@ -2668,6 +2668,161 @@
     "composition": "勘测地块占首屏六成以上；超大产出数字与正文形成 8× 以上的尺度跳跃；控件就是地块上的模块位，读数与带型切换贴在产出数字旁边",
     "material": "每块面板都是 CNC 切角（clip-path，倒角 10–14px）、哑光米白配 1px 接缝与亮边；警示黄黑只出现在当前瓶颈；所有数字由模块额定值与带型按比例算出，物料间距 = 带速 ÷ 吞吐量；地块底图按尺寸缓存",
     "proof": "点「传送带 I 型 → II 型」，产出数字从 10 变 15，瓶颈从 A 段移到钻机；换模块位里的模块后各段速率与物料间距随之改变；暂停或减弱动效时物料静止、数值照常更新"
+   }
+  },
+  {
+   "id": "spectral-caustic",
+   "archetype": "spectral-caustic",
+   "name": "光谱回环",
+   "en": "Spectral Caustic",
+   "category": "光学",
+   "polarity": "dark",
+   "bg": "#070811",
+   "surface": "#17192A",
+   "surfaceInk": "#F9F8F4",
+   "ink": "#F9F8F4",
+   "muted": "#C0C2D2",
+   "accent": "#B9FFDA",
+   "border": "#414255",
+   "radius": "0px",
+   "displayFont": "Instrument Serif, Noto Serif SC, serif",
+   "bodyFont": "DM Mono, Noto Sans SC, monospace",
+   "navTopology": "光路切换与当前形态名共用一条底线",
+   "heroAnatomy": "细衬线标题在光束负空间中，读数和调节器放在一起",
+   "gridGrammar": "用轨迹包络的空白来放读数，光丝不能穿字。掌握两种最宽的形态再落版",
+   "motion": "相位跟手，换形态从当前曲线重定向；停止输入后细分采样，减弱动效直接定形",
+   "artType": "窄衬线大字配等宽读数",
+   "vibe": "暗室里密集光线的明暗变化",
+   "world": "可调的光轨实验装置",
+   "material": "大量细线叠加亮度，焦点由轨迹密度产生。亮处保持纤维层次，收手时提高采样",
+   "set_piece": "拖动相位改变光丝扭转，三条光路在同一参数空间形变",
+   "voice": "用动作和观测结果说话",
+   "fingerprint": {
+    "polarity": "dark",
+    "composition": "orbit-negative-space",
+    "type": "condensed-optical",
+    "motion": "phase-retarget",
+    "material": "luminous-strands",
+    "palette": "prismatic-black"
+   },
+   "signatures": [
+    {
+     "id": "strands",
+     "label": "曲线路径细分",
+     "test": "lineTo\\(|bezierCurveTo\\("
+    },
+    {
+     "id": "sum",
+     "label": "发光叠加",
+     "test": "globalCompositeOperation\\s*=\\s*[\"\\x27]lighter"
+    },
+    {
+     "id": "angle",
+     "label": "角度调制",
+     "test": "\\b(sin|cos)\\([^)]*(wave|beat|phase)|\\b(phase|wave|beat)\\s*=[^;]*(sin|cos|tau|\\+a)"
+    },
+    {
+     "id": "control",
+     "label": "可连续操控",
+     "test": "pointermove|type=\"range\""
+    },
+    {
+     "id": "hue",
+     "label": "沿光束计算光谱色",
+     "test": "hsla?\\([\\s\\S]{0,60}(hue|phase|theta)|\\bhue\\s*=.{0,80}(cos|sin)\\("
+    }
+   ],
+   "never": [
+    "彩色渐变标题",
+    "模糊光球",
+    "光线遮挡文字",
+    "常驻粒子动画"
+   ],
+   "mobile": "手机上把主光路放到标题和滑块之间，手指横拖调相位，纵向滚动仍可用",
+   "specimen": "assets/styles/spectral-caustic.html",
+   "energy": "loud",
+   "best_for": "光学装置、数字艺术节、算法可视化、创意工具",
+   "avoid_for": "长文、表单、密集报表",
+   "mood": "暗室中的细丝在交汇处突然发亮",
+   "finish": {
+    "composition": "用轨迹包络的空白来放读数，光丝不能穿字。掌握两种最宽的形态再落版",
+    "material": "大量细线叠加亮度，焦点由轨迹密度产生。亮处保持纤维层次，收手时提高采样",
+    "proof": "用方向键改变相位，切至蝶变再立即切星芒，检查标题、曲线和选中态都到最后一次选择"
+   }
+  },
+  {
+   "id": "pleat-theatre",
+   "archetype": "pleat-theatre",
+   "name": "折日纸构",
+   "en": "Pleat Theatre",
+   "category": "纸构",
+   "polarity": "light",
+   "bg": "#EDE7D9",
+   "surface": "#F9DFAF",
+   "surfaceInk": "#281D18",
+   "ink": "#281D18",
+   "muted": "#604535",
+   "accent": "#D43314",
+   "border": "#936C50",
+   "radius": "0px",
+   "displayFont": "Space Grotesk, Noto Sans SC, sans-serif",
+   "bodyFont": "Space Grotesk, Noto Sans SC, sans-serif",
+   "navTopology": "角落署名，下沿只放角度和一个开合操作",
+   "heroAnatomy": "标题和度数在对角，中间留给折纸投影",
+   "gridGrammar": "围绕铰点和扇缘布置文字，扇面全开时左右各留一条纸边；角度与操控轴共线",
+   "motion": "折角沿余弦轨道开合，可随时反向或接管；折面明暗服从角度",
+   "artType": "紧凑几何字、等宽数字和中文题签",
+   "vibe": "纸面日出与硬折痕",
+   "world": "包豪斯纸艺展的活动海报",
+   "material": "用相邻折面逆向明暗与投影重建纸厚，图案在展开的同一纸面绘制，映射回每块三角面",
+   "set_piece": "沿扇骨开合印刷图形，让分散的色环在完全展开时接成圆",
+   "voice": "短题签与确切角度",
+   "fingerprint": {
+    "polarity": "light",
+    "composition": "radial-hinge",
+    "type": "offset-grotesk",
+    "motion": "concertina-unfold",
+    "material": "pleated-stock",
+    "palette": "vermilion-sand"
+   },
+   "signatures": [
+    {
+     "id": "face",
+     "label": "分面裁切",
+     "test": "\\.clip\\("
+    },
+    {
+     "id": "print",
+     "label": "平面印刷投影",
+     "test": "\\.transform\\("
+    },
+    {
+     "id": "hinge",
+     "label": "铰点三角投影",
+     "test": "(panels|folds|creases)\\s*=\\s*\\d+"
+    },
+    {
+     "id": "crease",
+     "label": "折缝方向明暗",
+     "test": "createLinearGradient"
+    }
+   ],
+   "never": [
+    "用横向压缩假装折叠",
+    "各面独立重置图案",
+    "黑底霓虹",
+    "厚重圆角卡片"
+   ],
+   "mobile": "手机把题签让到顶端两角，扇面放在中间，角度和整行滑杆留在拇指附近",
+   "specimen": "assets/styles/pleat-theatre.html",
+   "energy": "loud",
+   "best_for": "纸艺展览、印刷工作室、材料教育、装帧",
+   "avoid_for": "复杂导航、后台表格、长列表",
+   "mood": "同一张纸上，图案随着折缝消失和重现",
+   "finish": {
+    "composition": "围绕铰点和扇缘布置文字，扇面全开时左右各留一条纸边；角度与操控轴共线",
+    "material": "用相邻折面逆向明暗与投影重建纸厚，图案在展开的同一纸面绘制，映射回每块三角面",
+    "proof": "展开到 180° 观察印刷曲线接缝，开合途中反向点击；降动效直达终点"
    }
   }
  ]

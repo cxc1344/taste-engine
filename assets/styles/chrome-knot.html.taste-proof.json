@@ -1,0 +1,14 @@
+{
+  "label": "切换为玫瑰金",
+  "action": {
+    "type": "click",
+    "selector": "button:nth-child(2)"
+  },
+  "before": "false",
+  "expect": {
+    "selector": "button:nth-child(2)",
+    "state": "attribute",
+    "value": "true",
+    "name": "aria-pressed"
+  }
+}

@@ -60,9 +60,9 @@ function hatch(ctx, w, h, tone, o = {}) {
 /** Critically-damped-ish spring toward a target; interruptible (call .to() any time). onStep(value, velocity). */
 function spring(value, onStep, { stiffness = 180, damping = 22, mass = 1 } = {}) {
   let x = value, v = 0, target = value, raf = 0, last = 0;
-  const tick = (t) => { const dt = Math.min(.032, (t - last) / 1000 || .016); last = t; const f = -stiffness * (x - target) - damping * v; v += f / mass * dt; x += v * dt; onStep(x, v);
+  const tick = (t) => { if (reduced()) { x = target; v = raf = 0; onStep(x, 0); return; } const dt = Math.min(.032, (t - last) / 1000 || .016); last = t; const f = -stiffness * (x - target) - damping * v; v += f / mass * dt; x += v * dt; onStep(x, v);
     if (Math.abs(v) < .01 && Math.abs(x - target) < .001) { x = target; v = 0; onStep(x, 0); raf = 0; return; } raf = requestAnimationFrame(tick); };
-  return { to(t) { target = t; if (reduced()) { x = t; v = 0; onStep(x, 0); return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }, get value() { return x; }, kick(dv) { v += dv; this.to(target); } };
+  return { to(t) { target = t; if (reduced()) { cancelAnimationFrame(raf); raf = 0; x = t; v = 0; onStep(x, 0); return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }, get value() { return x; }, kick(dv) { v += dv; this.to(target); } };
 }
 
 /** Inject SVG filters once: #ck-ink-bleed (wet ink spreading into fibre), #ck-rough (torn/deckled edge), #ck-emboss. */
@@ -92,5 +92,91 @@ function gearPath(teeth, r, depth = r * .12, hole = r * .2) {
   return `M${p.join('L')}Z M${hole},0 A${hole},${hole} 0 1,0 ${-hole},0 A${hole},${hole} 0 1,0 ${hole},0Z`;
 }
 
-global.CraftKit = { clamp, lerp, smooth, reduced, onReducedChange, fitCanvas, whenVisible, rng, noise2, fbm, hatch, spring, injectFilters, tornEdge, gearPath };
+/** Abort a pending motion without losing the current value. Use for any scalar
+ * (light, angle, overlay opacity). Values are logical state, not pixels. */
+function glide(value, paint, {duration=260, ease=t=>1-(1-t)**3}={}) {
+  let id=0, target=value, dead=false;
+  const stop=()=>{cancelAnimationFrame(id);id=0};
+  const jump=next=>{
+    if(dead)return;
+    stop();target=value=next;paint(next);
+  };
+  function to(next) {
+    if(dead)return;
+    if(reduced() || duration<=0 || next===value)return jump(next);
+    stop();target=next;
+    const from=value, start=performance.now();
+    function frame(t) {
+      const p=clamp((t-start)/duration,0,1);
+      if(p===1 || reduced())return jump(next);
+      id=requestAnimationFrame(frame);value=lerp(from,next,ease(p));paint(value);
+    }
+    id=requestAnimationFrame(frame);
+  }
+  const changed=()=>{if(reduced() && id)jump(target)};
+  mq.addEventListener('change',changed);
+  return {to,jump,get value(){return value},destroy(){dead=true;stop();mq.removeEventListener?.('change',changed)}};
+}
+
+/** Direct manipulation for a horizontal surface with a native range equivalent.
+ * No synthetic change on cancellation. Returns a disposer for component unmount. */
+function scrub(surface, range, {sensitivity=1}={}) {
+  let drag=null;
+  const life=new AbortController(), signal=life.signal;
+  const old=surface.style.touchAction;
+  surface.style.touchAction='pan-y pinch-zoom';
+  const set=v=>{
+    const prev=range.value;
+    range.value=String(v); // Native min/max/step sanitization.
+    if(prev!==range.value)range.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  function finish(commit){
+    if(!drag)return;
+    const {id,initial}=drag;drag=null;
+    if(surface.hasPointerCapture(id))surface.releasePointerCapture(id);
+    if(!commit)set(initial);
+    else if(range.valueAsNumber!==initial)range.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  surface.addEventListener('pointerdown',e=>{
+    if(drag || !e.isPrimary || e.button!==0 || range.disabled)return;
+    surface.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,initial:range.valueAsNumber,
+      scale:((Number(range.max||100)-Number(range.min||0))*sensitivity)/Math.max(1,surface.clientWidth)};
+  },{signal});
+  surface.addEventListener('pointermove',e=>{
+    if(drag?.id===e.pointerId)set(drag.initial+(e.clientX-drag.x)*drag.scale);
+  },{signal});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(type,e=>{
+    if(drag?.id===e.pointerId)finish(type==='pointerup');
+  },{signal});
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')finish(false)},{signal});
+  window.addEventListener('blur',()=>finish(false),{signal});
+  return ()=>{life.abort();finish(false);surface.style.touchAction=old};
+}
+
+/** Preserve perceived position while the DOM commits a reorder immediately.
+ * Only transform wrappers that have no transform of their own. */
+function reorder(nodes, commit, duration=240) {
+  const items=Array.from(nodes);
+  const before=items.map(el=>el.getBoundingClientRect());
+  items.forEach(el=>moving.get(el)?.cancel());
+  commit();
+  if(reduced())return ()=>{};
+  const after=items.map(el=>el.getBoundingClientRect());
+  const running=[];
+  items.forEach((el,i)=>{
+    const dx=before[i].left-after[i].left, dy=before[i].top-after[i].top;
+    if(!el.isConnected || !(dx||dy) || !el.animate)return;
+    const a=el.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],
+      {duration,easing:'cubic-bezier(.18,.8,.26,1)'});
+    moving.set(el,a);running.push(a);
+  });
+  function cancel(){running.forEach(a=>a.cancel())}
+  mq.addEventListener('change',cancel);
+  Promise.allSettled(running.map(a=>a.finished)).then(()=>mq.removeEventListener?.('change',cancel));
+  return cancel;
+}
+const moving=new WeakMap();
+
+global.CraftKit = { glide, scrub, reorder, clamp, lerp, smooth, reduced, onReducedChange, fitCanvas, whenVisible, rng, noise2, fbm, hatch, spring, injectFilters, tornEdge, gearPath };
 })(typeof window !== 'undefined' ? window : globalThis);

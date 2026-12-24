@@ -1,29 +1,23 @@
-# 02 · Big-Tech Web Layout Blueprints
+# 从九个官网学信息编排 · Layout decisions
 
-Never invent chaotic ad-hoc layouts. Pick **ONE** layout grammar that matches the product's actual category, and enforce its structural discipline across the entire site.
+2026-12-24 查阅下列官网的公开页面。第二列记录可核对的内容组织方式。后面两列是给新项目的设计建议，包含推导的手机策略，并非官网 CSS、实测尺寸或品牌规范。先找到读者此刻要做的事，再查表。只借一种有用的关系。
 
-## Archetype Matrix
+| 读者的问题与来源 | 观察到的组织方式 | 如何迁移到别的题材 | 手机端保留什么 · 何时不用 |
+| --- | --- | --- | --- |
+| 哪个适合我 · [Apple MacBook Pro](https://www.apple.com/macbook-pro/) | 型号分开介绍，显示屏、亮度、重量等项目按相近次序重复 | 比较两款相机时把相同单位的焦距、重量、续航放在同一行，差异旁放例图；购买入口靠近型号 | 只比较两列，滚动时保留型号。单一产品无须造对手 |
+| 这项能力怎么算 · [Stripe](https://stripe.com/) | 计费能力附近出现用量、单价和周期的例子 | 给云存储用户一条可调容量刻度，让价格与费用组成同屏变化。把限定条件跟在金额后 | 先读结果后调参数，单位紧邻数字。缺真实计费规则时改用明确标注的示例 |
+| 我怎样完成工作 · [Linear](https://linear.app/) | 产品描述后进入有成员、状态和上下文的具体项目 | 审稿工具用一条修改意见串起原文、修订、确认；前后状态沿同一基线变化 | 把多栏收成选段和一条处理动作，保留原文位置。纯展览不必塞工作台 |
+| 新手和常客怎么走 · [Microsoft Excel](https://www.microsoft.com/en-us/microsoft-365/excel) | 直接打开、看方案以及分节导航形成不同入口 | 语言练习站把继续上次练习放在首位，新人可选等级，课程说明用锚点到达 | 回访动作在内容前，目录可折叠。只有一屏时删目录 |
+| 作品怎么做出来 · [Adobe Photoshop](https://www.adobe.com/products/photoshop.html) | 按合成、修图、选区等具体制作动作解释能力 | 照片修复页展示同一区域修前与修后，同一裁切、比例和光线，拖动分界看差别 | 提供前后切换按钮。没有成对素材时展示单次操作的步骤 |
+| 谁在使用 · [Figma Design](https://www.figma.com/design/) | 产品、用途、角色是不同的检索入口，正文从设计画布出发 | 剧场排演页面按演员、灯光师的任务显示同一幕的不同说明，保留幕次与时间 | 切角色不重置选中的一幕。角色任务相同时合并入口 |
+| 我已经知道要做什么 · [Vercel](https://vercel.com/) | 直接部署入口在前，后续内容按构建、交付、托管展开 | 文件转换站先放可用的文件选择器，紧跟输入限制，再给处理示例与批量用法 | 拖放要有点按替代。不可逆或付费操作先展示后果 |
+| 能快多少 · [Raycast](https://www.raycast.com/) | 键盘操作和可完成具体任务的扩展一起出现 | 让读者输入一个查询，展示一条真实结果与可撤销动作；键位提示紧贴动作 | 触屏用可点动作代替悬停提示。不可用的快捷键不展示 |
+| 我想深入读 · [Anthropic](https://www.anthropic.com/) | 机构主张、重点发布与研究和政策等长期入口共存 | 博物馆用一件新展品开篇，旁边给年代与出处；馆藏按主题或年代持续浏览 | 标题和来源同组，长文跟随自然段落。已有检索词的人优先看到搜索结果 |
 
-| Archetype | Best For | Canvas & Surface | Grid & Rhythm | Signature Structural Move |
-| :--- | :--- | :--- | :--- | :--- |
-| **1. Anthropic / Claude Editorial** | AI tools, writing, research, knowledge products | Warm paper `#F7F5F0` + deep ink `#181816` + 1 terracotta/sage accent | 12-col asymmetric editorial grid; generous `100–140px` section cadence; `62ch` prose measure | Asymmetric split hero (headline + live interactive prompt/canvas on right), crisp `1px` rules instead of heavy cards |
-| **2. Apple Product Stage** | Consumer hardware, flagship apps, spatial/visual products | Pure light `#FBFBFD` or deep obsidian `#000000` stage; high-contrast product isolation | Full-bleed viewport chapters (`1 section ≈ 1 screen`); modular Bento spec grid with `24–28px` concentric radii | Oversized product visual anchors the fold; scroll-linked reveal chapters; Liquid Glass strictly on floating controls |
-| **3. Linear Precision Dark** | Developer tools, issue trackers, technical SaaS | Near-black `#0A0B0D` + subtle radial top spotlight (`rgba(255,255,255,0.04)`) + `#141518` surfaces | Ultra-crisp `1px` hairline structural grid (`rgba(255,255,255,0.08)`), compact keyboard-first density | Real product UI frame tilted or framed cleanly with live keyboard shortcuts (`⌘K`), zero marketing fluff |
-| **4. Vercel Swiss Grid** | Infrastructure, frameworks, design systems, CLIs | Crisp `#FAFAFA` / `#000000` monochrome with surgical accent dots | Exposed architectural grid lines (full-bleed vertical & horizontal `1px` hairlines dividing cells), strict geometric alignment | Edge-to-edge modular cells with zero gutter slop; interactive terminal/code blocks right inside the grid |
-| **5. Stripe Modular Flow** | Fintech, APIs, developer platforms, payments | Clean white `#FFFFFF` alternating with cool slate `#F6F9FC` bands | Strict 12-col container (`max-width: 1080–1200px`), equal left/right edges, 2-column narrative + live interactive code/widget | Interactive live widget (real state changes, not static mockups) paired with concise left-aligned engineering copy |
-| **6. Raycast / Craft Dense Utility** | Power-user desktop apps, productivity hubs, local-first tools | Smoked graphite `#111214` with subtle inner top-edge highlights (`inset 0 1px 0 rgba(255,255,255,0.08)`) | Compact command-palette-inspired cards, high signal-to-noise ratio, crisp `12px` mono shortcut keycaps | Live interactive command bar or instant interactive playground above the fold |
+## 排版试验
 
-## Non-Negotiable Layout Rules (All Archetypes)
-1. **Equal Outer Edges**: The navbar, hero content, feature grids, and footer share the exact same outer horizontal alignment rails (`max-width` + symmetric padding).
-2. **One Section Per Viewport**: On `1440×900`, the hero stands cleanly on screen 1 without the next section's heading awkwardly peeking in; each major section owns its vertical rhythm cleanly.
-3. **Asymmetry Over Generic 3-Column Symmetry**: Prefer `7:5` splits, `2fr 1fr` Bento grids, or numbered editorial rows over repeating 3 identical centered icon cards.
-4. **Concentric Border Radii**: Whenever a rounded element sits inside a rounded container with padding `P`, enforce `R_outer = R_inner + P` (e.g., `12px` inner card + `8px` padding → `20px` outer shell).
-5. **Optical Typography Scale**:
-   - Display Hero: `clamp(2.5rem, 5vw, 4.5rem)`, `line-height: 1.04`, `letter-spacing: -0.035em`.
-   - Section H2: `clamp(1.75rem, 3vw, 2.75rem)`, `line-height: 1.12`, `letter-spacing: -0.025em`.
-   - Body: `15px–17px`, `line-height: 1.6`, max width `58–68ch`.
-   - Metadata / Kicker / Numbers: `12px–13px` monospace with `font-variant-numeric: tabular-nums`.
-
-6. **Mobile CSS Grid Anti-Clipping Law (`min-width: 0`)**: Every direct child of a CSS Grid container (`grid > *`) MUST set `min-width: 0; max-width: 100%`, and inline `<code>` / CLI boxes must wrap or scroll internally so long commands never blow out mobile viewports past `100vw`.
-
-7. **Strict Information Architecture & Multi-Product Separation (分类明确铁律)**: Never dump two or more distinct products, tools, or unrelated modules into one endless vertical landing scroll. For personal studios or multi-product sites, build a clean **Overview Directory** + **dedicated per-product views/pages** connected by a persistent top-bar category switcher, URL hash/route deep links (`#overview`, `#product-a`, `#product-b`), and smooth View Transitions so each page carries one crisp, focused narrative.
+- **同一页做两次内容排序。** 例如阅览室可以先列背阴桌号，也可以先让人看窗影。要赶时间就把当前答案提前，要理解成因就把变化放大。不要只换颜色。
+- **用关系确定对齐。** 价格和货币靠在一起，小数点对齐；说明沿例图边缘；多个相同指标沿共享列线。先试正文 16px、中文 30 至 36 字或拉丁文约 60ch 一行，再用最长真实段落修正。标题按语义断行，检查数字和单位、孤字、标点挤压。
+- **留白表达分组。** 同一个结果与操作之间的间距要小于两组无关信息之间的距离。把大区块高度交给内容；当展示对象或演示过程需要舞台时才占满一屏。网格子项使用 min-width:0，长命令在局部换行或滚动。
+- **换屏时保持问题和答案相邻。** 若缩成单列后必须来回滚动才能比较，改成共用刻度、切换视图或固定对应列名。多产品站按是否共享决策划分路由。切页保留返回位置和当前选择。
+- **关闭装饰再复查。** 去掉品牌名、单独的质感图层和出场动画，读者是否仍知道该看什么、能做什么、结果怎样变化？若只剩通用导航和等宽卡片，回到内容重排。

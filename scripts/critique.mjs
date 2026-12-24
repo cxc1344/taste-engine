@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Taste Engine v5.6 — Taste Gate (`critique.mjs`)
+ * Taste Engine v5.7 — Taste Gate (`critique.mjs`)
  *
  * Renders a page in real Chromium at 390×844 and 1440×900 and MEASURES art direction instead of asking for it.
  * A page passes only when ALL of these hold:
@@ -21,17 +21,17 @@
  *   2. the craft score (0–100: type contrast, size count, families, palette, text contrast, density, alignment,
  *      set-piece share, AI tells, boldness) ≥ threshold (default 72, TASTE_CRITIQUE_MIN to raise; never lower than 72)
  *   3. an art-director review `<page>.taste-review.md` exists, is filled, cites this run's screenshots and answers
- *      "Would a template builder have produced this?" with No + a reason.  `--review-template` writes the skeleton.
+ *      "Subject swap" with a specific counterexample.  `--review-template` writes the skeleton.
  *
  * On pass it stamps taste-qa/critique.json {sha of page, sha of review}. slop-check (CLI and Stop hook) refuses any
  * page whose stamp is missing, failing or stale. There is no skip flag.
  * Iteration cap: 4 failing runs in a row on one page → exit 4 (stop and report). A run where only the review is missing does
- * not count, and a pass resets the count. A page built for a forged (invented) world that fails twice is switched automatically to its nearest catalog world (see forge.mjs --fallback) and the reply must say so.
+ * not count, and a pass resets the count. Two failures on a forged world trigger advice without replacing the chosen world.
  *
  *   node critique.mjs <page.html> [--json] [--out taste-qa] [--threshold 80]
  *   node critique.mjs <page.html> --review-template      write <page>.taste-review.md to fill in
  *   node critique.mjs src/app/page.tsx --url http://localhost:3000/     framework page: measure the running dev server; the stamp
- *                                                        covers every UI source file of that project until one is edited
+ *                                                        covers this entry and route; package source changes invalidate it
  *   node critique.mjs --calibrate a.html b.html …         score several pages, no stamp, no review needed
  */
 import fs from 'node:fs';
@@ -40,7 +40,8 @@ import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ensure, launchChromium } from './ensure-browser.mjs';
 import { missingFor, isCJK } from './glyphs.mjs';
-import { FRAMEWORK_EXT, parseUrl, sourceState, sourceText, targetName, coveringStamp } from './targets.mjs';
+import { study } from './lens.mjs';
+import { FRAMEWORK_EXT, parseUrl, sourceState, sourceText, targetName, coveringStamp, routeKey } from './targets.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -53,21 +54,21 @@ const threshold = Math.max(FLOOR_MIN, Number(val('--threshold', process.env.TAST
 const outDir = path.resolve(val('--out', 'taste-qa'));
 let pageUrl = null;
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
-export const reviewPath = (page) => path.resolve(page) + '.taste-review.md';
-export const REVIEW_SECTIONS = ['Squint test', 'Hierarchy', 'Signature moment', 'Detail at 2x', 'Unreasonable decision', 'Would a template builder have produced this?', 'Iterations'];
+export const reviewPath = (page, url = null) => path.resolve(page) + (url ? '.' + targetName(page, url) : '') + '.taste-review.md';
+export const REVIEW_SECTIONS = ['Squint test', 'Hierarchy', 'Signature moment', 'Detail at 2x', 'Unreasonable decision', 'Subject swap', 'Iterations'];
 
 /* ───────── review file ───────── */
 export function reviewTemplate(page, url = null) {
   const b = targetName(page, url);
-  return `# Art-director review — ${path.basename(page)}\n\nOpen the screenshots this run wrote (taste-qa/critique-${b}-390x844.png, taste-qa/critique-${b}-1440x900.png, taste-qa/critique-${b}-detail@2x.png) and answer each section in your own words. Replace every TODO. Cite at least one screenshot file name.\n\n` +
+  return `# Art-director review — ${path.basename(page)}\n\nOpen taste-qa/study-${b}.png (lower row first), then open the screenshots (taste-qa/critique-${b}-390x844.png, taste-qa/critique-${b}-1440x900.png, taste-qa/critique-${b}-detail@2x.png) and answer each section in your own words. Replace every TODO. Cite at least one screenshot file name.\n\n` +
     REVIEW_SECTIONS.map((s) => `## ${s}\n${{
       'Squint test': 'TODO — at 25% zoom, what is seen first, second, third? Is the first thing the subject’s set piece?',
       Hierarchy: 'TODO — name the headline, the strongest evidence and the first action; is the reading order intentional on phone too?',
       'Signature moment': 'TODO — the one thing someone would screenshot, and why it only belongs to this subject.',
       'Detail at 2x': 'TODO — inspect the 2x crop: edges, hatching/texture, glyphs, hairlines; what did you fix?',
       'Unreasonable decision': 'TODO — the structural decision a cautious template would never make (diagonal/non-rect, content inside the set piece, odd reading order, 8×+ scale break, mechanism as interface).',
-      'Would a template builder have produced this?': 'TODO — answer "No — because …" (a "Yes" fails the gate; go back and break the template).',
-      Iterations: 'TODO — iteration 1: what was weakest, what you changed; iteration 2: …',
+      'Subject swap': 'TODO — name an unrelated subject and the exact relationship that would break if you substituted it. Revise interchangeable work.',
+      Iterations: 'TODO — weakest viewport, competing layout, what you removed or moved, and what improved or got worse in the next screenshot.',
     }[s]}\n`).join('\n');
 }
 /** Repeated characters or a couple of repeated words. A cheap filter, not proof that anybody looked. */
@@ -76,9 +77,9 @@ function isFiller(body) {
   const words = new Set((body.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((w) => !/[\u3400-\u9fff]/.test(w))).size;
   return cjk + words < 8;
 }
-export function checkReview(page, shotNames) {
-  const f = reviewPath(page);
-  if (!fs.existsSync(f)) return { ok: false, why: 'no art-director review — run: node critique.mjs ' + page + ' --review-template, then fill it in after looking at the screenshots' };
+export function checkReview(page, shotNames, url = null) {
+  const f = reviewPath(page, url);
+  if (!fs.existsSync(f)) return { ok: false, why: 'no art-director review — run: node critique.mjs ' + page + (url ? ' --url ' + url : '') + ' --review-template, then fill it in after looking at the screenshots' };
   const t = fs.readFileSync(f, 'utf-8');
   if (/\bTODO\b|___/.test(t)) return { ok: false, why: 'review still contains TODO placeholders', file: f };
   const parts = {};
@@ -93,9 +94,6 @@ export function checkReview(page, shotNames) {
   }
   const bodies = REVIEW_SECTIONS.map((s) => parts[s.toLowerCase()].replace(/\s+/g, ' ').toLowerCase());
   if (new Set(bodies).size !== bodies.length) return { ok: false, why: 'two review sections have the same text — answer each question separately', file: f };
-  const tb = parts['would a template builder have produced this?'];
-  if (/^\W*(yes|是|会|可能|maybe|probably|partly|somewhat)/i.test(tb)) return { ok: false, why: 'review admits a template builder could have produced this page — break the template (see references/22-taste-forge.md §Boldness) and re-run', file: f };
-  if (!/^\W*(no\b|不会|否|不|没有)/i.test(tb)) return { ok: false, why: 'answer "Would a template builder have produced this?" with "No — because …"', file: f };
   if (!shotNames.some((n) => t.includes(n))) return { ok: false, why: 'review does not cite any screenshot from this run (' + shotNames.join(', ') + ') — open them and refer to them', file: f };
   return { ok: true, file: f, sha: sha(fs.readFileSync(f)) };
 }
@@ -353,7 +351,7 @@ async function runPage(browser, file, { shots = true } = {}) {
   const offline = (p) => p.route((u) => !/^(file|data|blob|about):$/.test(u.protocol) && u.origin !== origin, (r) => r.abort());
   const out = { file: path.resolve(file), viewports: {}, floors: [], shots: [] };
   // the page plus every LOCAL stylesheet/script it links (a craft-kit page handles reduced motion in craft-kit/*)
-  let src = pageUrl ? sourceText(file) : fs.readFileSync(file, 'utf-8');
+  let src = pageUrl ? sourceText(file, pageUrl) : fs.readFileSync(file, 'utf-8');
   for (const m of src.matchAll(/<(?:link[^>]+href|script[^>]+src)=["']([^"':]+\.(?:css|js|mjs))["']/gi)) { try { src += '\n' + fs.readFileSync(path.resolve(path.dirname(file), m[1]), 'utf-8'); } catch {} }
   for (const [w, h] of [[1440, 900], [390, 844]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: w <= 480, hasTouch: w <= 480 });
@@ -440,8 +438,8 @@ async function runPage(browser, file, { shots = true } = {}) {
 
 /* ───────── stamps ───────── */
 export function stampFiles(page) { return [...new Set([path.resolve('taste-qa', 'critique.json'), path.join(path.dirname(path.resolve(page)), 'taste-qa', 'critique.json'), path.join(outDir, 'critique.json')])]; }
-export function readStamp(page) {
-  for (const f of stampFiles(page)) { try { const all = JSON.parse(fs.readFileSync(f, 'utf-8')); if (all[path.resolve(page)]) return all[path.resolve(page)]; } catch {} }
+export function readStamp(page, url = null) {
+  for (const f of stampFiles(page)) { try { const all = JSON.parse(fs.readFileSync(f, 'utf-8')); if (all[routeKey(page, url)]) return all[routeKey(page, url)]; } catch {} }
   return null;
 }
 export function readStamps() {
@@ -454,26 +452,40 @@ export function countFailures(attempts) {
   return n;
 }
 /** Returns null when a passing dev-server run covers this component's project and nothing was edited since, else the reason. */
-export function sourceGateFailure(file, stamps = readStamps()) {
-  const c = coveringStamp(file, stamps);
+export function sourceGateFailure(file, stamps = readStamps(), assignments, cache) {
+  const c = coveringStamp(file, stamps, assignments, cache);
   if (c.why) return c.why + ' — node <skill-root>/scripts/critique.mjs ' + file + ' --url http://localhost:<port>/<route>';
-  const why = c.stamps.map((s) => gateFailure(s.file));
-  return why.includes(null) ? null : why[0];
+  for (const st of c.stamps) {
+    const reason = gateFailure(st.file, st, cache);
+    if (reason) return st.url + ': ' + reason;
+    if (!st.rendered || !fs.existsSync(st.rendered)) return 'rendered page missing; re-run critique.mjs';
+  }
+  return null;
 }
 /** Returns null when the page carries a current passing Taste Gate stamp, else the reason. Used by slop-check. */
-export function gateFailure(page) {
-  const st = readStamp(page);
+export function gateFailure(page, st = readStamp(page), cache) {
   if (!st) return 'no Taste Gate run — node <skill-root>/scripts/critique.mjs ' + page;
-  if (st.sha !== sha(fs.readFileSync(page))) return 'edited after its last Taste Gate run — re-run critique.mjs';
-  if (st.sources && st.sources.sha !== sourceState(page).sha) return 'project source edited after its last Taste Gate run — re-run critique.mjs';
+  if (!fs.existsSync(page) || st.sha !== sha(fs.readFileSync(page))) return 'edited after its last Taste Gate run — re-run critique.mjs';
+  if (st.sources && st.sources.sha !== (cache?.get(st.sources.root) ?? sourceState(page).sha)) return 'project source edited after its last Taste Gate run — re-run critique.mjs';
   if (!st.pass) return 'last Taste Gate run FAILED (' + (st.reasons || []).slice(0, 3).join('; ') + ')';
-  const rv = reviewPath(page);
+  const rv = reviewPath(page, st.url);
   if (!fs.existsSync(rv) || st.reviewSha !== sha(fs.readFileSync(rv))) return 'art-director review missing or changed after the Taste Gate — re-run critique.mjs';
   if ((st.threshold || 0) < FLOOR_MIN) return 'stamp threshold below the floor';
   return null;
 }
 function writeStamp(page, rec) {
-  for (const f of stampFiles(page)) { fs.mkdirSync(path.dirname(f), { recursive: true }); let all = {}; try { all = JSON.parse(fs.readFileSync(f, 'utf-8')); } catch {} const prev = all[rec.file]; rec.attempts = [...(prev?.attempts || []), { at: rec.at, score: rec.score, pass: rec.pass, reviewOnly: rec.reviewOnly }].slice(-12); all[rec.file] = rec; fs.writeFileSync(f, JSON.stringify(all, null, 1)); }
+  const key = routeKey(rec.file, rec.url);
+  for (const f of stampFiles(page)) {
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    let all = {};
+    try { all = JSON.parse(fs.readFileSync(f, 'utf-8')); } catch {}
+    if (rec.url) delete all[rec.file]; // retire the v5.6 project-wide entry
+    const prev = all[key];
+    const attempt = { at: rec.at, score: rec.score, pass: rec.pass, reviewOnly: rec.reviewOnly };
+    rec.attempts = [...(prev?.attempts || []), attempt].slice(-12);
+    all[key] = rec;
+    fs.writeFileSync(f, JSON.stringify(all, null, 1));
+  }
   return rec;
 }
 
@@ -484,7 +496,7 @@ if (process.argv[1] && process.argv[1].endsWith('critique.mjs')) {
   if (pageUrl && targets.length !== 1) { console.error('--url measures one page: pass the one source file that renders that route'); process.exit(2); }
   if (!pageUrl && targets.some((t) => FRAMEWORK_EXT.test(t))) { console.error('critique.mjs: a component file cannot be opened directly. Start the dev server and add --url http://localhost:<port>/<route>'); process.exit(2); }
   if (has('--review-template')) {
-    const f = reviewPath(targets[0]);
+    const f = reviewPath(targets[0], pageUrl);
     if (fs.existsSync(f)) { console.error('exists: ' + f); process.exit(1); }
     fs.writeFileSync(f, reviewTemplate(targets[0], pageUrl)); console.log('wrote ' + f + ' — fill it in after LOOKING at the screenshots, then re-run critique.mjs'); process.exit(0);
   }
@@ -495,11 +507,16 @@ if (process.argv[1] && process.argv[1].endsWith('critique.mjs')) {
     if (!fs.existsSync(t)) { console.error('not found: ' + t); continue; }
     const sources = pageUrl ? sourceState(t) : undefined;
     let r; try { r = await runPage(browser, t); } catch (e) { await browser.close(); console.error('critique.mjs: could not render ' + (pageUrl || t) + ': ' + e.message.split('\n')[0]); process.exit(2); }
+    if (!has('--calibrate')) {
+      const sheet = path.join(outDir, 'study-' + targetName(t, pageUrl) + '.png');
+      await study(browser, r.shots.filter(f => !f.endsWith('detail@2x.png')), sheet);
+      r.shots.push(sheet);
+    }
     const reasons = r.floors.map((f) => 'FLOOR ' + f.id + ': ' + f.detail);
     if (r.score < threshold) reasons.push(`score ${r.score} < ${threshold}`);
     const measured = !reasons.length;
     let review = { ok: true };
-    if (!has('--calibrate')) { review = checkReview(t, r.shots.map((s) => path.basename(s))); if (!review.ok) reasons.push('REVIEW: ' + review.why); }
+    if (!has('--calibrate')) { review = checkReview(t, r.shots.map((s) => path.basename(s)), pageUrl); if (!review.ok) reasons.push('REVIEW: ' + review.why); }
     r.pass = !reasons.length; r.reviewOnly = measured && !r.pass; r.reasons = reasons; r.threshold = threshold;
     results.push(r);
     if (!has('--calibrate')) {
@@ -509,13 +526,13 @@ if (process.argv[1] && process.argv[1].endsWith('critique.mjs')) {
         try {
           const { fallbackAfterFailures } = await import('./forge.mjs');
           const fb = fallbackAfterFailures(t, r.failures);
-          if (fb) r.fallback = fb;
+          if (fb) r.advice = fb;
         } catch {}
       }
     }
   }
   await browser.close();
-  if (has('--json')) console.log(JSON.stringify(results.map((r) => ({ file: r.file, pass: r.pass, score: r.score, threshold: r.threshold, floors: r.floors, reasons: r.reasons, templateness: r.templateness, unreasonable: r.unreasonable, viewports: Object.fromEntries(Object.entries(r.viewports).map(([k, v]) => [k, { score: v.score, parts: v.parts, typeRatio: +v.metrics.typeRatio.toFixed(2), sizes: v.metrics.sizes.length, families: v.metrics.famList, palette: v.metrics.palette, quiet: +v.metrics.quiet.toFixed(2), aligned: +v.metrics.aligned.toFixed(2), setPiece: v.metrics.setPiece && { kind: v.metrics.setPiece.kind, first: +v.metrics.setPiece.first.toFixed(2), whole: +v.metrics.setPiece.whole.toFixed(2) }, tells: v.metrics.tells, templateParts: v.metrics.templateParts, lowContrast: +v.metrics.lowContrast.toFixed(3) }])), motion: r.motion, shots: r.shots, fallback: r.fallback })), null, 1));
+  if (has('--json')) console.log(JSON.stringify(results.map((r) => ({ file: r.file, pass: r.pass, score: r.score, threshold: r.threshold, floors: r.floors, reasons: r.reasons, templateness: r.templateness, unreasonable: r.unreasonable, viewports: Object.fromEntries(Object.entries(r.viewports).map(([k, v]) => [k, { score: v.score, parts: v.parts, typeRatio: +v.metrics.typeRatio.toFixed(2), sizes: v.metrics.sizes.length, families: v.metrics.famList, palette: v.metrics.palette, quiet: +v.metrics.quiet.toFixed(2), aligned: +v.metrics.aligned.toFixed(2), setPiece: v.metrics.setPiece && { kind: v.metrics.setPiece.kind, first: +v.metrics.setPiece.first.toFixed(2), whole: +v.metrics.setPiece.whole.toFixed(2) }, tells: v.metrics.tells, templateParts: v.metrics.templateParts, lowContrast: +v.metrics.lowContrast.toFixed(3) }])), motion: r.motion, shots: r.shots, advice: r.advice })), null, 1));
   else for (const r of results) {
     const d = r.viewports['1440x900'], p = r.viewports['390x844'];
     console.log(`\nTaste Gate — ${path.basename(r.file)}  ${r.pass ? 'PASS' : 'FAIL'}  score ${r.score}/100 (threshold ${r.threshold}; desktop ${d.score}, phone ${p.score})`);
@@ -525,7 +542,7 @@ if (process.argv[1] && process.argv[1].endsWith('critique.mjs')) {
     console.log('  unreasonable moves: ' + (Object.entries(r.unreasonable).map(([k, v]) => k + ' (' + (Array.isArray(v) ? v.join('; ') : v) + ')').join(' · ') || 'NONE'));
     for (const x of r.reasons) console.log('  ✗ ' + x);
     console.log('  screenshots: ' + r.shots.map((s) => path.relative(process.cwd(), s)).join(', '));
-    if (r.fallback) console.log('\n  ⇢ FORGE FALLBACK: ' + r.fallback.message);
+    if (r.advice) console.log('\n  ⇢ FORGE REVIEW: ' + r.advice.message);
     if (r.reviewOnly) console.log('\n  Measurements pass. Only the art-director review is left; this run does not count towards the limit of 4.');
     else if (!r.pass && !has('--calibrate')) console.log(r.failures >= 4 ? `\n  STOP: ${r.failures} failing Taste Gate runs in a row on this page. Do not iterate again; report the screenshots and the failing reasons to the user.` : `\n  Iterate: fix the FIRST failing reason, look at the screenshots again, re-run. (failing run ${r.failures} of max 4)`);
   }

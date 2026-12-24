@@ -21,7 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { FRAMEWORK_EXT, parseUrl, sourceState } from './targets.mjs';
+import { FRAMEWORK_EXT, parseUrl, sourceState, routeKey, targetName } from './targets.mjs';
 import { REQUIRED_VIEWPORTS, readProof, runProof } from './qa-contract.mjs';
 
 const argv = process.argv.slice(2);
@@ -64,7 +64,8 @@ if (!viewports.length || viewports.some(v => !Number.isInteger(v.w) || !Number.i
   console.error('Provide viewport sizes such as 390x844,1440x900');
   process.exit(1);
 }
-const outDir = path.resolve(opts['--out'] || './taste-qa');
+const outputRoot = path.resolve(opts['--out'] || './taste-qa');
+const outDir = served ? path.join(outputRoot, targetName(target, served)) : outputRoot;
 const settle = Number(opts['--wait'] || 1600);
 const maxSteps = Number(opts['--steps'] || 14);
 const pressKey = opts['--press'] || 'ArrowRight';
@@ -311,10 +312,11 @@ try {
     const stamp = { schema: 2, file: path.resolve(fp), sha, url: served || undefined, sources, viewports: viewports.map((v) => v.w),
       viewportSizes, reducedMotionChecked, screenshotViewports, shots: files.length > 0, errors, warnings: warns,
       proof: proof ? { file: path.resolve(proofFile), sha: proof.sha, results: proofResults } : null, at: new Date().toISOString() };
-    for (const dir of new Set([outDir, path.resolve('./taste-qa')])) {
+    for (const dir of new Set([outputRoot, path.resolve('./taste-qa')])) {
       fs.mkdirSync(dir, { recursive: true }); const sf = path.join(dir, 'qa-stamp.json'); let all = {};
       try { all = JSON.parse(fs.readFileSync(sf, 'utf-8')); } catch {}
-      all[stamp.file] = stamp; fs.writeFileSync(sf, JSON.stringify(all, null, 1));
+      if (stamp.url) delete all[stamp.file]; // migrate project-wide v5.6 record
+      all[routeKey(stamp.file, stamp.url)] = stamp; fs.writeFileSync(sf, JSON.stringify(all, null, 1));
     }
   }
   if (files.length) {
@@ -323,5 +325,5 @@ try {
     const col = (t, fs_) => `<section><h2>${t}</h2><div>${fs_.map((f) => `<img loading="lazy" src="${rel(f)}" alt="${path.basename(f)}">`).join('')}</div></section>`;
     fs.writeFileSync(path.join(outDir, 'board.html'), `<!doctype html><meta charset="utf-8"><title>QA board</title><style>body{margin:0;padding:20px;background:#111;color:#eee;font:14px system-ui}h2{font-weight:500}section>div{display:flex;gap:12px;overflow:auto;align-items:flex-start}img{height:70vh;border-radius:8px;box-shadow:0 0 0 1px #444}</style>${col('Mobile', phone)}${col('Desktop', desk)}`);
   }
-} catch {}
+} catch (e) { console.error('qa.mjs: could not write preview evidence: ' + e.message); process.exit(2); }
 process.exit(errors > 0 ? 1 : 0);

@@ -1,0 +1,14 @@
+{
+  "label": "更换釉色与说明",
+  "action": {
+    "type": "press",
+    "selector": "button:nth-of-type(2)",
+    "key": "Enter"
+  },
+  "before": "天青",
+  "expect": {
+    "selector": "h1",
+    "state": "text",
+    "value": "梅青"
+  }
+}

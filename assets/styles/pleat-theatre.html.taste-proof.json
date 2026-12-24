@@ -1,0 +1,13 @@
+{
+  "label": "扇面完全展开",
+  "action": {
+    "type": "click",
+    "selector": "button"
+  },
+  "before": "142°",
+  "expect": {
+    "selector": "output",
+    "state": "text",
+    "value": "180°"
+  }
+}

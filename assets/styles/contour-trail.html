@@ -34,6 +34,8 @@ input:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
  .map{min-height:0;height:clamp(304px,48svh,660px)}.north{top:10px;right:16px;font-size:16px}.north::after{width:16px;height:32px}
  figcaption{bottom:14px;left:14px}section{padding:14px 5vw}#elevation{height:60px}
 }
+#elevation{cursor:crosshair;touch-action:pan-y}
+@media(prefers-reduced-motion:no-preference){#elevation{transition:opacity .18s ease-out}#elevation:active{opacity:.86}}
 </style></head>
 <body><main>
 <aside>
@@ -119,6 +121,10 @@ function update(){
   ctx.lineCap='round';ctx.lineJoin='round';
   ctx.lineWidth=11;ctx.strokeStyle='#f8f3dc';ctx.stroke();
   ctx.lineWidth=6;ctx.strokeStyle='#eb4614';ctx.stroke();
+  ctx.beginPath();
+  for(const p of route.slice(0,index+1))ctx.lineTo(p.x*w,p.y*h);
+  ctx.strokeStyle='#153d32';ctx.stroke();
+  ctx.beginPath();ctx.arc(point.x*w,point.y*h,26,0,Math.PI*2);ctx.fillStyle='#ee501e42';ctx.fill();
   for(const p of [route[0],route.at(-1),point]){
     ctx.fillStyle=p===point?'#ee501e':'#132f24';
     ctx.beginPath();ctx.arc(p.x*w,p.y*h,p===point?14:8,0,6.29);ctx.fill();
@@ -131,9 +137,23 @@ function update(){
   chart.save();chart.clip();chart.fillStyle='#ff6e3d';chart.fillRect(0,0,f*cw,ch);chart.restore();
   chart.fillStyle='#fff5dc';chart.fillRect(f*cw-2,0,4,ch);
   const status=(8.6*f).toFixed(1)+' km　/　'+Math.round(point.h)+' m';
+  slider.setAttribute('aria-valuenow',slider.value);
   slider.setAttribute('aria-valuetext',status);
   document.querySelector('output').value=status;
 }
 new ResizeObserver(contours).observe(map);
 slider.addEventListener('input',update);
+// A touch scroll cancels the preview and restores the distance before contact.
+let gesture=null;
+function seek(e){
+  const box=profile.getBoundingClientRect();
+  slider.value=(e.clientX-box.left)/box.width*100;update();
+}
+profile.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  profile.setPointerCapture(e.pointerId);gesture={id:e.pointerId,from:slider.value};seek(e);
+};
+profile.onpointermove=e=>{if(gesture?.id===e.pointerId)seek(e)};
+profile.onpointercancel=e=>{if(gesture?.id===e.pointerId){slider.value=gesture.from;update()}};
+profile.onlostpointercapture=()=>{gesture=null};
 </script></body></html>

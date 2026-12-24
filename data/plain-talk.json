@@ -1,6 +1,6 @@
 {
-  "version": "5.6.0",
-  "note": "93 条中英大白话 → 高级审美 / 大厂排版 / 丝滑动效 / iOS 27 液态玻璃 / 物理交互与零素材拟音 / 响应式与炫技映射库",
+  "version": "5.7.0",
+  "note": "97 条中英大白话 → 高级审美 / 大厂排版 / 丝滑动效 / iOS 27 液态玻璃 / 物理交互与零素材拟音 / 响应式与炫技映射库",
   "entries": [
     {
       "id": "ai-slop-look",
@@ -1953,7 +1953,7 @@
         "make it less generic",
         "off-catalog style"
       ],
-      "say": "目录外的风格走 forge.mjs：从媒介的制作工艺拆出风格基因与数字默认值，继承两个最近世界的工艺（不继承版式），写三个方向、杀掉中庸和最保守的；所有页面交付前必须通过 critique.mjs 的硬底线与评审记录",
+      "say": "用 forge.mjs 提出三种不同的内容结构，比较真实任务、首屏证据、手机操作与工艺风险。保留最能帮助读者完成任务的一种，渲染后用 lens.mjs 验证。",
       "trap": "不要凭形容词发明风格；不要跳过 critique.mjs；模板化（导航条+居中主视觉+三栏卡片）直接判不通过",
       "pairs": [
         "ai-slop-look"
@@ -1996,6 +1996,89 @@
         "hero-hook"
       ],
       "load_ref": "references/17-choosing-a-style.md"
+    },
+    {
+      "id": "transfer-judgment",
+      "term": "目录外审美",
+      "en": "Design judgment",
+      "triggers": [
+        "自身审美",
+        "提高审美",
+        "别套模板",
+        "风格之外",
+        "目录外",
+        "设计判断",
+        "design judgment",
+        "without a template"
+      ],
+      "say": "先写读者要做的决定和能改变决定的事实，再画两种阅读顺序。用 lens.mjs 并排检查缩小的灰度截图，删掉不影响任务的装饰。",
+      "trap": "换掉对象名还能原封不动使用就重新构图。",
+      "pairs": [
+        "taste-forge",
+        "motion-performance"
+      ],
+      "load_ref": "references/23-design-judgment.md"
+    },
+    {
+      "id": "layout-evidence",
+      "term": "官网排版参考",
+      "en": "Layout evidence",
+      "triggers": [
+        "大厂官网",
+        "排版参考",
+        "官网排版",
+        "排版设计",
+        "layout reference"
+      ],
+      "say": "先区分比较、试用、浏览和复访任务，再借用官网中组织证据的办法，记录手机端保留的关系。",
+      "trap": "不要照搬品牌外观或给所有区块套一屏高度。",
+      "pairs": [
+        "taste-forge",
+        "motion-performance"
+      ],
+      "load_ref": "references/02-bigtech-layouts.md"
+    },
+    {
+      "id": "motion-interrupt",
+      "term": "可打断的微交互",
+      "en": "Interruptible feedback",
+      "triggers": [
+        "交互细节",
+        "交互动效",
+        "微交互",
+        "手感",
+        "连续点击",
+        "打断",
+        "动效细节",
+        "microinteraction"
+      ],
+      "say": "按下立即确认，拖动允许接管，取消恢复原值，切换途中从当前画面反向，减弱动效直接落到相同结果。",
+      "trap": "不要让上一次结束回调覆盖最后的选择。",
+      "pairs": [
+        "taste-forge",
+        "motion-performance"
+      ],
+      "load_ref": "references/24-motion-feedback.md"
+    },
+    {
+      "id": "optical-paper",
+      "term": "光谱与折纸",
+      "en": "Spectrum and folded paper",
+      "triggers": [
+        "光谱回环",
+        "光束形变",
+        "纸构",
+        "折扇",
+        "pleat theatre",
+        "spectral caustic"
+      ],
+      "say": "光谱先确定轨迹及相位规律，折纸先确定折痕、印刷坐标和铰点，检查开合极值。",
+      "trap": "不要将平面图简单横向缩放。",
+      "pairs": [
+        "taste-forge",
+        "motion-performance"
+      ],
+      "load_ref": "references/19-finish.md"
     }
   ]
 }

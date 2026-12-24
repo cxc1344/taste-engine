@@ -11,7 +11,7 @@
  *   node forge.mjs --kit <project-dir>               4 copy assets/craft-kit (grain, fibre, falloff, ink bleed, hatch,
  *                                                      glass, token scales, easing set) — assemble, don't invent
  *   node forge.mjs --fallback <slug>                 switch to the nearest catalog world mutated toward the request
- *                                                    (critique.mjs does this automatically after 2 failed gates)
+ *                                                    (manual only, never silently change a project’s choice)
  *   node forge.mjs --list | --neighbours "<request>" | --self-test
  */
 import fs from 'node:fs';
@@ -113,14 +113,21 @@ export function worksheet(request, slug) {
   const nb = neighbours(request);
   const loud = /炫技|强力|wow|showpiece|loud|bold|蒸汽朋克|punk|pop/i.test(request) || nb.some((n) => n.style.energy === 'loud');
   return {
-    schema: 'taste-forge/1', request, slug,
+    schema: 'taste-forge/2', request, slug,
+    judgment: {
+      reader: F('who is here and under what constraint?'),
+      decision: F('what will they do or understand?'),
+      evidence: F('the real fact, artifact or control that changes that decision'),
+      swap_test: F('replace the subject with an unrelated one: which relationship stops working?'),
+      subtract: F('what could be removed without losing the task?'),
+    },
     step_1_genome: {
-      _how: 'Describe how the REAL medium is MADE. Every design rule below must follow from a process fact, not an adjective.',
-      medium: F('the physical medium/object (e.g. "a Victorian clockmaker’s brass movement behind a shop window")'),
+      _how: 'Trace how the medium is made OR how the task works. For software use inputs, transformations, states and constraints. No invented physical metaphor is needed.',
+      medium: F('actual object, process or information relationship'),
       process_steps: [F('step 1 of making it'), F('step 2'), F('step 3')],
       tools: [F('tool 1'), F('tool 2')],
-      material_physics: [F('how light/ink/metal/paper behaves 1'), F('2'), F('3')],
-      era_constraints: [F('what the era/tool could NOT do 1'), F('2')],
+      material_physics: [F('material behaviour or data dependency 1'), F('2'), F('3')],
+      era_constraints: [F('constraint on the medium, interface or audience'), F('2')],
       axes: Object.fromEntries(AXES.map((a) => [a, F(a + ' token, e.g. a hyphenated noun not used by any catalog world')])),
       material_rules: [F('rule because <process fact>'), F('rule because …'), F('rule because …')],
       motion_personality: { easing: F('one of: ' + Object.keys(EASINGS).join(', ')), rule: F('when things move and when they never move, because …') },
@@ -134,9 +141,9 @@ export function worksheet(request, slug) {
       forbidden_layout: nb.flatMap((n) => [n.style.fingerprint.composition, n.style.heroAnatomy, n.style.gridGrammar]),
     },
     step_4_directions: {
-      _how: `Write 3 genuinely different directions. Each needs one UNREASONABLE structural decision (${UNREASONABLE.join(' | ')}), a subject-specific detail, daring 1–5 and craft_risk 1–5 (can you build it to specimen quality? ≤3 = yes). keep = the MOST daring direction with craft_risk ≤3; kill the median AND the safest.`,
-      directions: ['A', 'B', 'C'].map((k) => ({ key: k, name: F('name'), structure: F('reading order / skeleton in one line'), unreasonable: F(UNREASONABLE.join('|')), subject_detail: F('the detail only this subject has'), daring: 0, craft_risk: 0 })),
-      keep: F('A|B|C'), kill: [F('median key'), F('safest key')], why: F('one line'),
+      _how: `Write 3 genuinely different directions. Each needs one UNREASONABLE structural decision (${UNREASONABLE.join(' | ')}), a subject-specific detail, daring 1–5 and craft_risk 1–5 (can you build it to specimen quality? ≤3 = yes). Prefer the clearest evidence and reachable action. Explain what each alternative gives up. Use daring only to break a substantive tie.`,
+      directions: ['A', 'B', 'C'].map((k) => ({ key: k, name: F('name'), structure: F('reading order / skeleton in one line'), unreasonable: F(UNREASONABLE.join('|')), subject_detail: F('the detail only this subject has'), evidence_first: F("what appears before scrolling?"), mobile_action: F("how does the primary action survive at 360px?"), tradeoff: F("what is harder in this direction?"), daring: 0, craft_risk: 0 })),
+      keep: F('A|B|C'), kill: [F('other key'), F('other key')], why: F('why this helps the reader more than the others despite its cost'),
     },
     step_5_world: {
       name: F('display name'), concept: F('This page is ___ for ___, and its signature moment is ___.'),
@@ -149,7 +156,7 @@ export function worksheet(request, slug) {
       'node forge.mjs --record ' + slug + '  → registers the world and records the style choice',
       'node forge.mjs --kit <project-dir>  → copy craft-kit; import tokens.css + the primitives you need',
       'build the KEPT direction; set piece first; mark it data-set-piece',
-      'node qa.mjs page.html; node critique.mjs page.html; write page.html.taste-review.md; re-run critique.mjs until PASS (2 fails → automatic catalog fallback)',
+      'node qa.mjs page.html; node critique.mjs page.html; write page.html.taste-review.md; re-run critique.mjs until PASS (2 failures → revisit the evidence and simplify one mechanism)',
     ],
   };
 }
@@ -167,16 +174,36 @@ export function validate(w) {
   for (const a of AXES) if (!filled(g.axes?.[a])) P.push('genome.axes.' + a + ' is empty');
   if (!EASINGS[g.motion_personality?.easing]) P.push('motion_personality.easing must be one of ' + Object.keys(EASINGS).join(', '));
   if (!filled(g.motion_personality?.rule)) P.push('motion_personality.rule is empty');
+  const v2 = w.schema === 'taste-forge/2';
+  if (v2) {
+    const j = w.judgment || {};
+    for (const k of ['reader','decision','evidence','swap_test','subtract']) {
+      if (!filled(j[k])) P.push('judgment.' + k + ' needs a concrete observation');
+    }
+    if (j.swap_test === j.subtract) P.push('separate the subject-swap test from the removal test');
+  }
   const dirs = d.directions || [];
   if (dirs.length !== 3) P.push('step_4: exactly 3 directions');
   for (const x of dirs) {
     if (!filled(x.name) || !filled(x.structure) || !filled(x.subject_detail)) P.push(`direction ${x.key}: name/structure/subject_detail must be filled`);
     if (!UNREASONABLE.includes(x.unreasonable)) P.push(`direction ${x.key}: unreasonable must be one of ${UNREASONABLE.join(', ')}`);
-    if (!(x.daring >= 1 && x.daring <= 5) || !(x.craft_risk >= 1 && x.craft_risk <= 5)) P.push(`direction ${x.key}: daring and craft_risk are integers 1–5`);
+    if (v2) for (const k of ['evidence_first','mobile_action','tradeoff']) {
+      if (!filled(x[k])) P.push('direction ' + x.key + ': missing ' + k);
+    }
+    if (!Number.isInteger(x.daring) || !Number.isInteger(x.craft_risk) || !(x.daring >= 1 && x.daring <= 5) || !(x.craft_risk >= 1 && x.craft_risk <= 5)) P.push(`direction ${x.key}: daring and craft_risk are integers 1–5`);
   }
-  if (dirs.length === 3 && new Set(dirs.map((x) => x.daring)).size < 3) P.push('the 3 directions must have 3 different daring levels — make them genuinely different');
+  if (!v2 && dirs.length === 3 && new Set(dirs.map((x) => x.daring)).size < 3) P.push('the 3 directions must have 3 different daring levels — make them genuinely different');
   if (dirs.length === 3 && new Set(dirs.map((x) => x.structure)).size < 3) P.push('the 3 directions share a structure');
-  if (dirs.length === 3 && new Set(dirs.map((x) => x.daring)).size === 3) {
+  if (v2) {
+    const keys = dirs.map(x => x.key);
+    if (keys.slice().sort().join(',') !== 'A,B,C') P.push('use distinct keys A, B and C');
+    const kept = dirs.find(x => x.key === d.keep);
+    if (!kept || kept.craft_risk > 3) P.push('keep must be one buildable direction (risk ≤3)');
+    if (!Array.isArray(d.kill) || d.kill.slice().sort().join(',') !== keys.filter(k => k !== d.keep).sort().join(',')) P.push('reject exactly the other two directions');
+    if (!filled(d.why)) P.push('explain the decision in step_4.why');
+    const normalize = t => String(t).toLowerCase().replace(/[\s\p{P}]/gu, '');
+    for (const field of ['structure','tradeoff']) if (new Set(dirs.map(x => normalize(x[field]))).size !== 3) P.push('differentiate each ' + field);
+  } else if (dirs.length === 3 && new Set(dirs.map((x) => x.daring)).size === 3) {
     const byDare = [...dirs].sort((a, b) => a.daring - b.daring);
     const safest = byDare[0].key, median = byDare[1].key;
     const buildable = dirs.filter((x) => x.craft_risk <= 3).sort((a, b) => b.daring - a.daring);
@@ -236,22 +263,22 @@ export function fallback(slug, reason = 'requested') {
   let genome = {}; try { genome = JSON.parse(fs.readFileSync(reg.worksheet, 'utf-8')).step_1_genome || {}; } catch {}
   const plan = {
     fallback_from: slug, reason, style: base.id, request,
-    keep_from_catalog: { composition: base.heroAnatomy, grid: base.gridGrammar, motion: base.motion, set_piece_mechanics: base.set_piece, specimen: base.specimen },
+    keep_from_catalog: { motion: base.motion, material: base.material, proof: base.finish?.proof },
     mutate_toward_request: { subject_and_copy: request, palette: genome.axes?.palette || 'derive from the request; keep the catalog palette LOGIC (counts, accent share)', material_accents: genome.material_rules || [], never: genome.never || [] },
     commands: [`node deal.mjs --style ${base.id} --brief ${JSON.stringify(request)} --record`, 'rebuild the page in ' + base.id + ' (its signatures must pass style-check), then qa.mjs + critique.mjs again'],
-    message: `Forged world "${slug}" failed the Taste Gate (${reason}). Falling back to the nearest catalog world "${base.id}" mutated toward "${request}". Say this in the final reply.`,
+    message: `Manual change from "${slug}" (${reason}). Falling back to the nearest catalog world "${base.id}" mutated toward "${request}". Say this in the final reply.`,
   };
   fs.mkdirSync(path.join(forgeDir(), slug), { recursive: true });
   fs.writeFileSync(path.join(forgeDir(), slug, 'FALLBACK.json'), JSON.stringify(plan, null, 1));
   fs.mkdirSync(choiceDir(), { recursive: true });
-  fs.writeFileSync(path.join(choiceDir(), 'choice.json'), JSON.stringify({ style: base.id, confidence: 'high', why: 'forge fallback: ' + slug + ' failed the Taste Gate twice', fallback_from: slug, at: new Date().toISOString() }, null, 2));
+  fs.writeFileSync(path.join(choiceDir(), 'choice.json'), JSON.stringify({ style: base.id, confidence: 'high', why: 'explicit fallback from ' + slug, fallback_from: slug, at: new Date().toISOString() }, null, 2));
   return plan;
 }
 /** Called by critique.mjs after each failing run. */
 export function fallbackAfterFailures(page, failures) {
   let ch = null; try { ch = JSON.parse(fs.readFileSync(path.join(choiceDir(), 'choice.json'), 'utf-8')); } catch {}
   if (!ch || !ch.invented || ch.fallback_from || failures < 2) return null;
-  return fallback(ch.style, `${failures} failing Taste Gate runs on ${path.basename(page)}`);
+  return { preserved: true, message: `Keep "${ch.style}" for ${path.basename(page)}. Compare the weakest viewport with the alternate reading order using lens.mjs. Simplify the mechanism, then rerun QA. Only use forge.mjs --fallback explicitly.` };
 }
 
 /* ───────── CLI ───────── */
@@ -274,13 +301,13 @@ if (process.argv[1] && process.argv[1].endsWith('forge.mjs')) {
     let ws; try { ws = loadWs(ref); } catch (e) { console.error('forge: ' + e.message); process.exit(2); }
     const P = validate(ws.w);
     if (P.length) { console.error(`forge --check: ${P.length} problem(s) in ${ws.file}\n  - ` + P.join('\n  - ')); process.exit(1); }
-    if (has('--check')) { out('forge --check: OK — genome, numbers, 3 directions (kept the most daring buildable one), axis distance ≥3 from every world.'); process.exit(0); }
+    if (has('--check')) { out('forge --check: OK — genome, numbers, 3 directions (one justified, buildable choice), axis distance ≥3 from every world.'); process.exit(0); }
     const g = ws.w.step_1_genome, s = ws.w.step_5_world;
     const entry = { id: ws.w.slug, name: s.name, en: s.name, request: ws.w.request, fingerprint: g.axes, signatures: s.signatures, never: g.never, mobile: s.mobile, set_piece: s.set_piece.name, world: s.concept, material: g.material_rules.join('; '), motion: g.motion_personality.rule, energy: (ws.w.step_2_numbers?.type_scale_ratio || 1.5) >= 1.45 ? 'loud' : 'calm', neighbours: ws.w.step_3_inherit.craft_from, worksheet: ws.file, worksheet_sha: sha(fs.readFileSync(ws.file)), kept_direction: ws.w.step_4_directions.keep, at: new Date().toISOString() };
     const reg = registry(); reg.worlds = reg.worlds.filter((x) => x.id !== entry.id).concat(entry); saveRegistry(reg);
     fs.mkdirSync(choiceDir(), { recursive: true });
     fs.writeFileSync(path.join(choiceDir(), 'choice.json'), JSON.stringify({ style: entry.id, confidence: 'high', why: 'forged world for: ' + ws.w.request, invented: true, worksheet: ws.file, at: entry.at }, null, 2));
-    out(`forge --record: "${entry.id}" registered (${path.relative(process.cwd(), ws.file)}) and recorded as the style choice. Build direction ${entry.kept_direction}. Gate: qa.mjs → critique.mjs (2 failing runs fall back to ${entry.neighbours[0]}).`);
+    out(`forge --record: "${entry.id}" registered (${path.relative(process.cwd(), ws.file)}) and recorded as the style choice. Build direction ${entry.kept_direction}. Gate: qa.mjs → critique.mjs (revisit the composition after 2 failures; no automatic style change).`);
     process.exit(0);
   }
   if (has('--kit')) {
@@ -302,6 +329,21 @@ if (process.argv[1] && process.argv[1].endsWith('forge.mjs')) {
     if (!validate(blank).length) bad.push('a blank worksheet validated');
     const fx = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/forge-example.json'), 'utf-8'));
     const pf = validate(fx); if (pf.length) bad.push('example worksheet failed: ' + pf.join('; '));
+    const task = structuredClone(fx);
+    task.schema = 'taste-forge/2';
+    task.judgment = {reader:'museum visitors',decision:'choose a repair',evidence:'tooth wear',swap_test:'removing the gears breaks the diagnosis',subtract:'drop the border'};
+    const dirs = task.step_4_directions.directions;
+    for (const x of dirs) Object.assign(x,{evidence_first:x.subject_detail,mobile_action:'tap the damaged tooth',tradeoff:x.structure,craft_risk:2});
+    task.step_4_directions.keep = 'A'; task.step_4_directions.kill = ['B','C'];
+    if (validate(task).length) bad.push('a quieter justified choice must be accepted');
+    dirs[1].tradeoff = dirs[0].tradeoff;
+    if (!validate(task).some(x => x.includes('tradeoff'))) bad.push('repeated tradeoffs were accepted');
+    fs.mkdirSync(choiceDir(),{recursive:true});
+    const choice = path.join(choiceDir(),'choice.json');
+    const before = JSON.stringify({invented:true,style:'demo'});
+    fs.writeFileSync(choice,before);
+    if (!fallbackAfterFailures('demo.html',2)?.preserved || fs.readFileSync(choice,'utf8') !== before) bad.push('review advice overwrote the chosen world');
+    fs.rmSync(tmp,{recursive:true,force:true});
     const timid = JSON.parse(JSON.stringify(fx)); timid.step_4_directions.keep = timid.step_4_directions.kill[0];
     if (!validate(timid).some((p) => /keep must be/.test(p))) bad.push('keeping a timid direction was not refused');
     const adj = JSON.parse(JSON.stringify(fx)); adj.step_1_genome.material_rules[0] = 'warm, rich, luxurious';
