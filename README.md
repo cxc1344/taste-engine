@@ -75,13 +75,14 @@ node scripts/install.mjs --claude --dsh --opencode --workbuddy --codebuddy --cur
 
 | Pillar | What It Enforces |
 | :--- | :--- |
-| **Fast path** | `deal` → read the specimen → build a new page in that world → real-browser QA + style conformance + lint. No mandatory questionnaire. |
-| **44 Plain-Talk Intent Rules** | Local zero-dep CLI (`scripts/intent.mjs`) translates everyday symptoms into exact engineering specs + paired traps (`Safe Area`, `Scroll Lock`, `Contrast`, `Zero CLS`). |
+| **Fast path** | `choose` a style by fit (sketches when unsure) → build a new page in that world → real-browser QA + style conformance + originality + Taste Gate + lint. No mandatory questionnaire; web research only for real brands, facts or current trends. |
+| **93 Plain-Talk Intent Rules** | Local zero-dep CLI (`scripts/intent.mjs`) translates everyday symptoms into exact engineering specs + paired traps (`Safe Area`, `Scroll Lock`, `Contrast`, `Zero CLS`). |
 | **Claude-Grade Editorial Taste** | *Quiet Chrome, Rich Content* — warm stone/ink neutrals, optical typography, single punctuation accent (`<8%`), strict single-language purity, and a 15-rule AI-slop ban list. |
 | **6 Big-Tech Layout Blueprints** | Structured layout grammars for **Anthropic Editorial**, **Apple Product Stage**, **Linear Precision Dark**, **Vercel Swiss Grid**, **Stripe Modular Flow**, and **Raycast Dense Utility** — plus strict multi-product IA separation and mobile CSS Grid `min-width: 0` anti-clipping. |
 | **Elastic 120fps Motion & Skeleton Reveal** | Native `document.startViewTransition()`, elastic spring overshoot & recoil (`cubic-bezier(0.34, 1.38, 0.64, 1)`), 1:1 quiet skeleton → blur-up crossfade reveal, and compositor-only (`transform`/`opacity`/`clip-path`) redlines. |
 | **Apple iOS 27 Liquid Glass Deep Spec** | Full static + motion physics: continuous **Clear ↔ Default ↔ Tinted** spectrum, edge refraction darkening, scroll-edge separation, dual-axis stacked glass decks (top-pinned vertical + fly-out diagonal), and `prefers-reduced-transparency` / `prefers-contrast` overrides. |
-| **Automatic Finish Gate Linter** | Built-in `scripts/slop-check.mjs` runs automatically via `Stop` hooks (Claude Code / DSH) or native JS plugin (`OpenCode session.idle`) to block slop regressions before handoff. |
+| **Taste Gate** | `scripts/critique.mjs` measures the rendered page and requires a written review; all 36 specimens pass the same gate. React, Vue, Svelte and Astro pages are measured from the dev server with `--url`. |
+| **Automatic Finish Gate Linter** | Built-in `scripts/slop-check.mjs` runs automatically via `Stop` hooks (Claude Code / DSH) or native JS plugin (`OpenCode session.idle`) to stop slop regressions before handoff (hooks block once per stop; the OpenCode plugin reports). |
 
 ---
 
