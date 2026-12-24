@@ -11,6 +11,7 @@
  * Usage:
  *   node qa.mjs <file.html | http(s)://url> [--out ./taste-qa] [--viewports 360x800,390x844,768x1024,1440x900]
  *                [--wait 1600] [--steps 14] [--press ArrowRight] [--json] [--no-shots] [--online] [--no-install] [--proof contract.json]
+ *   node qa.mjs src/app/page.tsx --url http://localhost:3000/     framework page: opens the dev server, stamps the project's sources
  *   Local files are rendered OFFLINE by default (all http(s) requests aborted) — the page must look right on blocked/slow networks.
  *   node qa.mjs --check          # verifies Playwright + Chromium are available
  *
@@ -20,10 +21,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { FRAMEWORK_EXT, parseUrl, sourceState } from './targets.mjs';
 import { REQUIRED_VIEWPORTS, readProof, runProof } from './qa-contract.mjs';
 
 const argv = process.argv.slice(2);
-const VALUE_FLAGS = new Set(['--out', '--viewports', '--wait', '--steps', '--press', '--proof']);
+const VALUE_FLAGS = new Set(['--out', '--viewports', '--wait', '--steps', '--press', '--proof', '--url']);
 const opts = {}; let target = null;
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
@@ -51,7 +53,11 @@ if (opts['--check']) {
 
 if (!target) { console.error('Usage: node qa.mjs <file.html|url> [--viewports 360x800,390x844,768x1024,1440x900] [--out dir] [--json]'); process.exit(1); }
 
-const url = /^https?:\/\//i.test(target) || target.startsWith('file://') ? target : pathToFileURL(path.resolve(target)).href;
+let served = null; try { served = parseUrl(opts['--url']); } catch (e) { console.error('qa.mjs: ' + e.message); process.exit(1); }
+if (served && !fs.existsSync(target)) { console.error('File not found: ' + target); process.exit(1); }
+if (!served && FRAMEWORK_EXT.test(target) && !/^https?:/i.test(target)) { console.error('qa.mjs: a component file cannot be opened directly. Start the dev server and add --url http://localhost:<port>/<route>'); process.exit(1); }
+const sources = served ? sourceState(target) : undefined;
+const url = served ? served : /^https?:\/\//i.test(target) || target.startsWith('file://') ? target : pathToFileURL(path.resolve(target)).href;
 if (url.startsWith('file://') && !fs.existsSync(new URL(url))) { console.error('File not found: ' + target); process.exit(1); }
 const viewports = (opts['--viewports'] || REQUIRED_VIEWPORTS.join(',')).split(',').map((s) => { const [w, h] = s.trim().toLowerCase().split('x').map(Number); return { w, h }; });
 if (!viewports.length || viewports.some(v => !Number.isInteger(v.w) || !Number.isInteger(v.h) || v.w < 1 || v.h < 1 || v.w > 4096 || v.h > 4096)) {
@@ -63,7 +69,7 @@ const settle = Number(opts['--wait'] || 1600);
 const maxSteps = Number(opts['--steps'] || 14);
 const pressKey = opts['--press'] || 'ArrowRight';
 const shots = !opts['--no-shots'];
-const defaultProof = url.startsWith('file://') ? fileURLToPath(url) + '.taste-proof.json' : null;
+const defaultProof = served ? path.resolve(target) + '.taste-proof.json' : url.startsWith('file://') ? fileURLToPath(url) + '.taste-proof.json' : null;
 const proofFile = opts['--proof'] || (defaultProof && fs.existsSync(defaultProof) ? defaultProof : null);
 let proof = null;
 try { if (proofFile) proof = readProof(proofFile); }
@@ -208,7 +214,7 @@ for (const vp of viewports) {
   page.on('pageerror', (e) => add({ severity: 'ERROR', id: 'js-exception', vp: tag, detail: e.message.split('\n')[0] }));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) add({ severity: 'WARN', id: 'console-error', vp: tag, detail: m.text().slice(0, 140) }); });
   page.on('requestfailed', (r) => { const u = r.url(); if (/^(data|blob|file):/.test(u)) return; if (FONT_HOST.test(u)) add({ severity: 'ERROR', id: 'remote-font-dependency', vp: tag, detail: 'page loads fonts from ' + new URL(u).host + ' — a blocked/slow network leaves the page blank. Use bundled fonts: node scripts/fonts.mjs --install <dir>' }); else if (opts['--online']) add({ severity: 'WARN', id: 'request-failed', vp: tag, detail: u.slice(0, 120) }); else add({ severity: 'WARN', id: 'remote-dependency', vp: tag, detail: new URL(u).host + ' (blocked in offline QA — page must not need it to look right)' }); });
-  try { await page.goto(url, { waitUntil: 'load', timeout: 30000 }); } catch (e) { add({ severity: 'ERROR', id: 'load-failed', vp: tag, detail: e.message.split('\n')[0] }); await ctx.close(); continue; }
+  try { const res = await page.goto(url, { waitUntil: 'load', timeout: 30000 }); if (served && !res.ok()) throw new Error('HTTP ' + res.status()); } catch (e) { add({ severity: 'ERROR', id: 'load-failed', vp: tag, detail: e.message.split('\n')[0] }); await ctx.close(); continue; }
   await page.evaluate(() => Promise.race([document.fonts && document.fonts.ready, new Promise((r) => setTimeout(r, 3000))])).catch(() => {});
   await page.waitForTimeout(settle);
   { const probe = await page.screenshot({ type: 'png' }); const txt = await page.evaluate(() => { let n = 0; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let node; const r = document.createRange();
@@ -299,10 +305,10 @@ if (opts['--json']) {
 }
 /* proof-of-preview stamp (the Stop hook requires it for every page) + side-by-side board */
 try {
-  if (url.startsWith('file://')) {
-    const fp = fileURLToPath(url); const crypto = await import('node:crypto');
+  if (served || url.startsWith('file://')) {
+    const fp = served ? path.resolve(target) : fileURLToPath(url); const crypto = await import('node:crypto');
     const sha = crypto.createHash('sha256').update(fs.readFileSync(fp)).digest('hex');
-    const stamp = { schema: 2, file: path.resolve(fp), sha, viewports: viewports.map((v) => v.w),
+    const stamp = { schema: 2, file: path.resolve(fp), sha, url: served || undefined, sources, viewports: viewports.map((v) => v.w),
       viewportSizes, reducedMotionChecked, screenshotViewports, shots: files.length > 0, errors, warnings: warns,
       proof: proof ? { file: path.resolve(proofFile), sha: proof.sha, results: proofResults } : null, at: new Date().toISOString() };
     for (const dir of new Set([outDir, path.resolve('./taste-qa')])) {

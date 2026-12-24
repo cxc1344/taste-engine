@@ -16,8 +16,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { UI_EXT, FRAMEWORK_EXT, SKIP_DIRS, changedUiFiles, coveringStamp, isAppShell } from './targets.mjs';
 
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = '5.6.0';
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
@@ -41,7 +44,7 @@ export const RULES = [
     regex: /transition\s*:\s*all\b|transition-all\b/gi,
     message: '`transition: all` animates layout and paint. Name the properties: `transform`, `opacity`, `clip-path`.' },
   { id: 'no-layout-property-animation', tier: 'FLOOR', severity: 'ERROR', scope: 'css',
-    regex: new RegExp(`transition(?:-property)?\\s*:[^;{}]*${LAYOUT_PROP}`, 'gi'),
+    regex: new RegExp(`transition(?:-property)?\\s*:[^;{}]*${LAYOUT_PROP}|transition-\\[[^\\]]*${LAYOUT_PROP}`, 'gi'),
     message: 'Animating a layout property (width/height/top/left/margin/padding…) causes jank. Use `transform`, `opacity`, or `clip-path` (for width tricks: `scaleX` or `clip-path: inset()`).' },
   { id: 'no-dead-fake-form', tier: 'FLOOR', severity: 'ERROR', scope: 'all',
     regex: /<form\b[^>]*action\s*=\s*["']\s*#?\s*["'][^>]*>/gi,
@@ -127,7 +130,6 @@ export const RULES = [
 ];
 
 const RULE_IDS = new Set(RULES.map((r) => r.id));
-const UI_EXT = /\.(html|css|scss|jsx|tsx|vue|svelte|astro)$/i;
 
 function collectFiles(p) {
   if (!fs.existsSync(p)) return [];
@@ -135,31 +137,46 @@ function collectFiles(p) {
   if (stat.isFile()) return [p];
   const out = [];
   for (const entry of fs.readdirSync(p, { withFileTypes: true })) {
-    if (['node_modules', '.git', 'dist', '.next', 'build', 'taste-qa', 'assets'].includes(entry.name)) continue;
+    if (SKIP_DIRS.has(entry.name) || entry.name === 'assets') continue;
     const full = path.join(p, entry.name);
     if (entry.isDirectory()) out.push(...collectFiles(full)); else if (UI_EXT.test(entry.name)) out.push(full);
   }
   return out;
 }
 
-function getHookFiles() {
-  try {
-    const out = execSync('git status --porcelain', { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] });
-    const files = out.split('\n').map((l) => l.slice(3).trim()).filter((f) => f && fs.existsSync(f) && UI_EXT.test(f));
-    if (files.length) return files;
-  } catch {}
-  // not a git repo (or nothing staged): UI files touched in the last 90 minutes, depth ≤ 4
-  const cutoff = Date.now() - 90 * 60 * 1000, out = [];
-  (function walk(d, depth) {
-    if (depth > 4) return;
-    let ents = []; try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
-    for (const e of ents) {
-      if (['node_modules', '.git', 'dist', 'build', '.next', 'taste-qa'].includes(e.name) || e.name.startsWith('.')) continue;
-      const f = path.join(d, e.name);
-      if (e.isDirectory()) walk(f, depth + 1); else if (UI_EXT.test(e.name)) { try { if (fs.statSync(f).mtimeMs >= cutoff) out.push(f); } catch {} }
+/** End index of the bracket that opens at `i`; strings and template literals are skipped. */
+function closing(txt, i) {
+  const pair = { '{': '}', '(': ')', '[': ']' }, stack = [];
+  for (let k = i; k < txt.length; k++) {
+    const c = txt[k];
+    if (c === '"' || c === "'" || c === '`') { k++; while (k < txt.length && txt[k] !== c) { if (txt[k] === '\\') k++; k++; } }
+    else if (pair[c]) stack.push(pair[c]);
+    else if (c === stack.at(-1)) { stack.pop(); if (!stack.length) return k; }
+  }
+  return -1;
+}
+
+/** Class lists and styles that live in JS expressions: className={cn("…")}, cva(…), style={{…}}, styled.div`…`. */
+function scriptRegions(txt) {
+  const regions = []; let m;
+  const literals = (from, to) => {
+    for (const s of txt.slice(from, to).matchAll(/"((?:\\.|[^"\\\n])*)"|'((?:\\.|[^'\\\n])*)'|`((?:\\.|[^`\\])*)`/g)) regions.push({ text: s[1] ?? s[2] ?? s[3], offset: from + s.index + 1 });
+  };
+  const calls = /\b(?:className|class)\s*=\s*\{|\b(?:cn|cx|clsx|classnames|classNames|cva|tv|twMerge|twJoin)\(/g;
+  while ((m = calls.exec(txt))) { const open = m.index + m[0].length - 1, end = closing(txt, open); if (end > 0) literals(open, end); }
+  const inline = /\bstyle\s*=\s*\{(?=\s*\{)/g;
+  while ((m = inline.exec(txt))) {
+    const open = m.index + m[0].length - 1, end = closing(txt, open); if (end < 0) continue;
+    // {transition: 'all .3s', width: 4} → transition:  all .3s ; width: 4   (same length, so line numbers hold)
+    let quote = null, text = '';
+    for (const c of txt.slice(open, end)) {
+      if (quote) { if (c === quote) { quote = null; text += ' '; } else text += c; }
+      else if (/["'`]/.test(c)) { quote = c; text += ' '; } else text += c === ',' ? ';' : c;
     }
-  })(process.cwd(), 0);
-  return out;
+    regions.push({ text, offset: open });
+  }
+  for (const t of txt.matchAll(/\b(?:css|keyframes|createGlobalStyle|styled(?:\.\w+|\([^)`]*\))(?:\.\w+\([^`]*?\))?)(?:<[^`>]*>)?`((?:\\.|[^`\\])*)`/g)) regions.push({ text: t[1], offset: t.index + t[0].length - t[1].length - 1 });
+  return regions;
 }
 
 function cssRegions(file, txt) {
@@ -169,6 +186,7 @@ function cssRegions(file, txt) {
   while ((m = styleRe.exec(txt)) !== null) regions.push({ text: m[1], offset: m.index + m[0].indexOf(m[1]) });
   const attrRe = /(?:style|class|className)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
   while ((m = attrRe.exec(txt)) !== null) regions.push({ text: m[1] ?? m[2] ?? '', offset: m.index });
+  if (FRAMEWORK_EXT.test(file)) regions.push(...scriptRegions(txt));
   return regions;
 }
 
@@ -240,6 +258,12 @@ if (flag('--self-test')) {
   const goodF = analyze('good.html', good).findings.filter((f) => f.severity !== 'INFO');
   // `border-top-color` must NOT trip the layout rule
   const falsePos = analyze('x.css', '.b{transition:border-top-color .2s,color .2s}').findings.some((f) => f.id === 'no-layout-property-animation');
+  // the same class or style must be caught however a component spells it
+  const spelled = ['<a className="transition-all"/>', '<a className={cn("p-2", on && "transition-all")}/>', "const b = cva('transition-all')", '<a className={`x ${y} transition-all`}/>', "<a style={{ transition: 'all .3s' }}/>", 'const A = styled.div`transition: all .3s;`'];
+  const unseen = spelled.filter((t) => !analyze('x.tsx', t).findings.some((f) => f.id === 'no-transition-all'));
+  if (!analyze('x.tsx', '<a className={cn("transition-[width]")}/>').findings.some((f) => f.id === 'no-layout-property-animation')) unseen.push('transition-[width]');
+  if (analyze('x.tsx', "<a style={{ transition: 'opacity .3s', width: 4 }}/>").findings.length) unseen.push('false positive on inline width');
+  if (unseen.length) { console.error('slop-check self-test FAILED', { unseen }); process.exit(1); }
   if (missing.length || goodF.length || falsePos) { console.error('slop-check self-test FAILED', { missing, goodF: goodF.map((f) => f.id), falsePos }); process.exit(1); }
   console.log(`slop-check v${VERSION} self-test: OK (${RULES.length} rules; ${must.length} detected on bad fixture, 0 on good fixture, no false positive on border-top-color).`);
   process.exit(0);
@@ -249,7 +273,7 @@ if (flag('--self-test')) {
 let files = [];
 if (isHook && !targetArg) {
   if (flag('--stdin')) { try { const j = JSON.parse(fs.readFileSync(0, 'utf-8') || '{}'); if (j.stop_hook_active) process.exit(0); } catch {} }   // never loop the agent
-  files = getHookFiles(); if (!files.length) process.exit(0);
+  files = changedUiFiles(); if (!files.length) process.exit(0);
 } else if (targetArg) { files = collectFiles(targetArg); }
 else { console.error('Usage: node slop-check.mjs <file-or-dir> [--dna] [--json] [--strict] | --hook [--stdin] | --self-test'); process.exit(1); }
 if (!files.length) { console.error('No UI files (html/css/jsx/tsx/vue/svelte/astro) found at: ' + targetArg); process.exit(1); }
@@ -258,13 +282,22 @@ const all = []; let combinedCss = '';
 for (const file of files) { const { findings, css } = analyze(file, fs.readFileSync(file, 'utf-8')); all.push(...findings); combinedCss += css + '\n'; }
 // Taste Gate (v5.6): every full HTML page you deliver needs a current, passing critique.mjs stamp + art-director review.
 // No flag or env var skips it. Only the skill's own calibration specimens (assets/) are exempt.
-const SKILL_ASSETS = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', 'assets') + path.sep;
-const { gateFailure } = await import('./critique.mjs');
+const SKILL_ASSETS = path.resolve(HERE, '..', 'assets') + path.sep;
+const { gateFailure, sourceGateFailure, readStamps } = await import('./critique.mjs');
+const TASTE_CMD = (file) => 'Run node <skill-root>/scripts/critique.mjs ' + file + (FRAMEWORK_EXT.test(file) ? ' --url http://localhost:<port>/<route>' : '') + ', fix every failing FLOOR, write the art-director review, re-run until PASS.';
+// Components are gated once a style was chosen for the project: that marks a design task, not a small edit in an existing app.
+const choice = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(process.env.TASTE_CHOICE_DIR || 'taste-choice', 'choice.json'), 'utf-8')); } catch { return null; } })();
+const components = choice ? files.filter((f) => FRAMEWORK_EXT.test(f) && !/\.(test|spec|stories)\.\w+$/i.test(f)) : [];
+{
+  const byReason = new Map();
+  for (const f of components) { const why = sourceGateFailure(f); if (why) { const key = why.replace(f, ''); byReason.set(key, [...(byReason.get(key) || []), f]); } }
+  for (const [why, fs_] of byReason) all.push({ file: fs_[0], line: 1, tier: 'FLOOR', severity: 'ERROR', id: 'taste-gate-unpassed', message: 'Taste Gate: ' + why.split(' — ')[0] + (fs_.length > 1 ? ` (and ${fs_.length - 1} more component file(s))` : '') + '. ' + TASTE_CMD('<the source file of the page>.tsx') });
+}
 for (const file of files) {
   if (!/\.html?$/i.test(file) || path.resolve(file).startsWith(SKILL_ASSETS)) continue;
-  const txt = fs.readFileSync(file, 'utf-8'); if (!/<html[\s>]/i.test(txt)) continue;
+  const txt = fs.readFileSync(file, 'utf-8'); if (!/<html[\s>]/i.test(txt) || isAppShell(file)) continue;
   const why = gateFailure(file);
-  if (why) all.push({ file, line: 1, tier: 'FLOOR', severity: 'ERROR', id: 'taste-gate-unpassed', message: 'Taste Gate: ' + why + '. Run node <skill-root>/scripts/critique.mjs ' + file + ', fix every failing FLOOR, write the art-director review, re-run until PASS.' });
+  if (why) all.push({ file, line: 1, tier: 'FLOOR', severity: 'ERROR', id: 'taste-gate-unpassed', message: 'Taste Gate: ' + why + '. ' + TASTE_CMD(file) });
 }
 const errors = all.filter((f) => f.severity === 'ERROR').length, warns = all.filter((f) => f.severity === 'WARN').length, infos = all.length - errors - warns;
 const pts = score(all);
@@ -275,8 +308,8 @@ if (isHook) {
     process.exit(2);
   }
   // Preview Gate: every finished full-page HTML must have a passing real-browser QA stamp for BOTH phone and desktop widths.
-  const pages = files.filter((f) => /\.html?$/i.test(f) && !/(^|[\\/])(assets|demo|taste-qa|node_modules|references)[\\/]/.test(f) && /<html[\s>]/i.test(fs.readFileSync(f, 'utf-8')));
-  if (pages.length && !process.env.TASTE_SKIP_PREVIEW_GATE) {
+  const pages = files.filter((f) => /\.html?$/i.test(f) && !/(^|[\\/])(assets|demo|taste-qa|node_modules|references)[\\/]/.test(f) && /<html[\s>]/i.test(fs.readFileSync(f, 'utf-8')) && !isAppShell(f));
+  if ((pages.length || components.length) && !process.env.TASTE_SKIP_PREVIEW_GATE) {
     let stamps = {}; try { stamps = JSON.parse(fs.readFileSync(path.resolve('taste-qa/qa-stamp.json'), 'utf-8')); } catch {}
     const { hash, readProof, previewFailure } = await import('./qa-contract.mjs'); const bad = [];
     for (const f of pages) {
@@ -289,25 +322,45 @@ if (isHook) {
         if (reason) bad.push(f + ': ' + reason);
       } catch (e) { bad.push(f + ': invalid interaction proof: ' + e.message); }
     }
-    try { const { execFileSync } = await import('node:child_process'); const dv = path.join(path.dirname(new URL(import.meta.url).pathname), 'diverge.mjs');
-      for (const f of pages) { try { execFileSync(process.execPath, [dv, f, '--quiet'], { stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { if (e.status === 3) bad.push(`${f}: DERIVATIVE of a specimen (re-skin). ${String(e.stdout || '').trim().split('\n')[0]} — start over from a one-line concept; see references/15-originality.md`); } } } catch {}
+    // `looks` = [what to name in the message, the HTML to compare]; a component project is compared by its rendered DOM
+    const looks = pages.map((f) => [f, f]);
+    if (components.length) {
+      const why = new Set(), done = new Set();
+      for (const f of components) {
+        const c = coveringStamp(f, Object.values(stamps));
+        const reasons = c.why ? [c.why] : c.stamps.map((st) => {
+          const proofFile = [st.file + '.taste-proof.json', st.proof?.file].find((p) => p && fs.existsSync(p));
+          try { return previewFailure(st, hash(fs.readFileSync(st.file)), proofFile ? readProof(proofFile).sha : undefined); } catch (e) { return 'invalid interaction proof: ' + e.message; }
+        });
+        if (!reasons.includes(null)) why.add(f + ': ' + reasons[0] + ' — qa.mjs <page source> --url http://localhost:<port>/<route>');
+        for (const st of coveringStamp(f, readStamps()).stamps || []) if (st.rendered && fs.existsSync(st.rendered) && !done.has(st.rendered)) { done.add(st.rendered); looks.push([st.url, st.rendered]); }
+      }
+      bad.push(...[...why].slice(0, 3));
+    }
+    const check = (script, ...a) => {
+      try { execFileSync(process.execPath, [path.join(HERE, script), ...a], { stdio: ['ignore', 'pipe', 'pipe'] }); return null; }
+      catch (e) { return { status: e.status, out: String(e.stdout || '').trim(), err: String(e.stderr || '').trim() }; }
+    };
+    for (const [name, f] of looks) {
+      const r = check('diverge.mjs', f, '--quiet');
+      if (r) bad.push(r.status === 3 ? `${name}: DERIVATIVE of a specimen (re-skin). ${r.out.split('\n')[0]} — start over from a one-line concept; see references/15-originality.md` : `${name}: diverge.mjs could not run: ${r.err.split('\n').at(-1)}`);
+    }
     if (!process.env.TASTE_SKIP_CHOICE_GATE) {
-      let ch = null; try { ch = JSON.parse(fs.readFileSync(path.resolve(process.env.TASTE_CHOICE_DIR || 'taste-choice', 'choice.json'), 'utf-8')); } catch {}
       const HELP = 'node <skill-root>/scripts/choose.mjs --catalog  → then --pick <id> --confidence high --why "…"  OR  (not sure) build fresh sketches + --sketch … + user --confirm';
-      if (!ch) bad.push('no style choice recorded — YOU choose the style, and if unsure you must show the user fresh candidate sketches first: ' + HELP);
-      else if (ch.confidence === 'low' && !['user', 'unattended'].includes(ch.confirmed_by)) bad.push('style was not confirmed by the user after the candidate sketches');
-      else {
-        try { const { execFileSync } = await import('node:child_process'); const sc = path.join(path.dirname(new URL(import.meta.url).pathname), 'style-check.mjs');
-          for (const f of pages) { try { execFileSync(process.execPath, [sc, f, '--style', ch.style], { stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { if (e.status === 1) bad.push(`${f}: does not apply the chosen style "${ch.style}" (${String(e.stderr || e.stdout || '').trim().split('\n').pop()})`); } } } catch {}
+      if (!choice) bad.push('no style choice recorded — YOU choose the style, and if unsure you must show the user fresh candidate sketches first: ' + HELP);
+      else if (choice.confidence === 'low' && !['user', 'unattended'].includes(choice.confirmed_by)) bad.push('style was not confirmed by the user after the candidate sketches');
+      else for (const [name, f] of looks) {
+        const r = check('style-check.mjs', f, '--style', choice.style);
+        if (r) bad.push(r.status === 1 && /NOT applied/.test(r.err) ? `${name}: does not apply the chosen style "${choice.style}" (${r.err.split('\n').at(-1)})` : `${name}: style-check.mjs could not run: ${r.err.split('\n').at(-1)}`);
       }
     }
     if (bad.length) { process.stderr.write('[taste-engine] Preview Gate — finish by previewing in a real browser on phone + desktop:\n  node <skill-root>/scripts/qa.mjs <page.html> --viewports 360x800,390x844,768x1024,1440x900\n  then open taste-qa/*.png, fix anything ugly or overlapping, re-run until 0 errors.\n  then: node <skill-root>/scripts/critique.mjs <page.html> (Taste Gate) + write <page>.taste-review.md, re-run until PASS.\n' + bad.map((b) => '  - ' + b).join('\n') + '\n'); process.exit(2); }
   }
   // Taste Gate: measured art direction + written review, stamped by critique.mjs against the page's hash.
   // Deliberately outside the preview-gate env switches: there is no way to skip it.
-  const tastePages = files.filter((f) => /\.html?$/i.test(f) && !/(^|[\\/])(assets|demo|taste-qa|node_modules|references)[\\/]/.test(f) && /<html[\s>]/i.test(fs.readFileSync(f, 'utf-8')));
+  const tastePages = files.filter((f) => /\.html?$/i.test(f) && !/(^|[\\/])(assets|demo|taste-qa|node_modules|references)[\\/]/.test(f) && /<html[\s>]/i.test(fs.readFileSync(f, 'utf-8')) && !isAppShell(f));
   if (tastePages.length) {
-    const { gateFailure } = await import('./critique.mjs'); const failing = tastePages.map((f) => [f, gateFailure(f)]).filter(([, w]) => w);
+    const failing = tastePages.map((f) => [f, gateFailure(f)]).filter(([, w]) => w);
     if (failing.length) { process.stderr.write('[taste-engine] TASTE GATE — a page may not be delivered until critique.mjs passes AND the art-director review is written:\n' + failing.map(([f, w]) => `  - ${f}: ${w}`).join('\n') + '\n  node <skill-root>/scripts/critique.mjs <page.html>   (hard floors: ai-default-combo, no-set-piece, flat-type-scale, too-many-families, reduced-motion-missing, missing-glyphs, template-page, no-unreasonable-move)\n  node <skill-root>/scripts/critique.mjs <page.html> --review-template   then fill it after LOOKING at the screenshots\n'); process.exit(2); }
   }
   process.exit(0);

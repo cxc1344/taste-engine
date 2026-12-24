@@ -25,11 +25,13 @@
  *
  * On pass it stamps taste-qa/critique.json {sha of page, sha of review}. slop-check (CLI and Stop hook) refuses any
  * page whose stamp is missing, failing or stale. There is no skip flag.
- * Iteration cap: 4 failing runs on one page → exit 4 (stop and report). A page built for a forged (invented) world that
- * fails twice is switched automatically to its nearest catalog world (see forge.mjs --fallback) and the reply must say so.
+ * Iteration cap: 4 failing runs in a row on one page → exit 4 (stop and report). A run where only the review is missing does
+ * not count, and a pass resets the count. A page built for a forged (invented) world that fails twice is switched automatically to its nearest catalog world (see forge.mjs --fallback) and the reply must say so.
  *
  *   node critique.mjs <page.html> [--json] [--out taste-qa] [--threshold 80]
  *   node critique.mjs <page.html> --review-template      write <page>.taste-review.md to fill in
+ *   node critique.mjs src/app/page.tsx --url http://localhost:3000/     framework page: measure the running dev server; the stamp
+ *                                                        covers every UI source file of that project until one is edited
  *   node critique.mjs --calibrate a.html b.html …         score several pages, no stamp, no review needed
  */
 import fs from 'node:fs';
@@ -38,23 +40,25 @@ import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ensure, launchChromium } from './ensure-browser.mjs';
 import { missingFor, isCJK } from './glyphs.mjs';
+import { FRAMEWORK_EXT, parseUrl, sourceState, sourceText, targetName, coveringStamp } from './targets.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
 const has = (f) => argv.includes(f);
 const val = (f, d = null) => { const i = argv.indexOf(f); return i > -1 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : d; };
-const VALUE = new Set(['--out', '--threshold']);
+const VALUE = new Set(['--out', '--threshold', '--url']);
 const targets = argv.filter((a, i) => !a.startsWith('--') && !VALUE.has(argv[i - 1]));
 export const FLOOR_MIN = 72;
 const threshold = Math.max(FLOOR_MIN, Number(val('--threshold', process.env.TASTE_CRITIQUE_MIN || FLOOR_MIN)));
 const outDir = path.resolve(val('--out', 'taste-qa'));
+let pageUrl = null;
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 export const reviewPath = (page) => path.resolve(page) + '.taste-review.md';
 export const REVIEW_SECTIONS = ['Squint test', 'Hierarchy', 'Signature moment', 'Detail at 2x', 'Unreasonable decision', 'Would a template builder have produced this?', 'Iterations'];
 
 /* ───────── review file ───────── */
-export function reviewTemplate(page) {
-  const b = path.basename(page, '.html');
+export function reviewTemplate(page, url = null) {
+  const b = targetName(page, url);
   return `# Art-director review — ${path.basename(page)}\n\nOpen the screenshots this run wrote (taste-qa/critique-${b}-390x844.png, taste-qa/critique-${b}-1440x900.png, taste-qa/critique-${b}-detail@2x.png) and answer each section in your own words. Replace every TODO. Cite at least one screenshot file name.\n\n` +
     REVIEW_SECTIONS.map((s) => `## ${s}\n${{
       'Squint test': 'TODO — at 25% zoom, what is seen first, second, third? Is the first thing the subject’s set piece?',
@@ -65,6 +69,12 @@ export function reviewTemplate(page) {
       'Would a template builder have produced this?': 'TODO — answer "No — because …" (a "Yes" fails the gate; go back and break the template).',
       Iterations: 'TODO — iteration 1: what was weakest, what you changed; iteration 2: …',
     }[s]}\n`).join('\n');
+}
+/** Repeated characters or a couple of repeated words. A cheap filter, not proof that anybody looked. */
+function isFiller(body) {
+  const cjk = new Set(body.match(/[\u3400-\u9fff]/g) || []).size;
+  const words = new Set((body.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((w) => !/[\u3400-\u9fff]/.test(w))).size;
+  return cjk + words < 8;
 }
 export function checkReview(page, shotNames) {
   const f = reviewPath(page);
@@ -79,7 +89,10 @@ export function checkReview(page, shotNames) {
     if (!body) return { ok: false, why: `review section missing: "## ${s}"`, file: f };
     const units = body.replace(/[\u3400-\u9fff]/g, 'xx').replace(/\s+/g, ' ').length;
     if (units < 40) return { ok: false, why: `review section "${s}" is too thin (${units} < 40 characters) — write what you actually saw`, file: f };
+    if (isFiller(body)) return { ok: false, why: `review section "${s}" is filler, not an observation — write what you actually saw`, file: f };
   }
+  const bodies = REVIEW_SECTIONS.map((s) => parts[s.toLowerCase()].replace(/\s+/g, ' ').toLowerCase());
+  if (new Set(bodies).size !== bodies.length) return { ok: false, why: 'two review sections have the same text — answer each question separately', file: f };
   const tb = parts['would a template builder have produced this?'];
   if (/^\W*(yes|是|会|可能|maybe|probably|partly|somewhat)/i.test(tb)) return { ok: false, why: 'review admits a template builder could have produced this page — break the template (see references/22-taste-forge.md §Boldness) and re-run', file: f };
   if (!/^\W*(no\b|不会|否|不|没有)/i.test(tb)) return { ok: false, why: 'answer "Would a template builder have produced this?" with "No — because …"', file: f };
@@ -93,20 +106,22 @@ function measure({ shot }) {
   const R = (e) => e.getBoundingClientRect();
   const shown = (el) => { for (let e = el; e && e !== document.documentElement; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return false; } return true; };
   const skip = (el) => !!el.closest('script,style,noscript,[aria-hidden="true"],template');
+  // a decorative canvas is rightly aria-hidden: assistive tech skips it, the eye does not
+  const unpainted = (el) => !!el.closest('script,style,noscript,template');
   const sy = scrollY;
   const pageRect = (r) => ({ x: r.left, y: r.top + sy, w: r.width, h: r.height });
   const inter = (r, a) => Math.max(0, Math.min(r.right, a.right) - Math.max(r.left, a.left)) * Math.max(0, Math.min(r.bottom, a.bottom) - Math.max(r.top, a.top));
   const view = { left: 0, top: 0, right: vw, bottom: vh };
 
   /* text runs */
-  const runs = []; const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  const runs = [], decor = []; const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
   while ((n = tw.nextNode())) {
     const t = n.nodeValue.replace(/\s+/g, ' ').trim(); if (!t) continue;
-    const el = n.parentElement; if (!el || skip(el) || !shown(el)) continue;
+    const el = n.parentElement; if (!el || unpainted(el) || !shown(el)) continue;
     const rg = document.createRange(); rg.selectNodeContents(n); const r = rg.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) continue;
     const cs = getComputedStyle(el);
-    runs.push({ el, t, len: [...t].length, size: parseFloat(cs.fontSize), fam: cs.fontFamily, weight: cs.fontWeight, color: cs.color, align: cs.textAlign, wm: cs.writingMode, r, first: r.top < vh && r.bottom > 0 });
+    (skip(el) ? decor : runs).push({ el, t, len: [...t].length, size: parseFloat(cs.fontSize), fam: cs.fontFamily, weight: cs.fontWeight, color: cs.color, align: cs.textAlign, wm: cs.writingMode, r, first: r.top < vh && r.bottom > 0 });
   }
   const famOf = (f) => f.split(',')[0].trim().replace(/^["']|["']$/g, '');
   const CJK = /^(Noto (Sans|Serif) (SC|TC|JP|KR)|PingFang.*|Hiragino.*|Songti.*|STSong|Microsoft YaHei|Source Han.*)$/i;
@@ -139,7 +154,7 @@ function measure({ shot }) {
   /* visual elements → set piece */
   const visuals = [];
   for (const el of document.body.querySelectorAll('canvas,svg,img,video,picture,[data-set-piece],*')) {
-    if (skip(el) || !shown(el)) continue;
+    if (unpainted(el) || !shown(el)) continue;
     const tag = el.tagName.toLowerCase();
     let kind = null;
     if (/^(canvas|svg|img|video|picture)$/.test(tag)) { if (tag === 'svg' && el.parentElement?.closest('svg')) continue; kind = tag; }
@@ -151,7 +166,7 @@ function measure({ shot }) {
     visuals.push({ el, kind, r, first: inter(r, view) / area, whole: (r.width * r.height) / area });
   }
   // giant type can be the set piece only when it is truly giant (≥12vh) or declared
-  for (const r of runs) if (r.size >= vh * 0.12) visuals.push({ el: r.el, kind: 'giant-type', r: r.r, first: inter(r.r, view) / area, whole: (r.r.width * r.r.height) / area });
+  for (const r of [...runs, ...decor]) if (r.size >= vh * 0.12) visuals.push({ el: r.el, kind: 'giant-type', r: r.r, first: inter(r.r, view) / area, whole: (r.r.width * r.r.height) / area });
   // a set piece is often several layered canvases/SVGs/painted planes: merge overlapping visuals into clusters
   const clusters = [];
   for (const v of visuals.sort((a, b) => b.whole - a.whole)) {
@@ -225,7 +240,7 @@ function measure({ shot }) {
   // non-rectangular evidence
   const nonRect = [];
   for (const el of document.body.querySelectorAll('*')) {
-    if (skip(el) || !shown(el)) continue;
+    if (unpainted(el) || !shown(el)) continue;
     const r = R(el); const a = (r.width * r.height) / area; if (a < .03) continue;
     const cs = getComputedStyle(el);
     if (cs.clipPath && cs.clipPath !== 'none' && !/^inset\(0(px)?\)$/.test(cs.clipPath)) nonRect.push('clip-path ' + el.tagName.toLowerCase());
@@ -302,6 +317,14 @@ export function scoreViewport(m) {
   return { score: Object.values(parts).reduce((a, b) => a + b, 0), parts };
 }
 
+/** The live DOM with every readable stylesheet inlined (serialised into the page). */
+function renderedHtml() {
+  const css = [...document.styleSheets].map((s) => { try { return [...s.cssRules].map((r) => r.cssText).join('\n'); } catch { return ''; } }).join('\n');
+  const body = document.body.cloneNode(true); body.querySelectorAll('script,style').forEach((e) => e.remove());
+  const lang = document.documentElement.lang;
+  return `<!doctype html><html${lang ? ` lang="${lang}"` : ''}><head><meta charset="utf-8"><style>${css}</style></head>${body.outerHTML}</html>`;
+}
+
 async function listenerTypes(page, selector) {
   const cdp = await page.context().newCDPSession(page);
   const types = new Set();
@@ -324,19 +347,29 @@ async function listenerTypes(page, selector) {
 }
 
 async function runPage(browser, file, { shots = true } = {}) {
-  const url = pathToFileURL(path.resolve(file)).href;
-  const base = path.basename(file, '.html');
+  const url = pageUrl || pathToFileURL(path.resolve(file)).href;
+  const base = targetName(file, pageUrl);
+  const origin = pageUrl && new URL(pageUrl).origin;
+  const offline = (p) => p.route((u) => !/^(file|data|blob|about):$/.test(u.protocol) && u.origin !== origin, (r) => r.abort());
   const out = { file: path.resolve(file), viewports: {}, floors: [], shots: [] };
   // the page plus every LOCAL stylesheet/script it links (a craft-kit page handles reduced motion in craft-kit/*)
-  let src = fs.readFileSync(file, 'utf-8');
+  let src = pageUrl ? sourceText(file) : fs.readFileSync(file, 'utf-8');
   for (const m of src.matchAll(/<(?:link[^>]+href|script[^>]+src)=["']([^"':]+\.(?:css|js|mjs))["']/gi)) { try { src += '\n' + fs.readFileSync(path.resolve(path.dirname(file), m[1]), 'utf-8'); } catch {} }
   for (const [w, h] of [[1440, 900], [390, 844]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: w <= 480, hasTouch: w <= 480 });
     const page = await ctx.newPage();
-    await page.route(/^(?!file:|data:|blob:|about:)/, (r) => r.abort());
-    await page.goto(url, { waitUntil: 'load', timeout: 30000 }).catch(() => {});
+    await offline(page);
+    const res = await page.goto(url, { waitUntil: 'load', timeout: 30000 }).catch((e) => { if (pageUrl) throw e; return null; });
+    if (pageUrl && !res?.ok()) throw new Error(`${pageUrl} answered HTTP ${res?.status()}`);
     await page.evaluate(() => Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 3000))])).catch(() => {});
     await page.waitForTimeout(1500);
+    if (pageUrl && w === 1440) {
+      const dom = await page.evaluate(renderedHtml); fs.mkdirSync(outDir, { recursive: true });
+      out.rendered = path.join(outDir, `rendered-${base}.html`);
+      // style-check matches material signatures in source form; the browser's cssText rewrites them, so keep both
+      fs.writeFileSync(out.rendered, dom.replace('</body>', () => '<script type="text/plain">' + src.replace(/<\/script/gi, '<\\/script') + '</script></body>'));
+      src += dom;
+    }
     const buf = await page.screenshot({ type: 'png' });
     if (shots) { fs.mkdirSync(outDir, { recursive: true }); const f = path.join(outDir, `critique-${base}-${w}x${h}.png`); fs.writeFileSync(f, buf); out.shots.push(f); }
     const m = await page.evaluate(measure, { shot: buf.toString('base64') });
@@ -349,7 +382,7 @@ async function runPage(browser, file, { shots = true } = {}) {
     m.templateness = Math.round(Object.values(m.templateParts).reduce((a, b) => a + b, 0) / 108 * 100);
     if (w === 1440 && shots && m.setPiece) {
       const ctx2 = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
-      const p2 = await ctx2.newPage(); await p2.route(/^(?!file:|data:|blob:|about:)/, (r) => r.abort());
+      const p2 = await ctx2.newPage(); await offline(p2);
       await p2.goto(url, { waitUntil: 'load', timeout: 30000 }).catch(() => {}); await p2.waitForTimeout(1500);
       const r = m.setPiece.rect; const cw = Math.min(560, r.w), ch = Math.min(360, r.h);
       const clip = { x: Math.max(0, r.x + (r.w - cw) / 2), y: Math.max(0, r.y + (r.h - ch) / 2), width: cw, height: ch };
@@ -367,7 +400,7 @@ async function runPage(browser, file, { shots = true } = {}) {
   for (const mode of ['no-preference', 'reduce']) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: mode });
     await ctx.addInitScript(() => { let n = 0; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => { n++; return raf(cb); }; Object.defineProperty(window, '__rafCount', { get: () => n }); });
-    const page = await ctx.newPage(); await page.route(/^(?!file:|data:|blob:|about:)/, (r) => r.abort());
+    const page = await ctx.newPage(); await offline(page);
     await page.goto(url, { waitUntil: 'load', timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(1200);
     const a = await page.evaluate(() => window.__rafCount || 0); await page.waitForTimeout(1000);
@@ -377,7 +410,7 @@ async function runPage(browser, file, { shots = true } = {}) {
     motion[mode] = { rafPerSec: b - a, loops, anims };
     await ctx.close();
   }
-  const handles = /prefers-reduced-motion/.test(src);
+  const handles = /prefers-reduced-motion|useReducedMotion|motion-(?:reduce|safe):/.test(src);
   const moving = motion['no-preference'].rafPerSec > 20 || motion['no-preference'].loops > 0 || /@keyframes|\.animate\(|requestAnimationFrame|transition\s*:/.test(src);
   out.motion = { ...motion, handlesReducedMotion: handles };
 
@@ -411,11 +444,28 @@ export function readStamp(page) {
   for (const f of stampFiles(page)) { try { const all = JSON.parse(fs.readFileSync(f, 'utf-8')); if (all[path.resolve(page)]) return all[path.resolve(page)]; } catch {} }
   return null;
 }
+export function readStamps() {
+  try { return Object.values(JSON.parse(fs.readFileSync(path.resolve('taste-qa', 'critique.json'), 'utf-8'))); } catch { return []; }
+}
+/** Failing runs in a row since the last pass. A run that only lacked the review is the normal first run, not a failure. */
+export function countFailures(attempts) {
+  let n = 0;
+  for (const a of attempts) { if (a.pass) n = 0; else if (!a.reviewOnly) n++; }
+  return n;
+}
+/** Returns null when a passing dev-server run covers this component's project and nothing was edited since, else the reason. */
+export function sourceGateFailure(file, stamps = readStamps()) {
+  const c = coveringStamp(file, stamps);
+  if (c.why) return c.why + ' — node <skill-root>/scripts/critique.mjs ' + file + ' --url http://localhost:<port>/<route>';
+  const why = c.stamps.map((s) => gateFailure(s.file));
+  return why.includes(null) ? null : why[0];
+}
 /** Returns null when the page carries a current passing Taste Gate stamp, else the reason. Used by slop-check. */
 export function gateFailure(page) {
   const st = readStamp(page);
   if (!st) return 'no Taste Gate run — node <skill-root>/scripts/critique.mjs ' + page;
   if (st.sha !== sha(fs.readFileSync(page))) return 'edited after its last Taste Gate run — re-run critique.mjs';
+  if (st.sources && st.sources.sha !== sourceState(page).sha) return 'project source edited after its last Taste Gate run — re-run critique.mjs';
   if (!st.pass) return 'last Taste Gate run FAILED (' + (st.reasons || []).slice(0, 3).join('; ') + ')';
   const rv = reviewPath(page);
   if (!fs.existsSync(rv) || st.reviewSha !== sha(fs.readFileSync(rv))) return 'art-director review missing or changed after the Taste Gate — re-run critique.mjs';
@@ -423,42 +473,45 @@ export function gateFailure(page) {
   return null;
 }
 function writeStamp(page, rec) {
-  for (const f of stampFiles(page)) { fs.mkdirSync(path.dirname(f), { recursive: true }); let all = {}; try { all = JSON.parse(fs.readFileSync(f, 'utf-8')); } catch {} const prev = all[rec.file]; rec.attempts = [...(prev?.attempts || []), { at: rec.at, score: rec.score, pass: rec.pass }].slice(-12); all[rec.file] = rec; fs.writeFileSync(f, JSON.stringify(all, null, 1)); }
+  for (const f of stampFiles(page)) { fs.mkdirSync(path.dirname(f), { recursive: true }); let all = {}; try { all = JSON.parse(fs.readFileSync(f, 'utf-8')); } catch {} const prev = all[rec.file]; rec.attempts = [...(prev?.attempts || []), { at: rec.at, score: rec.score, pass: rec.pass, reviewOnly: rec.reviewOnly }].slice(-12); all[rec.file] = rec; fs.writeFileSync(f, JSON.stringify(all, null, 1)); }
   return rec;
 }
 
 /* ───────── CLI ───────── */
 if (process.argv[1] && process.argv[1].endsWith('critique.mjs')) {
   if (!targets.length) { console.error('usage: critique.mjs <page.html> [--json] [--threshold N] | <page.html> --review-template | --calibrate a.html b.html …'); process.exit(2); }
+  try { pageUrl = parseUrl(val('--url')); } catch (e) { console.error('critique.mjs: ' + e.message); process.exit(2); }
+  if (pageUrl && targets.length !== 1) { console.error('--url measures one page: pass the one source file that renders that route'); process.exit(2); }
+  if (!pageUrl && targets.some((t) => FRAMEWORK_EXT.test(t))) { console.error('critique.mjs: a component file cannot be opened directly. Start the dev server and add --url http://localhost:<port>/<route>'); process.exit(2); }
   if (has('--review-template')) {
     const f = reviewPath(targets[0]);
     if (fs.existsSync(f)) { console.error('exists: ' + f); process.exit(1); }
-    fs.writeFileSync(f, reviewTemplate(targets[0])); console.log('wrote ' + f + ' — fill it in after LOOKING at the screenshots, then re-run critique.mjs'); process.exit(0);
+    fs.writeFileSync(f, reviewTemplate(targets[0], pageUrl)); console.log('wrote ' + f + ' — fill it in after LOOKING at the screenshots, then re-run critique.mjs'); process.exit(0);
   }
   let pw; try { pw = await ensure({ quiet: true }); } catch (e) { console.error('critique.mjs: ' + e.message); process.exit(2); }
   let browser; try { browser = await launchChromium(pw, { args: ['--enable-unsafe-swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }); } catch (e) { console.error('critique.mjs: browser unavailable: ' + e.message.split('\n')[0]); process.exit(2); }
   const results = [];
   for (const t of targets) {
     if (!fs.existsSync(t)) { console.error('not found: ' + t); continue; }
-    const r = await runPage(browser, t);
+    const sources = pageUrl ? sourceState(t) : undefined;
+    let r; try { r = await runPage(browser, t); } catch (e) { await browser.close(); console.error('critique.mjs: could not render ' + (pageUrl || t) + ': ' + e.message.split('\n')[0]); process.exit(2); }
     const reasons = r.floors.map((f) => 'FLOOR ' + f.id + ': ' + f.detail);
     if (r.score < threshold) reasons.push(`score ${r.score} < ${threshold}`);
+    const measured = !reasons.length;
     let review = { ok: true };
     if (!has('--calibrate')) { review = checkReview(t, r.shots.map((s) => path.basename(s))); if (!review.ok) reasons.push('REVIEW: ' + review.why); }
-    r.pass = !reasons.length; r.reasons = reasons; r.threshold = threshold;
+    r.pass = !reasons.length; r.reviewOnly = measured && !r.pass; r.reasons = reasons; r.threshold = threshold;
     results.push(r);
     if (!has('--calibrate')) {
-      const prev = readStamp(t);
-      const rec = writeStamp(t, { file: r.file, sha: sha(fs.readFileSync(t)), reviewSha: review.sha || null, pass: r.pass, score: r.score, threshold, reasons, floors: r.floors, at: new Date().toISOString(), shots: r.shots });
-      r.failures = rec.attempts.filter((a) => !a.pass).length;
-      if (!r.pass) {
+      const rec = writeStamp(t, { file: r.file, sha: sha(fs.readFileSync(t)), reviewSha: review.sha || null, pass: r.pass, score: r.score, threshold, reasons, floors: r.floors, reviewOnly: r.reviewOnly, url: pageUrl || undefined, sources, rendered: r.rendered, at: new Date().toISOString(), shots: r.shots });
+      r.failures = countFailures(rec.attempts);
+      if (!r.pass && !r.reviewOnly) {
         try {
           const { fallbackAfterFailures } = await import('./forge.mjs');
           const fb = fallbackAfterFailures(t, r.failures);
           if (fb) r.fallback = fb;
         } catch {}
       }
-      void prev;
     }
   }
   await browser.close();
@@ -473,8 +526,9 @@ if (process.argv[1] && process.argv[1].endsWith('critique.mjs')) {
     for (const x of r.reasons) console.log('  ✗ ' + x);
     console.log('  screenshots: ' + r.shots.map((s) => path.relative(process.cwd(), s)).join(', '));
     if (r.fallback) console.log('\n  ⇢ FORGE FALLBACK: ' + r.fallback.message);
-    if (!r.pass && !has('--calibrate')) console.log(r.failures >= 4 ? `\n  STOP: ${r.failures} failing Taste Gate runs on this page. Do not iterate again; report the screenshots and the failing reasons to the user.` : `\n  Iterate: fix the FIRST failing reason, look at the screenshots again, re-run. (failing run ${r.failures} of max 4)`);
+    if (r.reviewOnly) console.log('\n  Measurements pass. Only the art-director review is left; this run does not count towards the limit of 4.');
+    else if (!r.pass && !has('--calibrate')) console.log(r.failures >= 4 ? `\n  STOP: ${r.failures} failing Taste Gate runs in a row on this page. Do not iterate again; report the screenshots and the failing reasons to the user.` : `\n  Iterate: fix the FIRST failing reason, look at the screenshots again, re-run. (failing run ${r.failures} of max 4)`);
   }
   const failed = results.filter((r) => !r.pass);
-  process.exit(has('--calibrate') ? 0 : failed.some((r) => r.failures >= 4) ? 4 : failed.length ? 1 : 0);
+  process.exit(has('--calibrate') ? 0 : failed.some((r) => !r.reviewOnly && r.failures >= 4) ? 4 : failed.length ? 1 : 0);
 }
